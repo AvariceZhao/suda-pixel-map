@@ -66,7 +66,7 @@ function network(){
   chain.reverse()
   let pts=[],length=0
   for(let i=0;i<chain.length;i++){
-   let {x,z,y}=chain[i],last=pts.at(-1)
+   let {x,z,y}=chain[i],last=pts[pts.length-1]
    if(last)length+=hypot(x-last.x,z-last.z,y-last.y)
    pts.push({x,z,y,d:length})
   }
@@ -88,7 +88,7 @@ function tripPoint(d){
 }
 function drawRoute(g,t){
  if(!trip)return
- let pts=trip.pts.map(p=>sxy(p.x,p.z,p.y+1.21)),a=pts[0],b=pts.at(-1),w=clamp(3.35*D/view.span,4,8)
+ let pts=trip.pts.map(p=>sxy(p.x,p.z,p.y+1.21)),a=pts[0],b=pts[pts.length-1],w=clamp(3.35*D/view.span,4,8)
  let line=(c,wd,dash)=>{
   g.strokeStyle=c
   g.lineWidth=wd;g.beginPath();g.moveTo(...a)

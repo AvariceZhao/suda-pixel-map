@@ -1,6 +1,6 @@
 {
   "name": "suda-pixel-map",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "苏州大学像素地图",
   "scripts": {
@@ -11,5 +11,6 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2"
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

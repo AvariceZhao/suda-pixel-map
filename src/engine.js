@@ -18,7 +18,7 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
- tShadow:{value:null},tLand:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},preview:{value:0}
+ tShadow:{value:null},tLand:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -36,17 +36,17 @@ function initGPU(){
  let mat=d=>new T.ShaderMaterial({defines:d,uniforms:uni,vertexShader:vs,fragmentShader:fs})
  mainMat=mat({});terrainMat=mat({LANDING:1})
  quadCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
- post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{buf:{value:null},depth:{value:null},invSize:{value:new T.Vector2()},unit:{value:1},bloom:{value:0},ao:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:postFS,depthTest:false,depthWrite:false}))
+ post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{buf:{value:null},depth:{value:null},invSize:{value:new T.Vector2()},unit:{value:1},bloom:{value:0},ao:{value:1},perspective:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:postFS,depthTest:false,depthWrite:false}))
  post.frustumCulled=false
  }catch(e){flat=true;if(DEBUG)console.log('Static',e.message)}
 }
 function resizeGPU(capture=0){
  if(flat)return
- ratio=capture||min(mobile?1.55:1.65,max(1,devicePixelRatio),(mobile?1450:2290)/max(W,D))
+ ratio=capture||(walkState?min(mobile?1.32:1.47,max(1,devicePixelRatio),(mobile?1320:1840)/max(W,D)):min(mobile?1.55:1.65,max(1,devicePixelRatio),(mobile?1450:2290)/max(W,D)))
  let w=round(W*ratio),h=round(D*ratio)
  renderer.setSize(w,h,false)
  if(rt)rt.dispose()
- rt=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType),samples:min(renderer.capabilities.maxSamples,mobile?2:4),minFilter:T.NearestFilter,magFilter:T.NearestFilter})
+ rt=new T.WebGLRenderTarget(w,h,{depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType),samples:min(renderer.capabilities.maxSamples,walkState?2:mobile?2:4),minFilter:T.NearestFilter,magFilter:T.NearestFilter})
  let u=post.material.uniforms
  u.buf.value=rt.texture;u.depth.value=rt.depthTexture;u.invSize.value.set(1/w,1/h)
 }
@@ -75,10 +75,12 @@ function relight(update=true){
 }
 function paint(){
  if(flat){flatPaint();return}
- uni.time.value=stepTime;lightUpdate()
- renderer.setRenderTarget(rt);renderer.render(world,camera)
+ uni.time.value=stepTime;let cam=walkState?walkCam:camera
+ uni.roaming.value=walkState?1:0;lightUpdate(cam)
+ renderer.setRenderTarget(rt);renderer.render(world,cam)
  const u=post.material.uniforms
- u.unit.value=(camera.top-camera.bottom)/rt.height;u.ao.value=mobile?.8:1
+ u.perspective.value=walkState?1:0
+ u.unit.value=walkState?2*Math.tan(walkCam.fov*PI/360)/rt.height:(camera.top-camera.bottom)/rt.height;u.ao.value=mobile?.8:1
  renderer.setRenderTarget(null);renderer.render(post,quadCam)
  frames++
 }
@@ -111,7 +113,7 @@ uniform sampler2D tShadow;
 uniform sampler2D tLand;
 uniform mat4 depthMatrix;
 uniform vec3 hazeCol;
-uniform float texel,night,wet,ice,haze,time,quarter,activeID,pickID,preview;
+uniform float texel,night,wet,ice,haze,time,quarter,activeID,pickID,preview,roaming;
 uniform vec3 ambient,sunColor,sunDir;
 float hash(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*.1031);
@@ -186,6 +188,14 @@ void main(){
      if(q>.945)c+=vec3(.33,.23,.16)*(.5+.5*sin(time*1.57+q*381.+w.y));
      if(ice>0.)c=mix(c,vec3(.56,.792,.883),.44*ice);
    }else if(ice>0.)c=mix(c,vec3(.932,.948,.954)*c.g*1.16,.36*ice);
+   if(roaming>.5&&water<.5){
+     float blade=step(c.r*1.13,c.g)*step(c.b*1.13,c.g);
+     vec2 cell=floor(wp.xz*3.6);
+     float pat=hash(cell)-.5;
+     float fall=1.-smoothstep(12.,68.,distance(wp,cameraPosition));
+     c+=(pat*(.043+blade*.058)+.017*(hash(floor(wp.xz*1.55))-.5))*fall;
+     if(blade>.5&&hash(cell)>.986&&quarter>1.5&&quarter<2.5)c=mix(c,vec3(.96,.598,.167),.62*fall);
+   }
    if(wet>0.){
      float rem=hash(floor(wp.xz*vec2(.46,1.14)));
      c=mix(c,mix(c,c.bgr,.227)*(.80+rem*.135),wet);
@@ -231,36 +241,46 @@ void main(){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);
    else if(abs(activeID-id.x)<.4)base+=vec3(.027,.017,.004);
  }
- if(haze>.01)base=mix(base,hazeCol,haze*(.64+smoothstep(.3,.6,gl_FragCoord.z)*.64));
+ if(roaming>.5){
+   float dist=distance(cameraPosition,wp);
+   float mist=1.-exp(-dist*(.00161+.029*haze));
+   mist=max(mist,smoothstep(275.,550.,dist));
+   base=mix(base,hazeCol,mist*.97);
+ }else if(haze>.01)base=mix(base,hazeCol,haze*(.64+smoothstep(.3,.6,gl_FragCoord.z)*.64));
  gl_FragColor=vec4(base,1.);
 }`
 const postFS=`
 varying vec2 v;
 uniform sampler2D buf,depth;
 uniform vec2 invSize;
-uniform float unit,bloom,ao;
+uniform float unit,bloom,ao,perspective;
+float linearZ(float v){
+ return perspective>.5?.095/(1.-v*(1.-.095/720.)):3400.*v;
+}
 float occ(vec2 uv,float z,float r){
- float d=(z-textureLod(depth,uv,0.).x)*3400.;
+ float d=z-linearZ(textureLod(depth,uv,0.).x);
  return clamp((d-.08)/(r*.94+.036),-1.,1.)*(1.-smoothstep(1.65*r+1.,5.*r+5.,abs(d)));
 }
 void main(){
  vec4 c=texture2D(buf,v);vec3 a=c.rgb;
  if(c.a<.001){
+  if(perspective>.5){gl_FragColor=vec4(0.);return;}
   float da=texture2D(buf,v+vec2(0.,invSize.y*6.)).a;
   if(da>.12)gl_FragColor=vec4(.076,.216,.259,.18*da);
   else gl_FragColor=vec4(0.);
   return;
  }
  if(c.a<.99)a/=c.a;
- float z=texture2D(depth,v).x;
+ float z=linearZ(texture2D(depth,v).x);
+ float px=perspective>.5?unit*z:unit;
  float o=0.;
- float r=clamp(2.83/unit,2.8,10.);
+ float r=clamp(2.83/px,2.8,10.);
  vec2 rot=vec2(1.,0.);
  for(int i=0;i<8;i++){
    float f=(float(i)+1.)/8.;
    float l=1.+r*f;
    vec2 q=invSize*rot*l;
-   float x=occ(v+q,z,unit*l)+occ(v-q,z,unit*l);
+   float x=occ(v+q,z,px*l)+occ(v-q,z,px*l);
    o+=max(0.,x)*(1.17-.39*f);
    rot=mat2(.383,.924,-.924,.383)*rot;
  }

@@ -1,7 +1,7 @@
 let view={x:0,z:0,y:0,span:720,angle:-.7,elev:.658},fly=null,mode='home',labelsOn=true,gatesOn=true,moveMode=false,focus='',hover='',panel='',folded=false,quiet=false,zoomOverride=0,stampTime=0,liveDraw=true
 let drag={},pointers=new Map(),prevTap=null,hiddenLabels=[],overTag='',screen={},frameID=0
 const sites=[
- {id:'tcz',name:'天赐庄',address:'十梓街 1 号',angle:-.722,elev:.655,main:'clock',quick:[['clock','钟楼'],['arch','东吴门'],['pagoda','文星阁'],['bridge','东吴桥'],['ling','凌云楼']],route:['clock','ling'],stroll:['arch','clock','jing','law','zun','pagoda','bridge','ling','nfield']},
+ {id:'tcz',name:'天赐庄',address:'十梓街 1 号',angle:-.945,elev:.615,main:'clock',quick:[['clock','钟楼'],['arch','东吴门'],['pagoda','文星阁'],['fangta','方塔食堂'],['bridge','东吴桥'],['ling','凌云楼']],route:['clock','ling'],stroll:['arch','clock','jing','law','zun','pagoda','fangta','zongheng','main7','bridge','ling','nfield']},
  {id:'dsh',name:'独墅湖',address:'仁爱路 199 号',angle:-.648,elev:.667,main:'bing',quick:[['bing','炳麟馆'],['dArch','东吴门'],['enling','恩玲中心'],['arena','文体中心'],['dFood','食堂']],route:['dGate','arena'],stroll:['dArch','bing','dGreen','enling','dClock','water','piano','arena']},
  {id:'ych',name:'阳澄湖',address:'济学路 8 号',angle:-.856,elev:.658,main:'ylib',quick:[['yGate','校门'],['yOne','一教'],['ylib','图书馆'],['yField','操场'],['yLake','湖畔']],route:['yGate','ylib'],stroll:['yGate','avenue','yOne','ylib','yLake','traffic','yField']},
  {id:'wl',name:'未来',address:'久泳西路 1 号',angle:.874,elev:.66,main:'futureCenter',quick:[['fArch','东吴门'],['futureCenter','双塔'],['teach','教学中心'],['newClock','钟楼'],['fField','操场']],route:['fgate','futureCenter'],stroll:['fGate','fArch','arcade','futureCenter','exchange','teach','fField','newClock']}
@@ -23,11 +23,11 @@ function offsetPose(v){
  else{x=(W+b.right-64)/2;y=D*.52}
  return panPose(v,x-W/2,y-D/2)
 }
-function maxField(){return max(1080*D/W,990)*1.34}
+function maxField(){return max((site?1080:1630)*D/W,site?990:1470)*1.34}
 function limitPose(p){
  let {cx,cz}=current
  p.span=clamp(p.span,34,maxField());p.elev=clamp(p.elev,.155,1.5699)
- p.x=clamp(p.x,cx-600,cx+600);p.z=clamp(p.z,cz-560,cz+560)
+ p.x=clamp(p.x,cx-(site?600:865),cx+(site?600:865));p.z=clamp(p.z,cz-(site?560:848),cz+(site?560:848))
  return p
 }
 function framePoints(ps,a,e,route=false,topDown=false){
@@ -64,6 +64,7 @@ function homePose(north=false){
  return framePoints(pts,north?0:s.angle,north?1.5698:!flat&&tiny()&&D>W*1.2?.853:s.elev,false,north)
 }
 function focusPose(p,side=0){
+ if(flat){let s=sites[site];return offsetPose({x:p.x,z:p.z,y:max(2,p.h*.34),span:max(193,p.size*1.28)*(tiny()&&D>W?1.63:1),angle:s.angle,elev:s.elev})}
  let v={x:p.x,z:p.z,y:max(2,p.h*.368),span:p.size,angle:p.angle+side*PI*.5,elev:p.elev}
  if(tiny()&&D>=W)v.span*=clamp((D/W)*.84,1.38,2.5)
  else if(panel&&W<1120)v.span*=1.13
@@ -88,6 +89,7 @@ function glide(t){
  dirty=true
 }
 function project(){
+ if(walkState)return
  $('atlas').classList.toggle('closeup',view.span<min(504,880*D/W)||mode==='route'||mode==='follow'||mode==='focus')
  let {x,z,y,span,angle:a,elev:e}=view,h=span*.5,w=h*W/D
  camera.left=-w;camera.right=w;camera.top=h;camera.bottom=-h
@@ -112,11 +114,12 @@ function createLabels(){
  measureLabels()
 }
 function measureLabels(){
- for(let p of spots){p.el.hidden=false}
+ for(let p of spots){p.el.hidden=false;p.el.classList.remove('side')}
  for(let p of spots){p.w=p.el.offsetWidth;p.lh=p.el.offsetHeight}
 }
 function placeLabels(){
- let noLabels=quiet||panel==='plan'&&!!trip,small=tiny(),limit=small?7:W<1101?12:15
+ let showFangta=site===0&&mode==='area'&&currentArea==='fangta'
+ let noLabels=quiet||panel==='plan'&&!!trip,small=tiny(),limit=small?(showFangta?10:7):W<1101?12:15
  if(noLabels){$('tags').style.visibility='hidden';return}
  $('tags').style.visibility=''
  let blocked=[]
@@ -139,19 +142,27 @@ function placeLabels(){
   if(x<0||x>W||y<0||y>D+20)continue
   let a=round(x-p.w*.5),b=round(y-p.lh-stem)
   let r=[a,b,a+p.w,b+p.lh+stem*.51]
+  let side=showFangta&&!fly&&!flat&&sc<2.62&&['new5','b13','b14','b15'].includes(p.id)&&x>=p.w+17
+  if(side){
+   y=sxy(p.x,p.z,top*.83)[1]
+   stem=clamp(round(x-p.w-9),8,43)
+   a=round(x-p.w-stem);b=round(y-9.5);r=[a,b,x,b+19]
+  }
   let hot=p.id===focus?1:p.id===hover?2:0
   let priority=on?-100:p.rank+(p.id===sites[site].main?-6:0)+hypot((x-W*.5)/W,(y-D*.5)/D)*.35
+  if(showFangta&&inArea(p,'fangta')&&!on)priority-=14
   if(focus===p.id&&mode==='focus'&&panel==='detail'&&view.span<280)priority=-102
-  list.push({p,r,a,b,priority,hot,x,y,stem})
+  list.push({p,r,a,b,priority,hot,x,y,stem,side})
  }
  list.sort((a,b)=>a.priority-b.priority)
  let shown=new Set()
- for(let {p,r,a,b,priority,hot,x,y,stem} of list){
+ for(let {p,r,a,b,priority,hot,x,y,stem,side} of list){
   if(vis>=limit&&!hot)continue
   if(small&&view.span>620&&p.rank>1&&!hot)continue
   if(r[0]<7||r[2]>W-7||r[1]<6||r[3]>D-4)continue
-  if(busyRects.some(c=>overlap(c,r,small?5:8))){
-   if(!hot&&p.rank>1||busyRects.some(c=>overlap(c,[x-4,y-5,x+4,y+1],2)))continue
+  if(busyRects.some(c=>overlap(c,r,side?1:small?5:8))){
+   if(side)continue
+   if(!hot&&p.rank>1&&!(showFangta&&priority<0)||busyRects.some(c=>overlap(c,[x-4,y-5,x+4,y+1],2)))continue
    let step=small?13:17,ok=false
    for(let extra of [step,step*2]){
     let v=[r[0],r[1]-extra,r[2],r[3]-extra]
@@ -161,6 +172,7 @@ function placeLabels(){
   }
 
   shown.add(p);busyRects.push(r);vis++
+  p.el.classList.toggle('side',side)
   p.el.style.setProperty('--stem',stem+'px')
   p.el.style.transform='translate('+a+'px,'+b+'px)'
   p.el.classList.toggle('hot',!!hot)
@@ -212,6 +224,7 @@ function magnify(scale,x=W/2,y=D/2,fast=false){
  jump(end,fast?0:144);if(fly)fly.zoom=true
 }
 function startPointer(e){
+ if(walkState){startLook(e);return}
  if(e.button>2)return
  if(!$('clockPanel').hidden)hideClock()
  let pin=e.target.closest('.tag')?.dataset.pin||''
@@ -229,6 +242,7 @@ function pinchInfo(){
  return [max(4,hypot(u-x,v-z)),(x+u)/2,(z+v)/2,atan2(v-z,u-x)]
 }
 function movePointer(e){
+ if(walkState){moveLook(e);return}
  let x=e.clientX,y=e.clientY
  if(!pointers.has(e.pointerId)){
   if(!fly&&!pointers.size&&e.pointerType==='mouse'&&performance.now()-stampTime>34){
@@ -255,6 +269,7 @@ function movePointer(e){
  drag.px=x;drag.py=y;limitPose(view);dirty=true
 }
 function releasePointer(e){
+ if(walkState){stopLook(e);return}
  if(!pointers.has(e.pointerId))return
  pointers.delete(e.pointerId)
  if(pointers.size){[drag.px,drag.py]=[...pointers.values()][0];drag.moved=true;drag.pan=true;return}
@@ -275,6 +290,7 @@ function controls(){
   el.addEventListener('contextmenu',e=>e.preventDefault())
   el.addEventListener('wheel',e=>{
    e.preventDefault()
+   if(walkState)return
    let k=clamp(e.deltaY*(e.deltaMode===1?22:1),-200,200)
    magnify(Math.exp(k*(e.ctrlKey?.0061:.00169)),e.clientX,e.clientY)
   },{passive:false})
@@ -285,10 +301,11 @@ function controls(){
  stage.addEventListener('pointerleave',()=>{if(!pointers.size)setHover('')})
  $('tags').addEventListener('click',e=>{let id=e.target.closest('.tag')?.dataset.pin;if(e.detail===0&&id)selectPlace(id)})
  window.addEventListener('keydown',e=>{
+  if(walkState){walkKeyDown(e);return}
   if(e.key==='Escape'){e.preventDefault();escapeUI();return}
   if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea')||!$('shade').hidden)return
   if(e.key===' '&&e.target.closest('button,a')&&e.target.matches(':focus-visible'))return
-  let k=e.key.toLowerCase(),cmd=({'?':'help','/':'browse','f':'full','p':'plan','h':'quiet','r':'home','m':'pan','b':'labels','g':'gates','n':'north','t':'clock','k':'snap','=':'plus','+':'plus','-':'minus',' ':'cycle'})[k]
+  let k=e.key.toLowerCase(),cmd=({'?':'help','/':'browse','f':'full','p':'plan','v':'roam','h':'quiet','r':'home','m':'pan','b':'labels','g':'gates','n':'north','t':'clock','k':'snap','=':'plus','+':'plus','-':'minus',' ':'cycle'})[k]
   if(cmd){e.preventDefault();act(cmd);return}
   if(['1','2','3','4'].includes(k)){switchSite(Number(k)-1);return}
   if(k==='j')setSeason((season+1)%4)

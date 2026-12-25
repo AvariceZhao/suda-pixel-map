@@ -8,16 +8,18 @@ function layerFit(){
   layer.getContext('2d').setTransform(dpi,0,0,dpi,0,0)
  }
  resizeGPU();climateDirty=dirty=true
- if(current){
+ if(walkState)walkCamera(0)
+ else if(current){
   measureLabels()
   if(mode==='home'||mode==='north')jump(homePose(mode==='north'),0,mode)
+  else if(mode==='area')jump(areaPose(currentArea),0,'area')
   else if(mode==='focus'&&by[focus])jump(focusPose(by[focus],sideIndex),0,'focus')
   else if(mode==='route'&&trip)fitRoute(false)
  }
 }
 function renderNow(t){
- project();if(!flat)life(stepTime);paint();placeLabels()
- pathCtx.clearRect(0,0,W,D);drawRoute(pathCtx,stepTime)
+ if(dirty)project();if(!flat)life(stepTime);paint();if(dirty&&!walkState)placeLabels()
+ pathCtx.clearRect(0,0,W,D);if(!walkState)drawRoute(pathCtx,stepTime)
  gpuStamp=t;dirty=false
 }
 function frame(t){
@@ -25,19 +27,19 @@ function frame(t){
  if(!document.hidden){
   now=t/1000
   if(!reduce)stepTime+=dt
-  flowTime(dt);glide(t);travelFrame(dt)
+  flowTime(dt);if(walkState)roamFrame(dt,t);else{glide(t);travelFrame(dt)}
   if(touring&&t>tourNext)nextTour()
   if(climateDirty||!reduce&&t-skyStamp>60){paintSky(stepTime);skyStamp=t}
   if(climateDirty||!reduce&&t-frontStamp>32){frontStamp=t;front.clearRect(0,0,W,D);particles(front,stepTime)}
   climateDirty=false
   if(dirty||!reduce&&!flat&&t-gpuStamp>(mobile?66:51))renderNow(t)
-  else if(trip&&!reduce){pathCtx.clearRect(0,0,W,D);drawRoute(pathCtx,stepTime)}
+  else if(!walkState&&trip&&!reduce){pathCtx.clearRect(0,0,W,D);if(!walkState)drawRoute(pathCtx,stepTime)}
  }
  frameID=requestAnimationFrame(frame)
 }
 function boot(){
  initControls();initGPU();layerFit();camera.layers.enableAll();climateChange()
- switchSite(parseHash(),false)
+ readLocation()
  window.addEventListener('resize',layerFit)
  frame(0)
  $('loader').style.opacity='0'

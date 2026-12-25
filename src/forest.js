@@ -1,8 +1,13 @@
 const row=(x,z,u,v,dist=12,h=12,t=-1,o={})=>{let n=max(1,floor(hypot(u-x,v-z)/dist));for(let j=0;j<=n;j++)tree(lerp(x,u,j/n)+vary(-.7,.7),lerp(z,v,j/n)+vary(-.67,.67),h*vary(.79,1.13),Array.isArray(t)?pick(t)+ran()*.03:t,o)}
+function inLane(x,z,extra=0){
+ for(let r of roads)if(!r.deck)for(let j=1;j<r.ps.length;j++)if(distLine(x,z,...r.ps[j-1],...r.ps[j])<r.w*.46+extra)return true
+ return false
+}
 function tree(x,z,h=12,t=-1,o={}){
  let c=t<0?ran():t,n=c<.124||o.pine,r=h*(n?.186:.316)*vary(.86,1.10),a=tint(0x815437,vary(.74,1.04)),s=round(h*.084*4)*.25
  if(o.strict&&!allows(x,z,r*.56,true))return
- let [u,v]=dot(x,z);busy.push([u,v,r*.79]);treeCount++
+ let [u,v]=dot(x,z);if(!part&&inLane(u,v,.41))return
+ busy.push([u,v,r*.79]);treeCount++
  B(x,z,0,s,s,h*.61,a)
  soft(x,z,r*1.89,r*1.79,0,1.31);soft(x,z,s*2,s*2,0,1.09)
  if(n){

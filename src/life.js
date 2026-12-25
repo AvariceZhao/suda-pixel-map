@@ -17,7 +17,7 @@ function lamplights(){
  }
  if(!site){
   for(let s of [-1,0,1])lights.push([s*9,3.94,14.5,18],[s*7,1,-102,11])
-  lights.push([0,39.95,2,16],[-51,7,48,15],[-54,26,-291,16])
+  lights.push([0,39.95,2,16],[-51,7,48,15],[-46,26,-414,16])
  }else if(site===1){
   for(let i=0;i<10;i++)lights.push([sin(i*TAU/10)*36,4,-200+cos(i*TAU/10)*36,17])
  }else if(site===2){
@@ -33,7 +33,7 @@ function lamplights(){
  })
  lamplight.userData.list=lights
 }
-function lightUpdate(){
+function lightUpdate(cam){
  let k=uni.night.value
  if(dialBatch&&floor(minutes)!==dialMinute){
   dialMinute=floor(minutes)
@@ -53,8 +53,8 @@ function lightUpdate(){
  if(k<.03)return
  lamplight.material.opacity=.38*k;halllight.material.opacity=.32*k
  lamplight.userData.list.forEach(([x,y,z,size=10],i)=>{
-  let m=size*clamp((camera.top-camera.bottom)/570,.82,2.1)
-  lamplight.setMatrixAt(i,mat4.makeRotationFromQuaternion(camera.quaternion).scale(V(m,m,1)).setPosition(x,y,z))
+  let m=size*(walkState?.66:clamp((camera.top-camera.bottom)/570,.82,2.1))
+  lamplight.setMatrixAt(i,mat4.makeRotationFromQuaternion(cam.quaternion).scale(V(m,m,1)).setPosition(x,y,z))
  })
  lamplight.instanceMatrix.needsUpdate=true
 }
@@ -124,13 +124,13 @@ function setupLife(){
   B(-m*1.62,.19,-m*1.8,.8,.22,.89,0xffde70,4)
  })
  let buses=[
-  [[[-130,-418],[80,-418],[119,-393],[196,-393],[196,-192]],[[580,-84],[580,167]],[[-232,-291],[-237,-171],[-199,-171],[-189,-144],[-113,-144],[-113,117]]],
+  [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,165]],[[201,-639],[201,-165],[205,-132],[205,68]]],
   [[[-362,106],[376,-25.3]],[[-353,-307],[330,-307]],[[348,-280],[348,-35]]],
-  [[[-252,-5],[-117,-5]],[[219,223],[290,218],[299,166],[299,-45]],[[180,229],[60,238],[-240,242]]],
-  [[[289,-215],[289,296]],[[-254,-152],[-109,-152],[24,-148]],[[127,-201],[127,-16]]]
+  [[[-252,-5],[-117,-5]],[[219,223],[290,218],[299,166],[299,-45]],[[180,228],[66,241],[-240,245]]],
+  [[[289,-215],[289,296]],[[-254,-152],[-109,-152],[24,-148]],[[126,-102],[126,142]]]
  ][site]
  for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,1.97)
- if(!site)actor('boat',[[150,-310],[159,-119],[170,-10],[166,45]],6.15,punt,.329)
+ if(!site)actor('boat',[[171,-470],[172,-290],[160,-119],[170,-10],[166,45]],6.15,punt,.329)
  if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
  let swans=[[[108,6],[110,55]],[[163,-175],[169,-71]],[[115,-44],[131,20]],[[-71,-231],[-42,-216]]][site]
  for(let j=0;j<4;j++)actor('duck',swans,1.32,()=>swan(j>0),.31-j*.039,j%2===1?-1.38:1.43)
@@ -159,11 +159,12 @@ function life(t){
  for(let o of actors){
   let phase=o.offset+t*o.speed/(o.length*2);phase%=1
   let s=phase<.5?1:-1,d=(s>0?phase:1-phase)*o.length*2
-  let seg=o.segments.find(v=>d<=v.start+v.d)||o.segments.at(-1),f=clamp((d-seg.start)/seg.d,0,1)
+  let seg=o.segments.find(v=>d<=v.start+v.d)||o.segments[o.segments.length-1],f=clamp((d-seg.start)/seg.d,0,1)
   let a=seg.a+(s<0?PI:0),c=cos(a),b=sin(a),u=lerp(seg.x,seg.u,f)-c*o.lane,w=lerp(seg.z,seg.v,f)+b*o.lane,h=lerp(seg.y,seg.h,f)
   let walk=o.type==='walk',flag=o.type==='flag'
   if(walk)h+=abs(sin(t*o.speed*2.78+d*.002))*.138
   if(flag){c=1;b=0;a=0}
+  if(walkState&&!flag&&hypot(u-walkState.x,w-walkState.z)<(walk?1.55:7.14)&&abs(h-walkState.y)<3)h-=25
   for(let j=o.st;j<o.end;j+=11){
    let i=(j-o.st)/11,x=arr[j],z=arr[j+1],y=arr[j+2],sx=arr[j+3],sz=arr[j+4],sy=arr[j+5]
    if(walk&&i>=12&&skyType!==2){sx=sz=sy=.0001;y=-1}

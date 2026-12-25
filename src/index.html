@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="./icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="苏州大学像素地图">
-<meta property="og:description" content="四个校区，108 个地点。在天赐庄的晨光与冬雪里漫游苏大。">
+<meta property="og:description" content="四个校区，305 个地点。切换第一或第三人称，走过东吴门、方塔食堂和四季里的苏大。">
 <meta property="og:image" content="https://avaricezhao.github.io/suda-pixel-map/preview.jpg">
 <meta property="og:url" content="https://avaricezhao.github.io/suda-pixel-map/">
 </head>
@@ -23,6 +23,40 @@
  <canvas id="paths"></canvas>
  <div id="hud">
   <div id="tags"></div>
+  <section id="walkHUD" aria-label="自由步行" hidden>
+   <div id="walkTop">
+    <button class="paper" data-do="returnMap" id="returnMap" title="返回地图 (Esc)"><i data-i="back"></i>返回地图</button>
+    <div id="walkPlace" class="paper"><i data-i="pin"></i><span><small id="walkCampus"></small><strong id="nearby"></strong></span></div>
+   </div>
+   <div class="paper" id="viewSwitch" role="group" aria-label="步行视角">
+    <button id="person1" data-do="first" title="切换第一人称 (V)"><i data-i="eye"></i>第一人称</button>
+    <button id="person3" data-do="third" title="切换第三人称 (V)"><i data-i="student"></i>第三人称</button>
+   </div>
+   <div id="roamTools">
+    <button id="walkShot" class="paper" data-do="snap" title="步行拍照 (K)"><i data-i="camera"></i></button>
+    <button id="lookLock" class="paper" data-do="lockLook" aria-pressed="false" title="锁定鼠标转头 (L)"><i data-i="target"></i></button>
+    <button id="goBackHere" class="paper" data-do="resetWalk" title="回到起点 (R)"><i data-i="redo"></i></button>
+    <button class="paper" data-do="quiet" title="隐藏界面 (H)"><i data-i="eye"></i></button>
+   </div>
+   <div id="walkPad">
+    <div id="joystick" aria-label="拖动摇杆移动">
+     <b></b><b></b><b></b><b></b><div id="knob"><i data-i="step"></i></div>
+    </div>
+   </div>
+   <div id="walkFoot">
+    <div id="walkHint"><span class="kb">WASD 移动　·　拖动转向　·　Shift 加速　·　V 换视角</span><span class="touch">左手摇杆移动　·　右手滑动转向</span></div>
+    <div class="paper" id="paceBar">
+     <label for="pace">步速 <output id="paceValue" for="pace">1.0×</output></label>
+     <button data-do="slower" id="slower" title="减速"><i data-i="minus"></i></button>
+     <input type="range" id="pace" min=".5" max="4" value="1" step=".25" aria-label="步行速度">
+     <button data-do="faster" id="faster" title="加速"><i data-i="plus"></i></button>
+    </div>
+   </div>
+   <div id="walkCorner">
+    <div id="miniWrap"><canvas id="miniMap" width="304" height="304" aria-label="周边地图"></canvas><span id="miniNorth">北</span><b id="bearing">北</b></div>
+    <label class="paper" id="warp"><i data-i="pin"></i>换地点<i data-i="down"></i><select id="changeStart" aria-label="更换步行地点"></select></label>
+   </div>
+  </section>
   <button id="brand" data-do="home" title="回到校区全景">
    <canvas class="logoArt" data-art="logo"></canvas>
    <span><strong>苏州大学像素地图</strong><small id="caption">天赐庄校区 · 十梓街 1 号</small></span>
@@ -30,6 +64,7 @@
   <nav id="schools" class="paper" aria-label="切换校区"></nav>
   <div id="actions">
    <button data-do="plan" id="plan" class="paper primary"><i data-i="route"></i><span>路线规划</span></button>
+   <button data-do="roam" id="roam" class="paper" title="自由步行 · 第一或第三人称"><i data-i="step"></i><span>自由步行</span></button>
    <div class="paper" id="layers">
     <button id="labelsBtn" data-do="labels" aria-pressed="true" title="显示或隐藏地点名"><i data-i="house"></i><span>楼名</span></button>
     <button id="gatesBtn" data-do="gates" aria-pressed="true" title="显示或隐藏校门"><i data-i="gate"></i><span>校门</span></button>
@@ -80,6 +115,7 @@
    <button id="fold" data-do="fold" title="收起快捷栏"><i data-i="down"></i></button>
   </div>
   <div id="sw"><button id="guide" class="paper" data-do="help" title="操作指南"><i data-i="help"></i><span>操作指南</span></button><div id="scale"><span>50 米</span></div></div>
+  <a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
   <div id="se">
    <button id="quiet" data-do="quiet" title="隐藏界面" class="paper"><i data-i="eye"></i></button>
    <button id="snap" class="paper" data-do="snap" title="保存无界面图片"><i data-i="camera"></i><span>拍照</span></button>

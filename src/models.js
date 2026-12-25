@@ -120,12 +120,16 @@ function campusGate(x,z,a=0,len=29){
    B(s*len*.412,0,2.7,len*.252,2.8,.44,ivory,6)
    for(let j of [.31,.51]){B(s*len*j,0,0,1.59,3.19,4.11,cream);B(s*len*j,0,4.1,1.85,3.45,.57,slate,5)}
   }
-  B(0,0,0,6,2.8,3.7,slate);B(0,0,3.67,6.4,3.25,.36,cream,6)
-  for(let i=0;i<4;i++)B((i-1.5)*1.26,1.45,1.66,.85,.14,1.04,gold,4)
+  let signW=min(11,len*.55)
+  B(0,0,4.16,signW,2.16,2.95,0x4a595a,6)
+  B(0,0,7.08,signW+.66,2.71,.29,slate,5)
+  for(let s of duo)B(s*(len*.31),0,4.16,(len*.62-signW)+1.1,1.6,.55,0x6b7974,6)
+  for(let s of [0,PI])at(0,0,s,()=>raisedLine(0,1.124,5.6,'苏州大学',signW-.87,(signW-1.15)/4.13,gold,4))
   soft(0,0,len,3)
  })
 }
 function lamp(x,z,y=0,c=0x405055){
+ if(!part&&y<.1&&inLane(...dot(x,z),.18))return
  B(x,z,y,.4,.4,5.25,c);B(x,z,y,.76,.76,.91,c)
  B(x,z,y+5.15,1.34,1.34,.35,c)
  B(x,z,y+5.5,.99,.99,1.21,0xffefb0,4,.78)

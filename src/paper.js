@@ -133,7 +133,7 @@ function river(points,w,thin=false){
 function pond(x,z,w,d,r=min(w,d)/2){
  for(let [t,c] of [[5,'#8ab574'],[3,'#d6c09c'],[1.9,'#887e70'],[0,'#42969f'],[-1.5,'#97ded2'],[-2.8,'#5bbcc4'],[-6,'#42aab8']])rect(x,z,w+t,d+t,c,0,max(.5,r+t/2))
  cover(x,z,w,d,0,0)
- waters.push([x,z,w,d])
+ waters.push([x,z,w,d,r])
 }
 function road(ps,w=6,type=0,extra={}){
  roads.push({ps,w,type,...extra})
@@ -191,8 +191,7 @@ function buildScene(index){
  cast()
  if(!flat){
   finishTerrain()
-  let mesh=blocksMesh(boxes);if(mesh)world.add(mesh)
-  current.mesh=mesh
+  buildWalkWorld(boxes)
   if(typeof setupLife==='function')setupLife()
   relight()
  }

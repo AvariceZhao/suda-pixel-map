@@ -138,17 +138,74 @@ function jingHall(){
   crest(9.42,6.91,24.11,0xc5764c)
  })
 }
-function archText(x,z,y,width,color=0x37332c){
- // Hand-pixeled traditional school name, north and south faces
- const text=[
- ['0001000','0111110','0001000','1111111','0001000','0010100','0100010','1000001'],
- ['0010100','0101010','1110111','1100011','1111111','0011100','0001000','0111110','0001000','0011000'],
- ['0111110','0100010','0111110','0000000','0111100','0000100','1111111','0010100','1100011'],
- ['0001000','1111111','0001000','0111110','0101010','0111110','0111110','0011100','1101011','0001000']
+// Hand-drawn strokes for the four raised characters. X runs left-to-right on each face.
+const tabletInk={
+ '學':[
+  [[10,2],[6,4],[4,4]],[[4,4],[5,13]],[[5,7],[9,6.6]],[[5,10.4],[9,10]],
+  [[12,3],[19,7]],[[18.4,1.5],[16,4.6],[12,7]],[[12.4,8.4],[19,12]],[[18.4,7.9],[15.6,10.6],[11.7,12.5]],
+  [[22,3.1],[27,2.4],[26,12.5]],[[22,6.8],[26,6.4]],[[22,10],[26,9.7]],
+  [[3,13.8],[1.8,18]],[[3,14.9],[12,14],[25,13.3],[30,13.5],[27,16.5]],
+  [[9,18.2],[21.5,17],[16,21]],[[14,20.5],[16,22.5],[16.8,26],[16.1,29.5],[15.1,30.3],[11.3,28.4]],
+  [[4.5,23.8],[8,23.6],[19.4,22.6],[27.3,22.5]]
+ ],
+ '大':[
+  [[4.2,13.4],[6,13.8],[17,12.7],[25.5,11.6],[27.4,12]],
+  [[14.4,2.3],[16.3,3.6],[16,10.7],[14.8,17.4],[12.7,22.1],[9.2,26],[5.4,28.1],[2.9,29.2]],
+  [[16.1,13.3],[19.5,18.7],[23.8,24.1],[28.5,27.8],[30.3,28.3],[26.5,28.1],[22.4,23.9]]
+ ],
+ '吳':[
+  [[10.7,3],[12,10.1]],[[11.7,3.6],[21.6,2.5],[23,3.7],[21.3,9.1]],
+  [[12.2,9.3],[22.6,8.6]],[[6.4,8.5],[7.2,9.4],[7.2,15.2],[17.1,13.7],[24.6,13.3],[23.3,18.4]],
+  [[3.3,20.1],[13.8,19.4],[26.8,18.8],[29,19.1]],
+  [[16.6,14.8],[15.4,20.7],[13.3,24.3],[9.6,27.5],[4,30]],
+  [[16.5,20.1],[20.4,23.1],[24.8,27.5],[29.7,29.3],[26.8,29.1],[24,27.6]]
+ ],
+ '東':[
+  [[5.1,7.5],[7.5,7.6],[17,6.4],[26.3,5.4]],[[6.8,11.3],[8.8,21.1]],
+  [[7.6,11.9],[22.9,10.1],[25.6,10.5],[23.9,18.1],[23.2,19.6]],
+  [[9.3,15.9],[23.8,14.3]],[[9,20],[22.9,18.4]],
+  [[15,1.4],[16.4,2.6],[16,18.7],[16.2,30.3]],
+  [[14.5,20.3],[11.3,23.9],[6.7,27.1],[2.3,29.1]],
+  [[17.4,20],[22.2,23.6],[26,26.1],[30.2,27.6],[26.6,27.9],[23.8,26.4]]
  ]
- // Last two actions align the characters with the old right-to-left plaque
- let s=width/41
- for(let i=0;i<4;i++)for(let [j,str] of text[[1,0,2,3][i]].entries())for(let k=0;k<str.length;k++)if(str[k]==='1')B(x+s*((i-1.5)*10+k-3),z,y+s*(4-j),s*1.09,.16,s*1.08,color)
+}
+const letterRuns=new Map()
+function inkPixels(char){
+ if(letterRuns.has(char))return letterRuns.get(char)
+ const n=40,g=canvas(n).getContext('2d',{willReadFrequently:true})
+ if(tabletInk[char]){
+  g.scale(n/32,n/32);g.lineCap='round';g.lineJoin='round'
+  for(let stroke of tabletInk[char]){
+   let a=stroke[0],b=stroke[stroke.length-1]
+   g.lineWidth=char==='大'?2.43:char==='學'?1.73:2.09
+   g.beginPath();for(let [x,y]of stroke)g.lineTo(x,y);g.stroke()
+   if(b[0]-a[0]>6){g.beginPath();g.ellipse(b[0]-.42,b[1]-.11,1.66,g.lineWidth*.657,.23,0,TAU);g.fill()}
+  }
+ }else{
+  g.font='bold 36px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif'
+  g.textAlign='center';g.textBaseline='alphabetic'
+  let m=g.measureText(char)
+  g.fillText(char,n/2,(n+m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)
+ }
+ const pixels=g.getImageData(0,0,n,n).data,runs=[]
+ for(let y=0;y<n;y++)for(let x=0;x<n;){
+  let l=x
+  while(x<n&&pixels[(y*n+x)*4+3]>94)x++
+  if(x>l)runs.push([((l+x)/2-n/2)/n,(n/2-y-.5)/n,(x-l)/n,1/n])
+  x++
+ }
+ letterRuns.set(char,runs);return runs
+}
+function raisedLine(x,z,y,text,w,h,c,k=0,depth=.091){
+ let advance=w/text.length
+ for(let [i,char] of Array.from(text).entries())for(let [u,v,a,b]of inkPixels(char))
+  B(x+(i-(text.length-1)*.5)*advance+u*h,z,y+v*h,a*h,depth,b*h*1.008,c,k,.71)
+}
+function archText(){
+ // 東吳大學 is read from right to left. Each character itself remains upright.
+ B(0,1.756,15.67,10.86,.18,3.12,0xfffaec,6)
+ B(0,1.801,14.11,10.96,.24,.104,0xe4d3b9,6)
+ raisedLine(0,1.886,15.65,'學大吳東',10.1,2.34,0x302e33)
 }
 function oldGate(wings=0){
  const c=0xfff9e7,b=0xeadbbf
@@ -167,8 +224,8 @@ function oldGate(wings=0){
  }
  archway(0,0,0,11.36,3.42,13.48,c)
  B(0,0,17.7,17.36,4.46,.6,b);B(0,0,18.27,18.03,4.96,.47,0x7d8078,5)
- archText(0,1.76,15.86,11.23)
- at(0,0,PI,()=>archText(0,1.76,15.86,11.23))
+ archText()
+ at(0,0,PI,()=>archText())
  soft(0,0,33,4)
 }
 function eastEaves(w,d,y,h=4,c=0x435061){
@@ -194,7 +251,7 @@ function pagoda(){
  at(0,20,0,()=>{
   B(0,0,0,19,7,9,ivory);B(0,3.6,0,5.2,.54,6.88,wood)
   B(0,4.05,6.86,6,.52,1.6,0xb9975d)
-  B(0,4.06,7.14,4.36,.62,1,cream);eastEaves(23,12,9.5,3)
+  B(0,4.06,7.14,4.36,.62,1,0x4b3531);raisedLine(0,4.4,7.66,'文星阁',3.33,.81,0xffcd74);eastEaves(23,12,9.5,3)
   flights(0,4,6,.81,0,3)
  })
 }
@@ -330,7 +387,7 @@ function flyover(ps,w,heights,parapet=0xe6d0ab,street=0x938d86){
     B(0,s*(w-.58)/2,b+1.27,l+1.5,.73,.35,ivory,6)
     if(i%4===0)B(-l*.49,s*(w-.68)/2,b-.07,.94,.94,2.15,parapet)
    }
-   if(i%6===3&&b>1.46)B(0,0,0,2.32,w*.59,b-1,0xc6b99a)
+   if(i%6===3&&b>1.46&&!(ps.length===49&&i>=39))B(0,0,0,2.32,w*.59,b-1,0xc6b99a)
   })
  }
  road(ps,w,0,{deck:heights})

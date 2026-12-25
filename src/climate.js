@@ -98,6 +98,7 @@ const clouds=[
  [-.052,.281,1.08,1.7],[.134,.171,.86,1.2],[.603,.097,.8,1.1],[.92,.303,1.01,1.43],[.016,.824,1.29,.82],[.792,.826,.77,1.14],[.931,.685,.63,1.51],[.19,.655,.46,.7],[.52,.863,.49,.53]
 ]
 function paintSky(t,ctx=sky.getContext('2d')){
+ if(walkState){walkSky(ctx,t);return}
  let h=D,w=W,g=ctx,m=skyData||climate(),a=min(1.38,max(.64,min(w/1320,h/815))),nt=m.night
  let bg=g.createLinearGradient(w*.09,0,w*.77,h)
  bg.addColorStop(0,hx(m.c[0]));bg.addColorStop(.655,hx(m.c[1]));bg.addColorStop(1,hx(m.c[2]))

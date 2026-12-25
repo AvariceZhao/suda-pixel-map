@@ -30,20 +30,109 @@ function initControls(){
   $('full').innerHTML=ico(document.fullscreenElement?'shrink':'full',19);$('full').title=document.fullscreenElement?'退出全屏':'全屏'
   $('full').setAttribute('aria-label',$('full').title)
  })
- window.addEventListener('hashchange',()=>{let z=parseHash();if(z!==site)switchSite(z,false)})
+ window.addEventListener('hashchange',readLocation)
+ setupWalk()
  controls()
 }
-function parseHash(){let frag=location.hash.slice(1);if(frag==='future')return 3;return max(0,sites.findIndex(p=>p.id===frag))}
+// Resolve a shared link as a single navigation. Closing the previous card must
+// never write the old campus back into the address bar halfway through a switch.
+let readingLink=false
+function writeHash(tail=''){
+ if(readingLink)return
+ let next='#'+sites[site].id+(tail?'/'+tail:'')
+ if(location.hash!==next)try{history.replaceState(null,'',next)}catch{}
+}
+function readLocation(){
+ const initialURL=location.hash
+ let args=initialURL.slice(1).split('/').map(s=>{try{return decodeURIComponent(s)}catch{return ''}})
+ let idx=args[0]==='future'?3:max(0,sites.findIndex(s=>s.id===args[0]))
+ let person=['walk','third'].includes(args[args.length-1])?args.pop():''
+ let key=args[1]||''
+ readingLink=true
+ try{
+  if(walkState)leaveWalk(false)
+  if(current&&site===idx){
+   if(panel)closeDrawer(false)
+   endTour();hideClock();currentArea='';jump(homePose(),0,'home')
+  }else switchSite(idx,false)
+  let place=key&&Object.prototype.hasOwnProperty.call(by,key)
+  if(key.startsWith('~')&&areas[site].some(a=>a[0]===key.slice(1)))showArea(key.slice(1),false)
+  else if(place){
+   selectPlace(key);jump(focusPose(by[key]),0,'focus')
+  }
+  if(person){
+   if(!flat)enterWalk(place?key:'',person==='third')
+   else toast('当前为平面地图，自由步行需要 WebGL 2',4400)
+  }
+ }finally{readingLink=false}
+ if(walkState)writeWalkHash()
+ else if(initialURL)writeHash(focus||(currentArea?'~'+currentArea:''))
+}
+let areaFilter='',currentArea=''
+const areaStarts=[
+ {main:'lib',east:'ling',north:'nlib',fangta:'fangta',old:'arch'},
+ {first:'bing',second:'liberal'},
+ {study:'ylib',halls:'yC1'},
+ {west:'fLib',east:'fArch',halls:'fFlat1',north:'fFlat7'}
+]
+const areas=[
+ [['main','本部',-359,-694,185,229],['east','东区',200,-174,770,200],['north','北区',244,-968,773,-601],['fangta','方塔生活区',-184,-523,9,-354],['old','东吴旧址',-124,-107,155,216]],
+ [['first','一期',-380,-332,380,80],['second','二期',-360,6,380,337]],
+ [['study','教学区',-280,-252,285,103],['halls','生活区',-267,103,190,248]],
+ [['west','西侧',-300,-324,94,184],['east','东侧',106,-241,302,297],['halls','生活区',-53,163,211,316],['north','东北公寓',113,-236,267,-108]]
+]
+function inArea(p,a){
+ if(!a)return true
+ if(site===0){
+  if(a==='fangta')return p.zone.includes('方塔')||['pagoda','main7','zongheng'].includes(p.id)
+  if(a==='old')return p.zone.includes('旧址')
+  return p.zone.startsWith(({main:'本部',north:'北区',east:'东区'})[a])
+ }
+ if(site===1)return p.zone.endsWith(a==='first'?'一期':'二期')
+ if(site===2)return a==='halls'?p.z>103:p.z<=103
+ if(a==='halls')return p.z>=196&&p.x<210
+ if(a==='north')return p.z<-110&&p.x>104
+ return a==='east'?p.x>103:p.x<=103
+}
+function areaPose(key,withList=false){
+ let a=areas[site].find(d=>d[0]===key)
+ if(!a)return homePose()
+ let [,,x,z,u,v]=a,s=sites[site],angle=flat?s.angle:key==='fangta'?.094:key==='main'?.67:-.38
+ let portraitDorms=key==='fangta'&&tiny()&&!flat&&D>W
+ if(portraitDorms){x-=19;u-=19;angle=.052}
+ let dest=framePoints([[x,z,26],[x,v],[u,z,27],[u,v]],angle,flat?s.elev:portraitDorms?.964:key==='fangta'?.81:.862)
+ if(withList&&W>=860&&D>=520){
+  let w=drawer.getBoundingClientRect().right+6
+  dest.span*=W/(W-w)
+  panPose(dest,(w-64)*.5,0)
+ }
+ return dest
+}
+function showArea(key,animate=true){
+ endTour();if(panel)closeDrawer();hideClock()
+ currentArea=key;writeHash('~'+key)
+ jump(areaPose(key),animate?676:0,'area')
+}
+function placeOptions(id=''){
+ let groups=new Map()
+ for(let p of spots){
+  if(!groups.has(p.zone))groups.set(p.zone,[])
+  groups.get(p.zone).push('<option value="'+p.id+'"'+(id===p.id?' selected':'')+'>'+esc(p.name)+'</option>')
+ }
+ return Array.from(groups,([k,l])=>'<optgroup label="'+esc(k)+'">'+l.join('')+'</optgroup>').join('')
+}
 function switchSite(i,save=true){
  if(!sites[i])return
+ if(walkState)leaveWalk(false)
  endTour();hideClock();if(panel)closeDrawer(false)
  fly=null;focus='';hover='';uni.pickID.value=-1;uni.activeID.value=-1;trip=null;following=false;travel=0;startID=endID='';selectMode='';overTag=''
  buildScene(i);network();let s=sites[i]
  if(flat)loadFlat()
+ $('roam').hidden=flat;currentArea='';areaFilter=''
  createLabels()
  document.title='苏州大学像素地图 · '+s.name
  $('caption').textContent=s.name+'校区 · '+s.address
- if(save&&location.hash!=='#'+s.id)try{history.replaceState(null,'','#'+s.id)}catch{}
+ if(save)writeHash()
  $$('#schools button').forEach((b,j)=>pressed(b,i===j))
  $('quick').innerHTML=s.quick.map(([id,n])=>'<button data-do="locate" data-val="'+id+'" title="'+by[id].name+'">'+art(id)+'<span>'+n+'</span></button>').join('')
  artAll($('quick'))
@@ -72,22 +161,28 @@ function syncControls(){
 }
 function hideClock(){
  $('clockPanel').hidden=true;pressed($('clock'),false);pressed($('miniClimate'),false);dirty=true
- if(tiny()&&mode==='home'&&current)jump(homePose(),344,'home')
+ if(!walkState&&tiny()&&mode==='home'&&current)jump(homePose(),344,'home')
 }
 function clockToggle(){
  let on=$('clockPanel').hidden
  if(!on)return hideClock()
- if(tiny()&&panel)closeDrawer(true)
+ if(!walkState&&tiny()&&panel)closeDrawer(true)
+ if(walkState)resetWalkInputs()
  $('clockPanel').hidden=false;pressed($('clock'),true);pressed($('miniClimate'),true)
  syncControls();dirty=true
- if(tiny()&&mode==='home'&&current)jump(homePose(),344,'home')
+ if(!walkState&&tiny()&&mode==='home'&&current)jump(homePose(),344,'home')
 }
 function goHome(anim=true){
+ currentArea='';writeHash()
  endTour();hideClock();if(panel)closeDrawer(false)
  jump(homePose(),anim?728:0,'home')
 }
 function act(cmd,val='',target=null){
+ if(walkState&&roamAction(cmd,val))return
  switch(cmd){
+ case 'roam':enterWalk(val||focus);break
+ case 'roamRoute':if(trip)enterWalk(trip.from,preferThird,trip);break
+ case 'area':showArea(val);break
  case 'campus':switchSite(+val);break
  case 'tod':setMoment(+val);break
  case 'season':setSeason(+val);break
@@ -103,7 +198,7 @@ function act(cmd,val='',target=null){
  case 'gates':gatesOn=!gatesOn;pressed($('gatesBtn'),gatesOn);dirty=true;break
  case 'plus':magnify(.73);break
  case 'minus':magnify(1.37);break
- case 'north':if(flat){goHome();break}stopCamera();if(panel)closeDrawer(false);jump(homePose(true),687,'north');break
+ case 'north':writeHash();currentArea='';if(flat){goHome();break}stopCamera();if(panel)closeDrawer(false);jump(homePose(true),687,'north');break
  case 'fold':folded=!folded;$('fold').classList.toggle('closed',folded);$('quick').hidden=folded;$('fold').title=folded?'展开快捷栏':'收起快捷栏';$('fold').setAttribute('aria-label',$('fold').title);dirty=true;break
  case 'quiet':if(panel==='detail'&&!quiet)closeDrawer(true);if(quiet||!panel||panel!=='plan'){quiet=!quiet;$('hud').hidden=quiet;$('restore').hidden=!quiet;if(mode==='home')jump(homePose(),337,'home');dirty=true}else{toast('请先退出路线规划')}break
  case 'full':

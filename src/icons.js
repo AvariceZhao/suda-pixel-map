@@ -1,4 +1,8 @@
 const drawings={
+ step:'<circle cx="13" cy="4" r="2"/><path d="m5 12 3-3 4-1 3 4 4 1M12 8l-2 6 4 3 2 5m-6-8-2 4-4 3"/>',
+ student:'<circle cx="12" cy="5" r="3"/><path d="M5 18v-4q0-4 4-4h6q4 0 4 4v4M9 10v12h6V10M9 16h6"/>',
+ target:'<path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/><circle cx="12" cy="12" r="3.4"/>',
+ link:'<path d="M9 16H7a5 5 0 1 1 0-10h2m6 0h2a5 5 0 1 1 0 10h-2M8 11h8" transform="rotate(-40 12 12)"/>',
  route:'<circle cx="5" cy="18" r="2.7"/><circle cx="18" cy="5" r="2.7"/><path d="M8 18h9.2c4.4 0 4.4-6 0-6H7C2.5 12 2.5 5 7 5h8"/>',
  house:'<path d="M3 21h18M5 21V4l10-2v19m1-13 4 2v11M8 7h1m2-1h1m-4 5h1m2-1h1M8 15h1m2-1h1M9 21v-3h2v3"/>',
  list:'<path d="M3 20h18M4 20V7l8-4 8 4v13M2 7h20M7 10h10M7 13h10M7 16h6"/>',
@@ -130,7 +134,7 @@ function drawPixel(el,id){
   case 'yGate':
    p(5,10,24,3,iv);p(7,13,4,8,'e9c999');p(22,13,4,8,'e9c999');tree(29,21);tree(4,21,1)
    for(let x=0;x<10;x++){p(7+x,13-floor(x/2),1,2,ink);p(26-x,13-floor(x/2),1,2,ink)}break
-  case 'dFood':case 'yC1':
+  case 'fangta':case 'dFood':case 'yC1':
    p(4,12,26,3,blue);p(6,15,22,3,dk);p(9,18,16,2,blue);p(11,20,12,1,shadow);for(let x=8;x<=25;x+=4)p(x,10-x%3,4,2+x%3,x%8?red:tan);for(let x=10;x<23;x+=6){p(x,3,1,3,tan);p(x-1,6,1,2,tan)}break
   default:
    house(4,10,24,11,iv,id==='yOne'||id==='yTwo'?ink:red);p(13,7,7,14,tan);p(14,10,5,11,blue);tree(29,21);tree(4,21,1)

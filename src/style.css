@@ -450,5 +450,183 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:3px solid #fff
 }
 
 
+/* Foot-level controls. Empty space between the buttons is left for look gestures. */
+#roam{padding:0 15px;font-weight:700;gap:6px;background:#ffda8b;border-color:#ffedc4;color:#573a17}
+#roam:hover{background:#ffc458}
+#mapCredit{bottom:max(4px,env(safe-area-inset-bottom));left:var(--edge);font:10px/1.2 Arial,sans-serif;opacity:.88;color:#234b44;text-decoration:none}
+#mapCredit:hover{text-decoration:underline}
+.closeup #mapCredit,.night #mapCredit,.walking #mapCredit{color:#fffbe9;text-shadow:0 1px 3px #051a23,0 0 3px #051a23}
+#atlas.walking #hud>:not(#miniClimate,#clockPanel,#walkHUD,#mapCredit){display:none}
+#atlas.walking #miniClimate{display:flex;top:var(--y);right:var(--edge);gap:6px;font-size:13px;height:42px;padding:0 13px;font-weight:700}
+.walking #gl{touch-action:none;cursor:grab}
+.walking #gl.drag{cursor:grabbing}
+.walking #hud #walkHUD{position:absolute;inset:0;pointer-events:none}
+#walkHUD{font-size:13px;font-weight:700;color:var(--ink)}
+#walkHUD>div{position:absolute}
+#walkHUD :is(button,label,input,select,#joystick){pointer-events:auto}
+#walkHUD button{font-size:13px;font-weight:700}
+#walkHUD .paper{box-shadow:0 4px 21px #0b283033,0 1px 5px #10262a20}
+#walkHUD button:focus-visible{outline-offset:1px}
+#walkTop{display:flex;left:var(--edge);top:var(--y);align-items:flex-start;gap:10px}
+#returnMap{height:42px;padding:0 15px}
+#walkPlace{display:flex;align-items:center;gap:9px;height:45px;border-radius:16px;padding:4px 16px 4px 12px}
+#walkPlace i{color:#b96727}
+#walkPlace small,#walkPlace strong{display:block;line-height:1.32}
+#walkPlace small{font-size:10px;letter-spacing:.7px;color:var(--dim)}
+#walkPlace strong{font-weight:740;font-size:13px;letter-spacing:.02em;white-space:nowrap;max-width:195px;overflow:hidden;text-overflow:ellipsis}
+#viewSwitch{display:flex;left:50%;transform:translateX(-50%);top:var(--y);padding:5px;gap:3px}
+#viewSwitch button{height:35px;min-width:111px;padding:0 13px;border-radius:25px}
+#viewSwitch [aria-pressed=true],#lookLock[aria-pressed=true]{background:var(--deep);color:white}
+#viewSwitch button[aria-pressed=true] svg{color:var(--key)}
+#roamTools{top:calc(var(--y) + 53px);right:var(--edge);display:flex;flex-direction:column;gap:8px}
+#roamTools button{height:40px;width:40px}
+#walkPad{left:calc(var(--edge) + 10px);bottom:calc(var(--bottom) + 18px)}
+#joystick{display:grid;place-items:center;width:138px;height:138px;border-radius:50%;background:#113e3d63;box-shadow:inset 0 0 22px #1022222b,0 5px 19px #1530342e;outline:1px solid #fffcec8c;border:5px solid #fffee329;cursor:move;touch-action:none}
+#joystick b{position:absolute;width:12px;height:12px;border:solid #fffff5d6;border-width:3px 0 0 3px;border-radius:2px 0 0;transform:translateY(-46px) rotate(45deg)}
+#joystick b:nth-child(2){transform:translateY(46px) rotate(225deg)}
+#joystick b:nth-child(3){transform:translateX(-46px) rotate(-45deg)}
+#joystick b:nth-child(4){transform:translateX(46px) rotate(135deg)}
+#knob{width:53px;height:53px;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:0 3px 11px #15252655;transition:transform .15s;pointer-events:none}
+#knob svg{width:24px;height:24px}
+.held #knob{transition:none;background:var(--key)}
+#walkFoot{bottom:calc(var(--bottom) + 9px);left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;gap:9px}
+#walkHint{color:#ffffed;font-size:12px;line-height:1.5;white-space:nowrap;padding:6px 15px;border-radius:16px;background:#0a2c2abf;font-weight:560}
+#walkHint .touch{display:none}
+#paceBar{display:flex;align-items:center;gap:12px;padding:7px 9px 7px 21px;height:52px}
+#paceBar label{white-space:nowrap;font-size:13px}
+#paceValue{display:inline-block;width:47px;color:#91511e;font:750 15px var(--num);vertical-align:baseline;text-align:center;margin-left:2px}
+#paceBar button{width:35px;height:35px;border-radius:50%;background:var(--tint)}
+#pace{width:149px;height:7px;touch-action:none;background:linear-gradient(90deg,#196054 0 var(--percent),#dce7da var(--percent) 100%)}
+#pace::-webkit-slider-thumb{width:19px;height:19px;border-color:#fffefa}
+#walkCorner{bottom:calc(var(--bottom) + 10px);right:var(--edge);display:flex;flex-direction:column;gap:12px;align-items:center}
+#miniWrap{width:152px;height:152px;border-radius:50%;position:relative;background:#faf4dedc;border:4px solid var(--bg);box-shadow:0 2px 17px #0b231d52}
+#miniMap{width:100%;height:100%;display:block;border-radius:50%}
+#miniNorth,#bearing{position:absolute;left:50%;transform:translateX(-50%);border-radius:15px;background:var(--bg);font-weight:800;font-size:11.5px;padding:2px 7px;white-space:nowrap}
+#miniNorth{top:-8px;color:#aa512f}
+#bearing{bottom:-7px;background:var(--deep);color:#fcfacd}
+#warp{position:relative;display:flex;align-items:center;justify-content:center;height:38px;padding:0 13px;gap:7px;font-size:13px}
+#warp svg{width:16px}
+#warp select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#warp:focus-within{outline:3px solid #ea9c31}
+.walking #toast{bottom:calc(var(--bottom) + 118px)}
+@media(min-width:1031px) and (min-height:610px){
+ .walking #clockPanel{top:calc(var(--y) + 55px);right:var(--edge);max-height:calc(100% - var(--y) - 75px)}
+ .walking #mobileClimate{display:grid;gap:5px;margin:9px 0}
+ .walking #mobileClimate .picks{border-radius:20px;background:#edf2e9;padding:3px}
+ .walking #mobileClimate .picks button{height:31px;padding:0 3px;flex:1;min-width:0;font-size:12px;gap:4px}
+}
+@media(pointer:coarse),(max-width:704px){
+ #walkHint .kb{display:none}
+ #walkHint .touch{display:inline}
+}
+@media(max-width:1120px),(max-height:700px){
+ #walkPlace{position:absolute;top:51px;left:0;border-radius:16px;padding:5px 10px}
+ #walkPlace strong{max-width:146px}
+ #roam{font-size:12.3px;padding:0 12px;gap:4px}
+}
+@media(max-width:860px),(max-height:610px){
+ #walkPad{left:var(--edge);bottom:calc(var(--bottom) + 9px)}
+ #joystick{width:113px;height:113px}
+ #joystick b{scale:.79}
+ #knob{width:46px;height:46px}
+ #miniWrap{width:109px;height:109px}
+ #warp{height:33px;padding:0 9px}
+ #walkCorner{bottom:calc(var(--bottom) + 7px)}
+ #returnMap,#atlas.walking #miniClimate{height:37px;font-size:12px;padding:0 10px}
+ #walkPlace{top:45px;gap:5px;height:35px}
+ #walkPlace small{display:none}
+ #walkPlace strong{font-size:12px}
+ #roamTools{top:calc(var(--y) + 44px);gap:5px;flex-direction:row}
+ #roamTools button{width:34px;height:34px}
+ #paceBar{height:42px;gap:9px;padding:4px 6px 4px 13px}
+ #paceBar button{width:32px;height:32px}
+ #pace{width:100px}
+ #viewSwitch{padding:4px;gap:1px}
+ #viewSwitch button{min-width:94px;height:29px;padding:0 9px;font-size:12px}
+ #viewSwitch button svg{width:15px}
+ #walkHint{font-size:10.5px;padding:5px 10px}
+}
+@media(max-width:704px) and (orientation:portrait){
+ #actions{width:max-content;max-width:96%;gap:6px}
+ #actions #plan,#actions #roam{padding:0 10px;gap:4px;font-size:12px}
+ #actions #layers{gap:1px}
+ #actions #layers button{padding:0 8px}
+ #mapCredit{font-size:9px;bottom:max(2px,env(safe-area-inset-bottom));left:16px}
+ #viewSwitch{top:calc(var(--y) + 47px)}
+ #walkPlace{top:92px;height:31px}
+ #walkPlace strong{max-width:153px;font-size:11px}
+ #roamTools{top:calc(var(--y) + 92px)}
+ #roamTools button{height:32px;width:32px}
+ #walkPad{bottom:calc(var(--bottom) + 87px);left:calc(var(--edge) + 5px)}
+ #walkCorner{bottom:calc(var(--bottom) + 78px);right:calc(var(--edge) + 2px)}
+ #walkFoot{bottom:calc(var(--bottom) + 7px)}
+ #paceBar{height:50px;gap:10px}
+ #pace{width:min(36vw,143px)}
+ #miniWrap{width:102px;height:102px}
+ #miniNorth,#bearing{font-size:10.5px}
+ #walkHint{position:absolute;bottom:calc(100% + 177px);font-size:12px}
+ #hud:has(#clockPanel:not([hidden])) #walkHUD>:is(#walkFoot,#walkPad,#walkCorner){display:none}
+}
+@media(max-width:374px){
+ #actions #layers button{padding:0 6px}
+ #actions #plan,#actions #roam{padding:0 8px;font-size:11px}
+ #pace{width:30vw}
+ #walkPlace strong{max-width:120px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #walkTop,#atlas.walking #miniClimate,#viewSwitch{top:8px}
+ #walkPlace,#roamTools{top:48px}
+ #walkPlace{top:42px}
+ #walkHint{display:none}
+ #miniWrap{width:84px;height:84px}
+ #walkPad{scale:.84;transform-origin:bottom left}
+ #walkFoot,#walkCorner{bottom:15px}
+}
+
+
+#drawer[data-panel=browse] .heading{gap:9px}
+#areas{font-size:12px;font-weight:665;padding:6px 6px 6px 9px;border-radius:9px;background:var(--tint);color:var(--deep);cursor:pointer;max-width:100px}
+#subareas{display:flex;gap:4px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+#subareas button{border-radius:8px;min-height:27px;padding:3px 9px;font-size:12px;font-weight:645;background:#edf2e9}
+#subareas button[aria-pressed=true]{background:#ffdf9f;color:#76460b}
+#subareas .zoomArea{margin-left:auto;background:#dfeede}
+#subareas .zoomArea svg{width:14px}
+.copyPlace{margin-left:auto;padding:3px 5px;gap:4px;font-size:11px;color:var(--deep);font-weight:670}
+.copyPlace svg{width:15px}
+.shareUrl{width:100%;user-select:text}
+.toolsRow{gap:3px}
+.toolsRow button.walkHere{background:var(--tint);padding:0 10px;flex:1.28;color:var(--deep)}
+.toolsRow button{gap:4px}
+#walkHUD #walkHint{animation:hintout 7s both}
+@keyframes hintout{0%,67%{opacity:1}100%{opacity:0}}
+@media(max-width:704px) and (orientation:portrait){
+ #walkHint{bottom:calc(100% + 125px)}
+ #atlas.rearCam #walkHint{display:none}
+ #drawer[data-panel=browse] .heading h2{font-size:16px}
+ #quick button[data-val=fangta]{font-size:clamp(9px,2.51vw,11.5px)}
+}
+@media(max-width:900px) and (orientation:landscape){
+ #quick button[data-val=fangta]{display:none}
+}
+
+
+/* Short leaders keep closely spaced residence labels clear of the roofs. */
+.tag.side{height:19px}
+.tag.side:before{width:var(--stem);height:2px;left:100%;top:50%;transform:translateY(-50%)}
+.tag.side:after{left:calc(100% + var(--stem));top:50%;transform:translate(-50%,-50%)}
+@media(orientation:landscape) and (max-height:535px), (orientation:landscape) and (max-width:704px){
+ #mapCredit{font-size:9px;bottom:1px}
+ #sw,#se{bottom:calc(var(--bottom) + 5px)}
+ #dock{bottom:calc(var(--bottom) + 5px)}
+}
+@media(orientation:landscape) and (max-width:636px){
+ #brand strong{font-size:14px}
+ #brand .logoArt{width:31px}
+}
+@media(orientation:landscape) and (max-width:548px){
+ #brand span{display:none}
+}
+
+
 .alias{font-size:12px;color:var(--dim);margin-bottom:7px}
 .credits{color:var(--dim);font-weight:500;line-height:1.8}
