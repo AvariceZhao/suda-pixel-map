@@ -564,7 +564,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:3px solid #fff
  #pace{width:min(36vw,143px)}
  #miniWrap{width:102px;height:102px}
  #miniNorth,#bearing{font-size:10.5px}
- #walkHint{position:absolute;bottom:calc(100% + 177px);font-size:12px}
+ #walkHint{position:absolute;bottom:calc(100% + 200px);font-size:12px}
  #hud:has(#clockPanel:not([hidden])) #walkHUD>:is(#walkFoot,#walkPad,#walkCorner){display:none}
 }
 @media(max-width:374px){
@@ -600,7 +600,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:3px solid #fff
 #walkHUD #walkHint{animation:hintout 7s both}
 @keyframes hintout{0%,67%{opacity:1}100%{opacity:0}}
 @media(max-width:704px) and (orientation:portrait){
- #walkHint{bottom:calc(100% + 125px)}
  #atlas.rearCam #walkHint{display:none}
  #drawer[data-panel=browse] .heading h2{font-size:16px}
  #quick button[data-val=fangta]{font-size:clamp(9px,2.51vw,11.5px)}

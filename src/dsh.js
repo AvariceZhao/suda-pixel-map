@@ -213,6 +213,12 @@ function dshOne(){
  own('art',()=>{quad(-110,0,56,58,4,'white',.21,{wing:12});lot(-84,6,40,12,6,'aqua',-.78,{band:true,edge:1})})
  S('publicAff','政治与公共管理学院',-111,-100,24,'教学','位于艺术学院以北，隔着中轴草坪可以看到公教楼群。',{rank:4,short:'公共管理学院',size:132,entry:[-110,-54]})
  own('publicAff',()=>quad(-109,-104,69,62,5,'ivory',0,{wing:16,u:true,horizontal:true,edge:1}))
+ reserve(-350,35,19,15)
+ rect(-350,35,19,8.4,'#dacea9')
+ for(let z of [45,14,-16]){
+  reserve(-247,z,12,11)
+  rect(-251,z,6.61,3.66,'#decfac')
+ }
  S('piano','琴房',-182,23,9,'生活','小小的白色琴房散落在绿地上，顺着弯曲的小径排开。',{rank:3,size:110,angle:-.35,alias:'音乐 小白屋',entry:[-159,19]})
  own('piano',()=>{
   pianoGarden()
@@ -226,11 +232,8 @@ function dshOne(){
   flowers(s*26,-284,20,3.2,22);flowers(s*26,-260,20,3,22)
   for(let z of [-310,-293,-276,-259,-241,-224,-207,-190,-173])lamp(s*54,z)
  }
- A('experts','专家楼',-329,35,18,'生活','位于一期西南角，隔着草地与琴房相望。东侧是教工宿舍。',{size:116,entry:[-363,35],rank:2,angle:-1.04,alias:'专家楼802 专家公寓'},()=>{
-  lot(0,0,61,12,4,'cream',H,{r:3.4,roof:0x964834})
-  for(let j of [-21,0,21])lot(13,j,21,9,3,'tile',0,{r:2.59,roof:0x93705b})
- })
- for(let [j,z] of [45,14,-16].entries())A('dTeacher'+j,'教工宿舍'+[801,803,804][j],-268,z,16,'生活','西南角的教职工宿舍，西边是专家楼。',{size:80,rank:5,entry:[-247,z],alias:'教职工公寓 教师宿舍'},()=>residence(29,11,4,'ivory',{r:2.87}))
+ A('experts','专家楼',-329,35,18,'生活','位于一期西南角，东西向的三条楼翼从南北向长楼伸出。东侧是教工宿舍和琴房。',{size:116,entry:[-363,35],rank:2,angle:1.044,elev:.606,alias:'专家楼802 专家公寓'},visitorsLodge)
+ for(let [j,z] of [45,14,-16].entries())A('dTeacher'+j,'教工宿舍'+[801,803,804][j],-268,z,16,'生活','西南角的教职工宿舍，西边是专家楼。',{size:80,rank:5,entry:[-247,z],alias:'教职工公寓 教师宿舍'},()=>dFacultyHomes(j))
  for(let x of [-343,-321])court(x,-86,17,31,true)
  A('music','音乐学院',-187,-77,21,'教学','琴房北面的艺术教学楼，东面是艺术学院。',{size:97,entry:[-159,-77],alias:'音乐学院505 音乐楼'},()=>block(32,20,4,'tile',{tall:true,edge:1}))
 

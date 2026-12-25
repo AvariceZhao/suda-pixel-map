@@ -50,7 +50,7 @@ function enterWalk(id='',third=preferThird,trail=null){
  let here=null
  if(!id&&!trail&&(mode==='area'||mode==='browse'))id=areaStarts[site][mode==='area'?currentArea:areaFilter]||''
  if(!id&&!trail&&mode==='free'&&view.span<345){
-  let ground=stepLevel(view.x,view.z,0)
+  let ground=stepLevel(view.x,view.z,max(0,bridgeLevel(view.x,view.z,null)))
   if(ground!==null)here={x:view.x,z:view.z,y:ground,yaw:-view.angle,pitch:.069}
  }
  walkState={trail,third,hidden:false,oldID:uni.activeID.value,oldTitle:document.title,returnHash:location.hash}
@@ -177,7 +177,8 @@ function roamFrame(dt,t){
  o.facing+=atan2(sin(o.yaw-o.facing),cos(o.yaw-o.facing))*(1-Math.exp(-dt*12))
  let active=moving||turn||tilt||o.power>.002||abs(o.alt-o.y)>.001||abs(o.facing-o.yaw)>.001||o.third&&o.boom<7.94
  o.power=lerp(o.power,moving?1:0,1-Math.exp(-dt*15))
- o.alt=lerp(o.alt,o.y,1-Math.exp(-dt*21))
+ if(moving&&bridgeLevel(o.x,o.z,o.y)>=0)o.alt=o.y
+ else o.alt=lerp(o.alt,o.y,1-Math.exp(-dt*21))
  if(active)dirty=true
  if(dirty||!o.miniStamp){
   walkCamera(dt)

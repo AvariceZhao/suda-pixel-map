@@ -1,29 +1,3 @@
-function modernSlab(x,z,w,d,f=6,a=0,main=true){
- at(x,z,a,()=>{
-  let c=main?0x273f52:0x517782
-  cover(0,0,w,d)
-  B(0,0,0,w-.81,d-.81,f*4.65,c)
-  for(let i=0;i<f;i++){
-   let y=i*4.65
-   let shift=(i<2?0:i<4?2.59:-1.25)
-   at(shift,0,0,()=>{
-    B(0,0,y+.74,w,d,4,i%3?0x324858:c)
-    B(0,0,y+.19,w+3.47,d+3.51,1.19,main?0xd4d3c7:0xf3efe6,6)
-    edges(w,d,l=>{
-     let n=round(l/4.1)
-     for(let j=0;j<n;j++)B(((j+.5)/n-.5)*l,.38,y+1.32,l/n-.41,.88,2.64,pick([0x286077,0x245169,0x386e7c]),3,ran())
-     B(0,.19,y+3.98,l+1.58,1.91,.78,0x2e4453)
-    })
-    if(i===f-1){roofplant(w+1.95,d+2.7,y+4.73,0x7f8888);B(w*.21,0,y+5.12,w*.43,d*.69,3.4,0x345363,3,.25);B(w*.21,0,y+8.43,w*.43+2,d*.69+2,.71,main?0xd6d9d0:0x83a0a8,5);for(let j=0;j<3;j++)B(w*.21+(j-1)*w*.104,0,y+9.12,w*.083,d*.36,.62,0x63818a,5)}
-   })
-  }
-  for(let j of duo){
-   B(j*w*.09,j*(d*.5+1),f*2.28,5.26,2.81,f*2.31,0xbc5a3e,6)
-   B(j*w*.09,j*(d*.5+2.39),f*2.27,3.16,1.14,f*2.33,0xdb8252,6)
-  }
-  entry(10,4.91,ivory,glaze)
- })
-}
 function loggia(w,bays=15,h=10){
  let step=w/bays,post=1.39,span=step-post,r=span*.393
  const gray=0xbabcb7,quoin=0xd8dbd7,head=0xbc6d4d
@@ -85,6 +59,12 @@ function future(){
  for(let s of duo){for(let x of [83,104])B(x,s*5.21,0,8,.88,1.44,milk,6);B(-78+s*8.22,198,0,.88,21,1.66,milk,6)}
  fEast();fWest()
  reserve(169,244,27,21)
+ reserve(171,169,50,10)
+ reserve(-192,-35,23,21)
+ rect(-192,-36,21,6.23,'#d2c8b8')
+ reserve(-224,-186.8,32,10)
+ rect(169,168,50,4.2,'#c9beac',.06,.58)
+ rect(175,171,6.5,6,'#c9beac')
  row(300,-207,309,277,8.52,12,[.18,.36,.42,.58,.77])
  row(-294,-285,-287,128,9.77,12,[.1,.3,.67,.76])
  row(-251,160,-78,179,9.7,13,[.23,.38,.48,.74,.83])
@@ -114,8 +94,8 @@ function fEast(){
  stamp('teach',220,81,PI,futureTeachingHall)
  S('fGym','体育馆',250,145,20,'运动','黑色金属檐口一层层挑出，透过两层之间的玻璃围栏能看见露台。南面隔路是田径场。',{rank:1,size:94,angle:.56,entry:[250,175]})
  own('fGym',()=>at(251,146,0,futureGymHall))
- S('fFood','东侧食堂',168,154,17,'生活','连接学生公寓和运动区的餐厅，就在体育馆西面。',{rank:3,size:104,entry:[163,175],alias:'学生食堂 一期食堂 餐厅'})
- own('fFood',()=>modernSlab(169,155,54,21,3,.06,false))
+ S('fFood','东侧食堂',168,154,17,'生活','体育馆西侧是一期的学生食堂。深色横檐下是向运动场一侧伸出的玻璃露台。',{rank:3,size:102,elev:.55,angle:1.19,entry:[163,175],alias:'学生食堂 一期食堂 餐厅'})
+ stamp('fFood',169,155,.06,eastDining)
  S('fField','田径场',251,237,4,'运动','红色跑道与运河平行，站在场边向北看可以望见教学中心和双塔。',{rank:1,size:167,angle:.72,elev:.82,alias:'运动场 操场',entry:[212,237]})
  own('fField',()=>stadium(252,237,55,107,0,0));boxHot('fField',252,237,55,107,.55)
  const L=makeZone('未来 · 学生生活区')
@@ -153,17 +133,22 @@ function fEast(){
 }
 function fWest(){
  let S=(id,n,x,z,h,c,desc,opt={})=>spot(id,n,x,z,h,c,desc,{zone:'未来 · 西侧',...opt})
- S('fLib','图书馆',-138,-90,28,'教学','西侧内院的西北角是图书馆。沿着院落的边走，可以到公共教学区和学术会议中心。',{rank:0,size:138,angle:.639,entry:[-138,-66]})
- own('fLib',()=>{modernSlab(-139,-89,52,28,5,0,false);modernSlab(-164,-33,45,17,5,H,false)})
+ for(let [x,z,w,d] of [[-60,-70,19,12],[-60,80,19,11],[-139,80,14,10],[-155,-231,13,8],[-10,40,25,12],[-10,-37,25,12]]){
+  reserve(x,z,w,d)
+  rect(x,z,w*.67,d*.73,'#d2c9bc',0,.67)
+ }
+ S('fLib','图书馆',-138,-90,28,'教学','图书馆沿着内院西北角展开。两翼之间通往创发回廊，外观参考西侧规划图和二期建筑。',{rank:0,size:138,angle:.639,entry:[-138,-66]})
+ own('fLib',futureStacks)
+ reserve(-141,-71,13,11)
+ rect(-141,-71,12,9,'#dbd7cb')
  S('fStudy','公共教学区',-64,-91,31,'教学','教学楼沿着内院北边展开，楼前的步道通向中央草坪。',{rank:1,size:151,entry:[-65,-66]})
- own('fStudy',()=>{modernSlab(-62,-89,50,28,5);modernSlab(-42,-31,40,16,5,H)})
+ own('fStudy',()=>{at(-62,-89,0,()=>courtWing(50,28,false));at(-40.6,-31,H,()=>courtWing(40,14.5,false,true))})
  S('fLab','公共实验区',-60,98,26,'教学','隔着中央草坪与公共教学区相对。楼翼中间留下了通向南面的通道。',{rank:2,size:155,angle:2.84,entry:[-60,76]})
- own('fLab',()=>{modernSlab(-60,98,47,27,5,PI,false);modernSlab(-42,31,40,16,5,H,false)})
- S('meeting','学术会议中心',-131,31,22,'教学','内院西南角的圆形建筑，与周围方正的长廊形成对照。',{rank:2,size:95,angle:.77,entry:[-131,76]})
- stamp('meeting',-131,31,0,()=>{
-  for(let i=0;i<3;i++){disc(0,0,i*5,19,4.99,0x446779,3,19);disc(0,0,4.81+i*5,20,1.13,ivory,5,21)}
-  disc(0,0,16,17,1.34,0xb8c9cc,5,21);disc(0,0,17,8,1.18,0x69a2b1,5,12);cover(0,0,39,39)
- })
+ own('fLab',()=>{at(-60,98,PI,()=>courtWing(47,27,true));at(-40.6,31,H,()=>courtWing(40,14.5,true,true))})
+ S('meeting','学术会议中心',-128,31,20,'教学','走过创发回廊，在中庭西南角可以看到圆形会议厅。入口朝着草坪，顶部是环形天窗。',{rank:2,size:84,angle:2.53,entry:[-128,0]})
+ rect(-128,7,12.6,12.8,'#d6ccb7',0,.5)
+ reserve(-128,7,18,18)
+ stamp('meeting',-128,31,PI,westRotunda)
  S('hallway','创发回廊',-53,27,12,'风景','长廊绕着校园中庭展开，把教学和实验楼串联起来。',{rank:3,angle:-1.14,size:219,elev:.76,entry:[-53,0]})
  own('hallway',()=>{
   for(let s of duo){
@@ -176,11 +161,11 @@ function fWest(){
  S('fgate','南门',-68,294,7,'校门','校园南侧的入口，道路向北跨过校内水道，通往中庭。',{rank:1,size:151,angle:-.36,entry:[-65,291]})
  own('fgate',()=>campusGate(-64,290,0,31))
  const Z=makeZone('未来 · 西侧')
- Z('fStudent','学生活动中心',-156,-244,25,'生活','书院组团东南角的学生活动中心，沿路向南就是食堂。',{rank:2,size:108,entry:[-156,-228]},()=>modernSlab(0,0,25,21,4))
+ Z('fStudent','学生活动中心',-156,-244,25,'生活','书院组团东南角的学生活动中心，沿路向南就是食堂。',{rank:2,size:108,entry:[-156,-228]},()=>makerStudios(true))
  Z('academy','书院组团',-227,-263,30,'生活','西北角的书院楼群，楼翼围合成一大一小两座庭院。',{rank:1,size:149,entry:[-226,-228],alias:'书院 学生公寓 宿舍'},westAcademy)
  Z('westMeal','西侧食堂',-203,-206,19,'生活','在书院组团和学生活动中心南侧。银色挑檐下一层层露出青蓝色的玻璃窗，西边能看到室外楼梯。',{rank:2,size:136,entry:[-204,-186],alias:'学生食堂 西区食堂 二期食堂 餐厅'},futureDining)
  Z('electric','变电站',-86,-292,9,'生活','手绘图西北片区的小型配套建筑，位于书院组团东面。',{rank:5,size:78,entry:[-116,-292],alias:'配电站'},()=>block(27,15,2,'tile',{band:true,bare:true}))
- Z('fAdmin','行政办公区',-139,97,26,'教学','西侧中庭的西南角，紧邻学术会议中心。',{size:119,rank:2,entry:[-139,76],alias:'行政楼 行政办公楼'},()=>modernSlab(0,0,51,25,5,PI))
+ Z('fAdmin','行政办公区',-139,97,26,'教学','西侧中庭的西南角，紧邻学术会议中心。',{size:119,rank:2,entry:[-139,76],alias:'行政楼 行政办公楼'},()=>at(0,0,PI,()=>westOffices(51,25,5,'admin')))
  let perimeter=[
   ['fTechOffice','新工科组团办公楼',-226,-134,44,20,5,-226,-114,'新工科办公楼','新工科组团'],
   ['fTechNorth','新工科组团北实验楼',-151,-134,55,20,5,-151,-114,'北实验楼','新工科组团'],
@@ -199,10 +184,16 @@ function fWest(){
   Z(id,n,x,z,f*4.7+2,'教学',about,{rank:id==='fDesign'||id==='fTechOffice'||id==='fBusinessOffice'||id==='fInnovationN'?2:4,size:102,short,zone:'未来 · '+zone,entry:[u,v],alias:zone+' '+short},()=>{
    if(id==='fTechWest'||id==='fMaterialWest')at(0,0,H,()=>futureLabWing(d,w,f,id==='fMaterialWest'))
    else if(id==='fTechNorth'||id==='fMaterialLab')futureLabWing(w,d,f,id==='fMaterialLab')
-   else modernSlab(0,0,w,d,f,0,false)
+   else if(id==='fInnovationN'||id==='fInnovationS')at(0,0,-H,()=>riverFaculty(id==='fInnovationS'))
+   else if(id==='fDesign')makerStudios(false)
+   else if(id==='fBusinessOffice')at(0,0,-H,()=>westOffices(d,w,f,'business'))
+   else if(id==='fMaterialOffice')at(0,0,PI,()=>westOffices(w,d,f,'materials'))
+   else if(id==='fTechOffice')westOffices(w,d,f,'tech')
+   else at(0,0,PI,()=>westOffices(w,d,f,'businesslab'))
   })
  }
  row(-157,-46,-38,-46,9.94,9,[.17,.42,.62,.74,.88])
- row(-184,-38,-184,20,9,10,[.35,.44,.71,.85]);row(-62,-36,-62,47,9.8,11,[.14,.21,.51,.74])
- for(let z of [-21,23])flowers(-118,z,16,2,24)
+ row(-184,-23,-184,20,9,10,[.35,.44,.71,.85],{strict:true});row(-62,-36,-62,47,9.8,11,[.14,.21,.51,.74])
+ flowers(-118,-21,16,2,24);flowers(-82,23,15,2,24)
+ for(let id of ['fLib','fStudy','fLab','meeting','hallway','fStudent','fAdmin','fTechOffice','fMaterialOffice','fBusinessLab','fBusinessOffice','fDesign','fInnovationN','fInnovationS'])by[id].plan=true
 }

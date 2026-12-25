@@ -66,7 +66,10 @@ function homePose(north=false){
 function focusPose(p,side=0){
  if(flat){let s=sites[site];return offsetPose({x:p.x,z:p.z,y:max(2,p.h*.34),span:max(193,p.size*1.28)*(tiny()&&D>W?1.63:1),angle:s.angle,elev:s.elev})}
  let v={x:p.x,z:p.z,y:max(2,p.h*.368),span:p.size,angle:p.angle+side*PI*.5,elev:p.elev}
- if(tiny()&&D>=W)v.span*=clamp((D/W)*.84,1.38,2.5)
+ if(tiny()&&D>=W){
+  v.span*=clamp((D/W)*.84,1.38,2.5)
+  if(p.id==='bridge'){v.x=177;v.z=76;v.angle-=.31;v.elev=.49;v.span*=1.17}
+ }
  else if(panel&&W<1120)v.span*=1.13
  return offsetPose(v)
 }

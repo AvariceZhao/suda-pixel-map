@@ -59,8 +59,10 @@ function allows(x,z,r,strict=false){
  return true
 }
 function garden(){
- let save=part;part=0
+ let save=part,previous=seed;part=0
  for(let [x,z,u,v,n,h1,h2,t] of groves){
+  // A change in one building must not move the trees on every other campus road.
+  seed=(Math.imul(x*11+z,837187)^Math.imul(u*19+v,268337)^site)>>>0
   let i=0
   for(let j=0;j<n*5&&i<n;j++){
    let a=round(vary(x,u)*2)/2,b=round(vary(z,v)*2)/2,h=vary(h1,h2),shrub=ran()<.206
@@ -70,7 +72,7 @@ function garden(){
    i++
   }
  }
- part=save
+ part=save;seed=previous
 }
 function lotus(x,z,w,d,n=32){
  for(let i=0;i<n;i++){

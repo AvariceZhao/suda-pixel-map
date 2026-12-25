@@ -2158,3 +2158,423 @@ function westScienceCourt(physics){
   rect(px,pz,len-5.4,gap-5.1,'#8fbe68',0,1.61)
  }
 }
+
+// Three different footprints along the walk from Wenxing Pavilion to Yifu Hall.
+function hongYuanHall(){
+ const plaster=0xe4dac6,red=0xa05743,stonework=0xa59786,grey=0x5c5c5c,glass=0x3d5666
+ const h=19.26
+ // The two deep end wings are joined through the middle, with open courts
+ // on both sides. They are not a closed perimeter.
+ for(let s of duo)at(s*18.35,0,0,()=>{
+  cover(0,0,10.3,27.4)
+  B(0,0,0,10.3,27.4,h,plaster,stone)
+  B(0,0,0,10.45,27.53,.84,stonework,stone)
+  edges(10.3,27.4,(l,j)=>{
+   if(j%2){
+    lineOf(6,25.8,(x,u,i)=>{
+     if((j===1)===(s<0)&&(i===2||i===3))return
+     for(let k=0;k<5;k++){
+      B(x,.055,1.06+k*3.76,2.84,.19,2.01,glass,sash,((i*5+3*k)%13)/13)
+      B(x,.129,.92+k*3.76,3.06,.34,.17,0xfef4d9,6)
+     }
+    })
+   }else{
+    B(s*2.17,.14,.74,3.76,.49,18.16,red,fired)
+    for(let k=0;k<5;k++){
+     B(-s*1.88,.04,1.32+k*3.74,2.23,.3,1.94,glass,sash,.198)
+     B(s*2.17,.375,1.73+k*3.72,.76,.18,1.33,0x344b52,screenWall)
+    }
+    for(let a of duo)B(a*4.91,.17,.85,.58,.58,18.43,tint(plaster,.89),stone)
+   }
+  })
+  frieze(10.3,27.4,h-.66,.47,0xfff3dd,stone)
+  hip(11.45,28.69,h+.2,2.37,0x97513e,.13,6)
+ })
+ cover(0,0,26.4,10.8)
+ B(0,0,0,26.46,10.75,18.64,red,fired)
+ for(let s of duo)at(0,s*5.45,s===1?0:PI,()=>{
+  for(let k=0;k<5;k++){
+   let y=.54+k*3.62
+   if(k===0){
+    B(0,.12,.31,8.34,.54,4.1,stonework,stone)
+    at(0,.51,0,()=>gateGlass(6.3,3.32),.32)
+    for(let n of duo)B(n*4.03,1.43,.18,.54,.62,3.47,plaster,stone)
+    B(0,1.13,3.62,9.3,3,.49,plaster,6)
+    at(0,.77,0,()=>steps(9,3.2,.43,4))
+   }
+   for(let a of duo){
+    let x=a*8.83
+    B(x,.066,y+.48,7.7,.23,2.14,glass,sash,(k%3)*.37)
+    B(x,.1,y+.32,8.11,.46,.19,0xf4efdf,6)
+    B(x,.15,y+.46,.42,.32,2.29,plaster,stone)
+   }
+   if(k)B(0,.21,y+.2,6.49,.55,2.69,0x4d6b77,curtain,k===2?.92:.25)
+  }
+  for(let a of [-3.49,-1.16,1.16,3.49])B(a,.59,4.11,.32,.68,14.54,plaster,stone)
+  wallSign(0,2.62,3.61,'鸿远楼',4.9,1.27,0x744837,0xf6dda8,false)
+ })
+ hip(26.51,12,18.81,2.03,grey,.092,5)
+}
+function zhiYuanHall(){
+ const pale=0xf3e7d5,clay=0x985443,blue=0x40576a,h=15.92
+ cover(0,0,48.7,20.8)
+ B(0,0,.38,48.6,16.4,h-.38,pale,stone)
+ B(0,0,0,48.82,16.63,.85,0x968778,stone)
+ for(let s of duo){
+  at(0,s*8.23,s===1?0:PI,()=>{
+   for(let k=0;k<4;k++){
+    let y=k*3.85
+    for(let a of duo){
+     let X=a*8.69
+     B(X,.097,y+.52,7.71,.32,3.28,0xc7baa8,stone)
+     B(X,.279,y+1.1,7.21,.21,2.15,blue,sash,(k+3)%4*.26)
+     B(X,.457,y+.81,7.69,.56,.3,pale,6)
+     B(X,.38,y+1,.46,.44,2.3,pale)
+    }
+    if(s<0)B(0,.06,y+1.1,6.75,.26,2.21,blue,sash,.05)
+   }
+  })
+  at(s*18.45,0,0,()=>{
+   B(0,0,0,11.64,20.8,16.26,clay,fired)
+   edges(11.64,20.8,(l,i)=>{
+    if(i%2&&((i===1)!==(s>0)))return
+    lineOf(i%2?4:3,l-1.71,(x,u,j)=>{
+     for(let k=0;k<4;k++){
+      let y=1.02+k*3.84
+      B(x,.04,y-.15,u*.71+.32,.29,2.6,pale,stone)
+      B(x,.203,y,u*.71,.14,2.29,blue,sash,.115*((j+4*k)%9))
+      B(x,.3,y-.2,u*.71+.54,.56,.24,0xf5e2c4,6)
+     }
+    })
+   })
+   frieze(11.64,20.8,15.74,.57,pale,6)
+   hip(12.36,21.78,16.72,2.22,0x683e37,.08,6)
+  })
+ }
+ hip(25.31,17.19,16.08,2.65,0x8f5142,.15,6)
+ // A low portico and a full-height window over the half landings.
+ at(0,9.98,0,()=>{
+  B(0,0,.16,9.22,4.61,16.2,0xb17759,fired)
+  B(0,2.48,4.11,6.34,.48,11.52,0x345667,curtain,.896)
+  for(let x of [-3.24,-1.08,1.08,3.24])B(x,2.65,4.1,.22,.6,11.75,pale,stone)
+  for(let y of [7.85,11.74,15.55])B(0,2.65,y,6.7,.34,.29,pale,6)
+  at(0,2.45,0,()=>gateGlass(5.7,3.08),.5)
+  at(0,2.52,0,()=>steps(9.46,3.33,.51,5))
+  for(let a of duo)B(a*4.16,3.94,.21,.67,.52,3.79,pale,stone)
+  B(0,3.65,3.89,10.74,3.33,.47,0xe2d0af,6)
+  wallSign(0,5.39,3.44,'致远楼',4.1,1.23,0x843627,0xffdea3,false)
+  hip(10.21,5.28,16.68,1.6,0x75453a,.57,4)
+ })
+}
+
+function yiYuanHall(){
+ const skin=0xe4e3d8,trim=0xd4c9b7,roof=0x695e59,brick=0xaf6a54,window=0x425a65
+ // Three projecting bays interrupt the very long elevations. The two
+ // connectors have walkways under the eaves and cool grey slate roofs.
+ for(let s of duo){
+  at(s*18.1,0,0,()=>{
+   cover(0,0,15.4,14)
+   B(0,0,0,15.44,14,15.73,skin,stone)
+   for(let a of duo)at(0,a*7,a===1?0:PI,()=>{
+    for(let j=0;j<4;j++){
+     B(0,.059,j*3.86+.76,15.13,.22,2.7,window,sash,(j+2)%4*.28)
+     B(0,.42,j*3.86+.63,15.22,.93,.33,0xf4ecde,6)
+     B(0,.52,j*3.86+.36,15.29,.45,.3,trim,stone)
+    }
+    for(let x of [-5.68,-1.92,1.92,5.68])B(x,.67,.21,.43,.86,15.55,skin,stone)
+   })
+   hip(15.48,15.5,16.15,1.75,roof,.01,5)
+  })
+  at(s*31.31,0,0,()=>{
+   cover(0,0,11.3,18)
+   B(0,0,0,11.3,18,16.45,skin,stone)
+   B(0,0,0,11.5,18.21,.77,0x908579,stone)
+   edges(11.3,18,(w,i)=>{
+    if(i%2){
+     if((s===1)!==(i===1))return
+     B(0,.06,.75,4.8,.21,15.52,0xcebea4,stone)
+     for(let j=0;j<4;j++){
+      B(0,.23,1+j*3.84,2.6,.23,2.35,window,sash,.62)
+      for(let k of duo)B(k*5.85,.11,1.34+j*3.84,1.64,.26,1.91,window,sash,.16)
+     }
+    }else{
+     for(let j=0;j<4;j++)lineOf(3,10.26,(x,u,n)=>{
+      B(x,.062,j*3.84+1.13,2.14,.2,2.22,window,sash,(3*n+5*j)%9*.11)
+      B(x,.157,j*3.84+.99,2.44,.39,.14,trim,6)
+     })
+     for(let a of duo)B(a*5.36,.089,.71,.44,.3,15.69,brick,fired)
+    }
+   })
+   frieze(11.3,18,15.78,.33,brick)
+   hip(12.53,19.08,16.92,2.04,roof,.42,5)
+  })
+ }
+ cover(0,0,21,19.2)
+ B(0,0,0,21,19.2,17.13,trim,stone)
+ for(let s of duo)at(0,s*9.57,s===1?0:PI,()=>{
+  for(let i of duo){
+   B(7.17*i,.057,0,6.19,.35,16.93,skin,stone)
+   for(let j=0;j<4;j++){
+    B(7.17*i,.273,j*3.86+1.2,4.99,.22,2.33,window,sash,((j+i+3)%4)*.27)
+    B(7.17*i,.37,j*3.86+1,5.16,.42,.26,trim,6)
+   }
+   B(i*3.9,.54,0,.99,1.3,17.49,brick,fired)
+   B(i*3.9,1.26,.6,.36,.35,16.02,0xf3dec8,stone)
+  }
+  B(0,.312,4.01,6.98,.52,11.92,window,curtain,.92)
+  for(let j of [-1,1])B(j*1.08,.6,4.01,.18,.37,11.92,skin)
+  for(let j of [7.52,11.41,15.31])B(0,.6,j,6.95,.43,.73,skin,stone)
+  at(0,.34,0,()=>gateGlass(6.65,3.56),.42)
+  B(0,1.77,3.92,10.43,3.95,.48,skin,6)
+  wallSign(0,3.69,3.8,'怡远楼',5.4,1.48,0x924435,0xf4ddac,false)
+  at(0,.6,0,()=>steps(9.5,3.55,.47,4))
+ })
+ frieze(21,19.2,16.52,.44,skin,stone)
+ at(0,0,H,()=>gable(20,21,17.25,2.94,skin,0x775650,0x967664,7))
+}
+function boYuanHall(){
+ // Long pale classroom wing plus a return at the eastern stairwell.
+ const c=0xebe6db,b=0xb2a698,cap=0x6a6462,g=0x394f5a
+ cover(-6,-1.33,41,14.1)
+ at(-6,-1.33,0,()=>{
+  B(0,0,0,41,14.1,15.25,c,stone)
+  B(0,0,0,41.18,14.29,.61,0x938980,stone)
+  edges(41,14.1,(l,i)=>{
+   if(i===1)return
+   if(i===3){
+    for(let j=0;j<4;j++)for(let x of [-2.21,2.21])B(x,.09,j*3.72+1.05,1.55,.29,1.95,g,sash,.3)
+    return
+   }
+   lineOf(10,39,(x,u,n)=>{
+    for(let k=0;k<4;k++){
+     if(!k&&!i&&(n===5||n===6))continue
+     B(x,.05,1.04+k*3.69,2.66,.22,2.19,g,sash,(n*3+2*k)%11*.09)
+     B(x,.15,.91+k*3.69,2.94,.37,.17,0xfaf3e9,6)
+    }
+    if((i===2&&n%3===0)||(!i&&n===1))acUnits(x+1.48,.42,.85,4,3.69)
+   })
+   B(0,.073,14.72,41.15,.35,.45,b,stone)
+  })
+  at(0,0,H,()=>gable(14.48,41,15.41,2.32,c,cap,0xb0a18d,6))
+ })
+ at(20.39,.8,0,()=>{
+  cover(0,0,11.9,22.45)
+  B(0,0,0,11.9,22.45,16.49,0xcabcab,stone)
+  edges(11.9,22.45,(l,i)=>{
+   if(i===3)return
+   if(i===1){
+    for(let x of [-7.48,-2.53,2.53,7.48])for(let k=0;k<4;k++)B(x,.046,1.34+k*3.82,3.22,.29,2.06,g,sash,.125*k)
+    return
+   }
+   B(0,.15,.61,8.4,.36,15.03,c,stone)
+   for(let k=0;k<4;k++){
+    B(0,.36,1.92+k*3.82,4.47,.33,1.96,0x455965,sash,.28)
+    B(0,.46,1.74+k*3.82,4.89,.69,.23,0xfaf5ea,6)
+   }
+   for(let s of duo)B(3.77*s,.37,.62,.43,.67,14.75,0xb8ab97,stone)
+  })
+  hip(13.14,23.52,16.82,2.62,cap,.24,7)
+ })
+ at(-2.1,6,0,()=>{
+  B(0,.09,0,8.15,1.21,3.81,0x928679,stone)
+  at(0,.89,0,()=>gateGlass(5.76,3.05),.43)
+  for(let s of duo)B(3.45*s,2.8,.35,.56,.54,3.23,c,stone)
+  at(0,.92,0,()=>steps(8.3,3.43,.48,4))
+  B(0,1.67,3.47,9.26,4.06,.37,c,6)
+  wallSign(0,3.69,3.37,'博远楼',4.02,1.1,0x555958,0xefe7d1,false)
+ })
+}
+
+function physicsAnnex(){
+ const tile=0xd1cec4,frame=0xedeadd,clad=0x9b6651,gl=0x3b5362
+ // Low entry block against the small stepped roof of the laboratory.
+ cover(0,-1,27.6,17)
+ at(0,-2.8,0,()=>{
+  B(0,0,0,27.48,12.8,15.2,tile,stone)
+  B(0,0,0,27.65,12.98,.94,0x7d736a,stone)
+  edges(27.48,12.8,(l,i)=>{
+   for(let k=0;k<4;k++){
+    let y=k*3.66+.95
+    if(i%2){
+     B(1.1,.05,y+.49,2,.28,1.68,gl,sash,.21)
+     B(-3.72,.11,y+.57,1.95,.36,1.8,0x596268,screenWall)
+    }else{
+     B(0,.046,y,26,.21,2.27,gl,sash,((2*k+i)%5)*.202)
+     for(let j of [-8.21,-4.08,0,4.08,8.21])B(j,.16,y,.35,.52,2.35,frame)
+     B(0,.17,y-.32,26.61,.64,.32,frame,6)
+    }
+   }
+  })
+  for(let s of duo){
+   for(let k of [-1,1])B(s*13.1,k*6.22,.8,1.34,1.41,14.42,clad,fired)
+   for(let j of [-2.7,-2.05,-1.4])B(s*13.87,j,.42,.42,.35,15.68,0xa2a6a0,6)
+   at(s*7.67,0,0,()=>{
+    B(0,0,15.52,5.8,4.0,1.69,0xb2b6b2,stone)
+    for(let j of [-1,1]){
+     B(j*1.5,0,17.17,2.31,2.52,.33,0x6e7879,screenWall)
+     B(j*1.5,2.06,15.91,2.07,.32,1.07,0x606c70,screenWall)
+    }
+   })
+  }
+  terrace(27.58,12.96,15.38,frame,0x8f9394)
+  for(let t of [-1.25,1.25]){
+   B(t,-3.81,15.53,1.28,1.53,2.56,0x9ca1a1,6)
+   B(t,-3.81,18,1.57,1.84,.25,0x5f6669,6)
+  }
+ })
+ at(0,5.9,0,()=>{
+  B(0,0,0,14.52,4.8,8.03,clad,fired)
+  B(0,2.41,4.24,12.76,.3,2.68,gl,curtain,.72)
+  for(let a of [-5.62,-3.97,3.97,5.62])B(a,2.62,.2,.61,.69,7.62,frame,stone)
+  B(0,.05,7.8,15.54,5.95,.52,frame,6)
+  at(0,2.61,0,()=>gateGlass(6.17,3.22),.44)
+  at(0,2.67,0,()=>steps(8.13,2.71,.46,4))
+  B(0,3.4,3.55,9.03,3.14,.46,0x55646b,6)
+  wallSign(0,4.96,3.37,'激光实验室',6.34,1.02,0x494c4d,0xffedcc,false)
+ })
+}
+function campusGym(){
+ const c=0xf0e8d6,brick=0xa55f45,blue=0x385568,tile=0x755349
+ cover(0,0,33,17.42)
+ B(0,0,0,33,17.4,10.33,c,stone)
+ B(0,0,0,33.21,17.52,2.05,brick,fired)
+ for(let s of duo){
+  at(0,8.7*s,s===1?0:PI,()=>{
+   lineOf(7,32,(x,u,i)=>{
+    B(x,.06,4.6,u-.66,.27,4.67,blue,curtain,(i%3)*.37)
+    B(x,.17,6.84,u-.61,.42,.24,c)
+    B(x,.18,4.39,u-.41,.56,.22,c,6)
+    if(i<2||i>4)B(x,.1,2.74,u*.59,.32,.77,0x5d6761,screenWall)
+   })
+   verticalPiers(32,7,.02,10.05,.72,1.55,brick,fired)
+   B(0,.32,9.83,33.89,1.35,.53,0xf5d9b9,6)
+  })
+  at(s*16.52,0,s*H,()=>{
+   B(0,.078,6.48,10.81,.32,2.34,0x4d6168,screenWall)
+   for(let x of [-5.35,-1.8,1.8,5.35])B(x,.25,6.36,.31,.52,2.59,c)
+   for(let x of [-7.64,7.64])B(x,.23,0,.85,.84,10.05,brick,fired)
+   B(0,.21,9.74,17.03,.35,.3,tile)
+  })
+ }
+ at(0,0,H,()=>gable(18.2,33.26,10.33,3.18,0xe4d2ba,tile,0x9d6752,7))
+ for(let x of [-9.52,0,9.52]){
+  B(x,0,13.28,4.9,2.42,.83,0x4f5c5b,screenWall)
+  B(x,0,14.02,5.72,3.1,.38,0xbdad95,6)
+ }
+ at(0,8.93,0,()=>{
+  B(0,0,0,10.81,.72,4.49,0xbdab8c,stone)
+  at(0,.37,0,()=>gateGlass(7.87,3.15),.38)
+  at(0,.47,0,()=>steps(11.53,3.37,.41,3))
+  for(let s of duo)B(5.4*s,1.52,.39,.55,.69,3.39,c,stone)
+  B(0,1.49,3.61,12.66,3.57,.54,0xd7c5ab,6)
+  wallSign(0,3.31,3.48,'体育馆',5.39,1.41,0x78513d,0xffe4b8,false)
+ })
+ at(7,-10.84,0,()=>{
+  cover(0,0,14.8,5.41)
+  B(0,0,0,14.8,5.41,5.33,c,stone)
+  for(let x of [-4.5,0,4.5])B(x,-2.78,1.47,3.07,.25,2.07,blue,sash,.49)
+  terrace(14.8,5.41,5.46,c,0x787e7a)
+ })
+}
+
+// East refectory group. The orange belt courses, split strip windows and
+// projecting glazed dining bay follow the renovation photographs.
+function dongDining(id,name){
+ const five=id==='e5',seven=id==='e7',four=id==='e4'
+ const milk=0xf0eee7,clay=0xdd8659,apricot=0xe7a16f,gray=0x919392,tile=0xf2f1ed
+ const glass=0x3d5558,stair=0x415c60,frame=0x727777
+ const w=four?19.7:five?18.4:17.6,d=four?27:five?26:27.5,h=five?10:12.57
+ const step=five?4.56:4.2,m=seven?-1:1
+ cover(0,-.8,w,d)
+ // Kitchens in the back, the long walls facing the lanes.
+ at(0,-2.17,0,()=>{
+  B(0,0,0,w,d-3,h,five?0xe69a6e:milk,stone)
+  B(0,0,0,w+.18,d-2.8,1.11,clay,stone)
+  edges(w,d-3,(l,j)=>{
+   if(j===0)return
+   let side=j%2
+   let n=side?5:4
+   for(let k=0;k<(five?2:3);k++){
+    let y=k*step
+    B(0,.097,y+3.83,l+.43,.39,.34,five?tile:clay,6)
+    lineOf(n,l-1.1,(x,u,i)=>{
+     let kitchen=i===(j===1?0:n-1)
+     let sz=kitchen?1.23:k===2?1.7:2.42
+     B(x,.07,y+1.27+(kitchen?.64:0),u*(kitchen?.48:k===2?.53:.77),.24,sz,glass,kitchen?screenWall:sash,((i*5+k*2)%9)*.106)
+     if(k===0&&!kitchen&&j===3)acUnits(x+1.46,.43,1.17,five?2:3,step)
+    })
+   }
+  })
+  if(five){
+   at(0,.24,0,()=>terrace(w+.23,d-2.48,h,milk,gray))
+   B(3.26,-1.28,h+.29,7.48,10.3,2.6,0xe6ded0,stone)
+   B(3.26,-1.28,h+2.84,7.95,10.69,.33,clay,6)
+  }else{
+   terrace(w+.24,d-2.81,h,milk,gray)
+   B(0,0,h+.45,w+.34,d-2.64,.52,clay,6)
+   B(0,0,h+.92,w-1.14,d-4.08,.13,0x999994,5)
+  }
+  for(let i=0;i<3;i++){
+   B(-w*.25,-7+i*3,h+1,2.74,2.06,.99,0xdbd9cd,stone)
+   B(-w*.25,-7+i*3,h+1.93,2.52,1.88,.23,0x6c7674,screenWall)
+  }
+ })
+ // At the entrance the glazing is set back under the dining room above.
+ const front=(d-3)/2-2.17
+ at(0,front,0,()=>{
+  let x=m*(w*.5-3.95),other=-m*3.91
+  B(other,1.78,0,w-7.79,3.62,h,milk,stone)
+  B(other,1.81,0,w-7.67,3.67,.96,clay,stone)
+  for(let k=0;k<2;k++){
+   let y=k*step
+   B(other,3.644,y+1.17,w-8.27,.23,1.53,glass,sash,k?.811:.32)
+   B(other,3.648,y+3.07,w-8.27,.24,.69,glass,curtain,.18)
+   B(other+m*.35,3.74,y+1.11,.37,.39,2.75,milk,stone)
+   B(other,3.68,y+3.8,w-7.51,.44,.31,clay,6)
+  }
+  at(x,.23,0,()=>{
+   B(0,.04,.28,7.52,.27,3.78,0x81817a,stone)
+   at(0,.24,0,()=>gateGlass(5.76,3.01,.43,stair,frame),.37)
+   at(0,.53,0,()=>steps(7.29,4.29,.42,4))
+   B(m*3.43,2.97,.15,.86,1.31,4.14,milk,stone)
+   if(four||seven){
+    B(0,2.04,3.94,8.01,5.02,.65,milk,6)
+    B(0,2.04,4.57,7.63,4.78,3.43,stair,curtain,.83)
+    B(0,4.47,4.56,7.76,.18,.86,0x546c6c,curtain,.26)
+    B(0,2.04,7.97,8.01,5.02,.42,apricot,6)
+    B(0,2.04,8.39,8.18,5.26,.48,milk,6)
+    for(let a of [-3.68,-1.89,1.89,3.68])B(a,4.48,4.58,.17,.22,3.32,frame)
+   }else{
+    B(0,1.91,4.1,8.8,5.69,.65,tile,6)
+    B(0,1.68,4.75,7.83,3.8,4.4,stair,curtain,.22)
+    B(0,2.34,4.86,7.66,4.45,.42,tile,6)
+    B(0,4.42,5.24,7.51,.21,1.02,0x536968,curtain,.83)
+    B(0,4.42,6.26,7.61,.24,.16,0xeadabf,6)
+   }
+  })
+  if(!five){
+   B(x,1.71,8.59,7.84,3.49,h-8.59,milk,stone)
+   for(let u of [-7.04,-5.12,-3.22,1.85,3.81])B(u*m,u>0?3.53:3.66,9.65,1.17,.26,1.97,glass,sash,.32)
+   acUnits(3.81*m,3.79,8.74,1)
+  }
+  B(0,1.95,h-.34,w+.31,4.26,.64,clay,6)
+  B(0,1.93,h+.28,w+.42,4.44,.19,apricot,6)
+  if(four){
+   B(w/2-.53,4.74,4.09,1.15,.35,4.54,0xb53624,6)
+   lettering(w/2-.53,4.94,6.37,name,4.47,1.08,0xfff4dc,true,true)
+  }else wallSign(x,4.81,3.67,name,6.87,1.32,seven?0x394e55:0x5a795d,0xfff9df,true)
+ })
+ if(four){
+  // The dining service places the smaller canteen north of No. 4.
+  at(w*.5+2.97,-1.39,0,()=>{
+   cover(0,0,6.2,19.4)
+   B(0,0,0,6.2,19.4,5.11,0xf2e9da,stone)
+   B(0,0,.17,6.31,19.47,.79,clay,stone)
+   for(let z of [-7,-2.5,2,6.5])B(3.16,z,1.33,.23,3.42,2.49,glass,sash,.34)
+   terrace(6.23,19.61,5.22,clay,gray)
+   at(0,9.76,0,()=>gateGlass(4.63,3.32))
+   B(0,10.41,3.52,6.18,2.51,.51,tile,6)
+   wallSign(0,11.7,3.31,'民族食堂',5.24,1.19,0x327763,0xf0eccc,true)
+  })
+ }
+}

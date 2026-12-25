@@ -5,9 +5,31 @@ let walkState=null,walkCam=new T.PerspectiveCamera(63,1,.095,720)
 walkCam.layers.enableAll()
 const walkKey=(x,z)=>floor(x/14)+floor(z/14)*4096
 function buildWalkWorld(arr){
- let tiles=new Map(),cells=new Map(),bridge=by.bridge?.num||-1
+ let tiles=new Map(),cells=new Map(),bridgePart=by.bridge?.num||-1
+ function addObstacle(o){
+  const {x,z,w,d,c,s}=o,sx=w*abs(c)+d*abs(s)+1,sz=w*abs(s)+d*abs(c)+1
+  for(let u=floor((x-sx)/14);u<=floor((x+sx)/14);u++)for(let v=floor((z-sz)/14);v<=floor((z+sz)/14);v++){
+   let idx=u+v*4096
+   if(!cells.has(idx))cells.set(idx,[])
+   cells.get(idx).push(o)
+  }
+ }
+ for(let o of current.bridgeSolids||[])addObstacle(o)
  current.walkCells=cells
- current.decks=roads.filter(r=>r.deck)
+ // Bucket only the local segments. Overpasses can share a tile with a
+ // second stretch of the spiral, a towpath or the road below.
+ current.deckCells=new Map()
+ for(let r of roads)if(r.deck)for(let i=1;i<r.ps.length;i++){
+  let [a,b]=r.ps[i-1],[u,v]=r.ps[i],dx=u-a,dz=v-b
+  let half=r.w*.5-(r.stairs ? .56 : 1.01),inv=1/(dx*dx+dz*dz)
+  let edge={a,b,dx,dz,inv,half,y:r.deck[i-1],rise:r.deck[i]-r.deck[i-1],stairs:r.stairs}
+  for(let j=floor((min(a,u)-half)/14);j<=floor((max(a,u)+half)/14);j++)
+   for(let k=floor((min(b,v)-half)/14);k<=floor((max(b,v)+half)/14);k++){
+    let idx=j+k*4096
+    if(!current.deckCells.has(idx))current.deckCells.set(idx,[])
+    current.deckCells.get(idx).push(edge)
+   }
+ }
  current.crossings=roads.filter(r=>!r.deck)
  for(let i=0;i<arr.length;i+=11){
   let x=arr[i],z=arr[i+1],cy=arr[i+2],w=arr[i+3]/2,d=arr[i+4]/2,h=arr[i+5]/2
@@ -17,13 +39,8 @@ function buildWalkWorld(arr){
   for(let j=0;j<11;j++)batch.push(arr[i+j])
   let kind=arr[i+7],n=arr[i+10]
   if(kind===24||cy-h>16||cy+h<.12||w+d<.17)continue
-  let a=arr[i+9],c=cos(a),s=sin(a),sx=w*abs(c)+d*abs(s)+1,sz=w*abs(s)+d*abs(c)+1
-  let wall={x,z,w,d,base:cy-h,top:cy+h,c,s,kind,n,deck:n===bridge}
-  for(let u=floor((x-sx)/14);u<=floor((x+sx)/14);u++)for(let v=floor((z-sz)/14);v<=floor((z+sz)/14);v++){
-   let idx=u+v*4096
-   if(!cells.has(idx))cells.set(idx,[])
-   cells.get(idx).push(wall)
-  }
+  let a=arr[i+9]
+  addObstacle({x,z,w,d,base:cy-h,top:cy+h,c:cos(a),s:sin(a),kind,n,deck:n===bridgePart})
  }
  for(let values of tiles.values()){
   let m=blocksMesh(values)
@@ -50,17 +67,22 @@ function inWater(x,z){
  }
  return true
 }
-function bridgeLevel(x,z,y){
+function bridgeLevel(x,z,y,normal=null){
+ let nearby=current.deckCells?.get(walkKey(x,z))
+ if(!nearby)return -1
  let height=-1,best=Infinity
- for(let r of current.decks){
-  let half=r.w*.5-1.04
-  for(let i=1;i<r.ps.length;i++){
-   let [a,b]=r.ps[i-1],[u,v]=r.ps[i],dx=u-a,dz=v-b
-   let t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1),h=lerp(r.deck[i-1],r.deck[i],t)
-   if(abs(y-h)>.92)continue
-   let d=(x-a-dx*t)**2+(z-b-dz*t)**2
-   if(d<half*half&&d<best){height=h;best=d}
-  }
+ for(let e of nearby){
+  let {a,b,dx,dz,inv,half,rise}=e
+  let t=clamp(((x-a)*dx+(z-b)*dz)*inv,0,1),h=e.y+rise*t
+  // Only a new map drop may choose the highest of two overlapping roads.
+  if(y!=null&&abs(y-h)>.92)continue
+  let d=(x-a-dx*t)**2+(z-b-dz*t)**2
+  if(d>half*half)continue
+  // At the zebra crossing prefer the road camber over the short flat landing.
+  if(e.stairs)d+=100
+  if(y==null&&abs(h-height)>.92?h<=height:d>=best)continue
+  height=h;best=d
+  if(normal)normal.set(-dx*rise*inv,1,-dz*rise*inv).normalize()
  }
  return height
 }
@@ -69,9 +91,12 @@ function inTile(o,x,z,r){
  let a=abs(o.c*u-o.s*v)-o.w,b=abs(o.s*u+o.c*v)-o.d
  return a<r&&b<r&&(a<=0||b<=0||a*a+b*b<r*r)
 }
+function slopeOffset(o,x,z){
+ return o.slope?o.slope*clamp((x-o.x)*o.c-(z-o.z)*o.s,-o.w,o.w):0
+}
 function stepLevel(x,z,y,r=.63){
  if(!onCampus(x,z))return null
- let deck=current.decks.length&&x>103&&x<241&&z>40&&z<98?bridgeLevel(x,z,y):-1
+ let deck=bridgeLevel(x,z,y)
  if(deck<0&&inWater(x,z))return null
  let list=current.walkCells.get(walkKey(x,z)),top=max(0,deck)
  if(list){
@@ -80,8 +105,9 @@ function stepLevel(x,z,y,r=.63){
    if(inTile(o,x,z,r))top=o.top
   }
   for(let o of list){
-   if(o.base>top+3.11||o.top<=top+.034)continue
-   if(o.deck&&deck>=0&&o.top<top+.8)continue
+   let rise=slopeOffset(o,x,z)
+   if(o.base+rise>top+3.11||o.top+rise<=top+.034)continue
+   if(o.deck&&deck>=0&&o.top+rise<top+.8)continue
    if(o.kind===1&&o.base>top+2.88)continue
    if(inTile(o,x,z,r))return null
   }
@@ -92,7 +118,10 @@ function stepLevel(x,z,y,r=.63){
 function cameraBlock(x,z,y,r=.24,skip=0){
  let list=current.walkCells.get(walkKey(x,z))
  if(!list)return false
- for(let o of list)if((!skip||o.n!==skip)&&o.base<y+r&&o.top>y-r&&inTile(o,x,z,r))return true
+ for(let o of list){
+  let h=y-slopeOffset(o,x,z)
+  if((!skip||o.n!==skip)&&o.base<h+r&&o.top>h-r&&inTile(o,x,z,r))return true
+ }
  return false
 }
 const starts=[
@@ -115,7 +144,10 @@ function streetStart(id=''){
   // The number plates face the east path. Look northwest from each gap.
   return {x:-125,z,y:0,yaw:-1.02,pitch:.314}
  }
- if(id==='bridge')return {x:99,z:85,y:0,yaw:H,pitch:.095}
+ if(id==='bridge'){
+  let [x,z]=p.entry
+  return {x,z,y:bridgeLevel(x,z,null),yaw:-1.668,pitch:-.127}
+ }
  if(id==='arch')return {x:0,z:-135,y:0,yaw:PI,pitch:.205}
  if(id==='clock')return {x:1,z:72,y:0,yaw:-.016,pitch:.26}
  if(id==='bing')return {x:0,z:-94,y:0,yaw:0,pitch:.21}
@@ -129,7 +161,8 @@ function streetStart(id=''){
  if(id==='ge'||id==='weig'||id==='zishi')return {x:p.x>0?19:-19,z:p.z,y:0,yaw:p.x>0?H:-H,pitch:.207}
  if(id==='museum')return {x:37,z:134,y:0,yaw:1.682,pitch:.254}
  if(id==='law')return {x:4,z:134,y:0,yaw:PI,pitch:.219}
- if(id==='nFood')return {x:554,z:-791,y:0,yaw:0,pitch:.25}
+ if(id==='nfield')return {x:346,z:-775,y:0,yaw:0,pitch:.062}
+ if(id==='nFood')return {x:555,z:-790,y:0,yaw:-.008,pitch:.224}
  if(id==='seven')return {x:175,z:144,y:0,yaw:PI,pitch:.31}
  if(id==='newClock')return {x:10,z:172,y:0,yaw:.32,pitch:.471}
  if(id==='eastlib')return {x:699,z:45,y:0,yaw:.285,pitch:.223}
@@ -149,10 +182,32 @@ function streetStart(id=''){
  if(id==='pagoda')return {x:-46,z:-362,y:0,yaw:0,pitch:.225}
  if(id==='finance')return {x:638,z:34,y:0,yaw:PI,pitch:.239}
  if(id==='gym')return {x:697,z:-37,y:0,yaw:.281,pitch:.233}
+ if(id==='hongyuan')return {x:-63,z:-204,y:0,yaw:0,pitch:.302}
+ if(id==='zhi')return {x:-62,z:-260,y:0,yaw:-.093,pitch:.409}
+ if(id==='e4')return {x:419,z:-25.7,y:0,yaw:-1.432,pitch:.306}
+ if(id==='e5')return {x:416.7,z:-63,y:0,yaw:-1.629,pitch:.248}
+ if(id==='e7')return {x:418,z:-94,y:0,yaw:-1.529,pitch:.289}
+ if(id==='experts')return {x:-363,z:35,y:0,yaw:H,pitch:.269}
+ if(id==='dTeacher2')return {x:-246,z:-5,y:0,yaw:-1.064,pitch:.309}
+ if(id==='train')return {x:201,z:-150,y:0,yaw:1.015,pitch:.254}
+ if(id==='laser')return {x:-110,z:-319,y:0,yaw:.28,pitch:.341}
+ if(id==='sport')return {x:-148,z:-304,y:0,yaw:-.154,pitch:.284}
+ if(id==='boyuan')return {x:63,z:-319,y:0,yaw:.28,pitch:.34}
+ if(id==='yiyuan')return {x:-53,z:-363,y:0,yaw:2.76,pitch:.37}
+ if(id==='yGate')return {x:-322,z:-19,y:0,yaw:1.833,pitch:.186}
+ if(id==='fFood')return {x:179,z:177,y:0,yaw:-.469,pitch:.333}
+ if(id==='westMeal')return {x:-239,z:-185,y:0,yaw:.583,pitch:.328}
+ if(id==='pharm')return {x:-30,z:115,y:0,yaw:-1.73,pitch:.272}
+ if(id==='xiarun')return {x:45,z:-105,y:0,yaw:-3.018,pitch:.328}
+ if(id==='dHome101')return {x:292,z:-23.6,y:0,yaw:1.128,pitch:.395}
  if(id==='yMain')return {x:-242,z:-18,y:0,yaw:0,pitch:.181}
  if(id==='yC1')return {x:-128,z:141,y:0,yaw:-H,pitch:.185}
  if(id==='yOne')return {x:-61,z:-9,y:0,yaw:-.645,pitch:.232}
  if(id==='yTwo')return {x:-115,z:8,y:0,yaw:-2.95,pitch:.223}
+ if(id==='meeting')return {x:-117,z:-2,y:0,yaw:-2.816,pitch:.352}
+ if(id==='fStudy')return {x:-73,z:-66,y:0,yaw:.666,pitch:.384}
+ if(id==='fAdmin')return {x:-123,z:75,y:0,yaw:-2.3,pitch:.379}
+ if(id==='fLib')return {x:-158,z:-65,y:0,yaw:.602,pitch:.377}
  if(id==='fArch')return {x:288,z:0,y:0,yaw:-H,pitch:.233}
  if(id==='futureCenter'||id==='innov')return {x:225,z:0,y:0,yaw:-H,pitch:.316}
  if(id==='arcade')return {x:210,z:-32,y:0,yaw:-1.03,pitch:.225}
@@ -176,7 +231,23 @@ function streetStart(id=''){
    let k=i/range
    if(cameraBlock(lerp(x,p.x,k),lerp(z,p.z,k),lerp(ground+2.5,toY,k),.29,p.num)){cost+=i<6?56:28;break}
   }
-  if(cost<score){score=cost;best=facePlace(p,x,z,ground);best.pitch=clamp(atan2(max(1.55,p.h*.379)-ground-2.46,max(7,nearest)),-.16,.53)}
+  if(cost>=score)return
+  let look=clamp(atan2(max(1.55,p.h*.379)-ground-2.46,max(7,nearest)),-.16,.53)
+  // Prefer a clear view around the subject as well as the exact centre.
+  // A nearby canopy or lamp can hide the whole doorway in portrait mode.
+  let slope=Math.tan(look)
+  for(let t of [0,-.155,.155,-.33,.33]){
+   let ax=ux-uz*t,az=uz+ux*t
+   for(let u=1.24,far=min(range-.4,19);u<far;u+=1.08){
+    let X=x+ax*u,Z=z+az*u,Y=ground+2.46+u*slope
+    if(cameraBlock(X,Z,Y,.56)){
+     if(cameraBlock(X,Z,Y,.56,p.num))cost+=(t===0?18:abs(t)<.2?9:4)*min(1.5,12/u)
+     break
+    }
+   }
+   if(cost>=score)return
+  }
+  if(cost<score){score=cost;best=facePlace(p,x,z,ground);best.pitch=look}
  }
  consider(from.x,from.z,from.y,0)
  for(let l of nav.lines){
@@ -232,7 +303,7 @@ function drawWalkMap(o){
  let nearest=spots.reduce((a,p)=>hypot(o.x-p.x,o.z-p.z)<hypot(o.x-a.x,o.z-a.z)?p:a,spots[0])
  // At a selected viewpoint the nearest centre can be the building behind us.
  let atStart=by[o.id]&&o.initial&&hypot(o.x-o.initial.x,o.z-o.initial.z)<5.5
- let msg=atStart?'起点 · '+by[o.id].short:nearest.short+'附近'
+ let msg=atStart?'起点 · '+by[o.id].short:bridgeLevel(o.x,o.z,o.y)>=0?'东吴桥':nearest.short+'附近'
  if(o.trail)msg='前往'+by[o.trail.to].short
  if($('nearby').textContent!==msg)$('nearby').textContent=msg
  let k=round(o.yaw*4/PI)
@@ -288,15 +359,19 @@ function makeWalker(){
  const shadow=new T.Mesh(new T.CircleGeometry(.93,14),new T.MeshBasicMaterial({transparent:true,opacity:.34,color:0x27271a,depthWrite:false}))
  shadow.rotation.x=-H;shadow.layers.set(1)
  world.add(model,shadow)
- current.student={model,torso,head,legs,arms,shadow}
+ current.student={model,torso,head,legs,arms,shadow,normal:V(0,1,0),flat:V(0,0,1)}
  return current.student
 }
 function animateStudent(o){
- let {model,head,arms,legs,shadow}=current.student
+ let {model,head,arms,legs,shadow,normal,flat}=current.student
  model.visible=shadow.visible=o.third&&o.boom>2.08
  if(!model.visible)return
  let stride=sin(o.beat)*o.power,bob=abs(sin(o.beat))*o.power
- model.position.set(o.x,o.alt+.072*bob,o.z)
+ // Keep shoes on the grade, independently of camera smoothing.
+ normal.set(0,1,0)
+ let onDeck=bridgeLevel(o.x,o.z,o.y,normal)>=0
+ model.position.set(o.x,(onDeck?o.y:o.alt)+.072*bob,o.z)
+ shadow.quaternion.setFromUnitVectors(flat,normal)
  model.rotation.y=-o.facing
  head.rotation.x=clamp(o.pitch*.63,-.24,.27)
  head.rotation.y=clamp(o.facing-o.yaw,-.47,.47)

@@ -187,7 +187,7 @@ void main(){
  float water=0.;
  float win=0.;
  #ifdef LANDING
- if(k>19.5){
+ if(k==20.){
    vec4 val=texture2D(tLand,st);
    c=val.rgb;
    if(c.g>c.r*1.075&&c.g>c.b*1.1){
@@ -332,6 +332,10 @@ void main(){
    c=mix(vec3(.45,.53,.58),vec3(.899,.934,.946),f)*tone+c*.057;
    c=mix(c,vec3(.941,.967,.978),edge*.83)*(1.-.37*holes);
    sn=ice*(top*.84+.09);
+ }else if(k==26.){
+   // Faint pavement grain and light snow on the open deck.
+   c*=.977+.046*hash(floor(wp.xz*4.));
+   sn=ice*top*.43;
  }else if(k==19.){
    vec2 p=st-vec2(.392,.5);
    float rad=length(p*vec2(1.5,1.));

@@ -6,6 +6,16 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 走过东吴桥
+
+[站上桥面](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/walk) · [第三人称漫游](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/third) · [比较桥下净空](https://avaricezhao.github.io/suda-pixel-map/compare.html#bridge_moYe) · [观看 27 秒过桥视频](https://avaricezhao.github.io/suda-pixel-map/dongwu-bridge.mp4)
+
+从桥面朝钟楼走，可以沿环形引桥下到本部，也可以在斑马线旁转入楼梯。往反方向走，跨过护城河和莫邪路，长坡通往东区。桥面高度按航拍画面估算。视频由地图渲染，步行片段经过加速。
+
+[![东吴桥的环形引桥和跨河主桥](docs/compare/bridge_main_b.webp)](https://avaricezhao.github.io/suda-pixel-map/compare.html#bridge_main)
+
+## 四个校区
+
 | 校区 | 收录地点 | 片区与地标 |
 | --- | ---: | --- |
 | [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 140 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
@@ -15,7 +25,9 @@
 
 ## 建筑改造对比
 
-[在同一机位比较两版地图](https://avaricezhao.github.io/suda-pixel-map/compare.html)。拖动白线可以查看立面、庭院和屋顶的变化。可按校区筛选，也能从地点卡的「看改造前后」打开相应对比。两边的画面都由地图渲染。
+[在同一机位比较改造前后](https://avaricezhao.github.io/suda-pixel-map/compare.html)。对比页收录两轮更新的 111 组画面，涉及 83 个地点。拖动白线可以查看立面、庭院和屋顶的变化。可按校区筛选，也能从地点卡的「看改造前后」打开相应对比。两边的画面都由地图渲染。
+
+本轮还可以看[东区第四食堂](https://avaricezhao.github.io/suda-pixel-map/compare.html#e4_door)、[独墅湖专家楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#experts_three)、[阳澄湖济学路双桥](https://avaricezhao.github.io/suda-pixel-map/compare.html#yGate_river)和[未来校区西侧中庭规划示意](https://avaricezhao.github.io/suda-pixel-map/compare.html#fLib_centre)。
 
 | [天赐庄 · 夏润楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#xiarun_snow) | [独墅湖 · 唐楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#storeHall_avenue) |
 | --- | --- |
@@ -58,6 +70,7 @@ npm run build
 - `src/engine.js`、`models.js`、`campus.js`、`heritage.js` 等文件绘制场景。`climate.js` 和 `life.js` 控制天气、光照和校园活动。
 - `src/facade.js`、`old-town.js`、`lakeside.js`、`yangcheng.js`、`wujiang.js` 包含宿舍、食堂和各校区标志建筑的模型与细节。
 - `src/itinerary.js` 生成步行路网。`walk-world.js` 和 `walk.js` 负责碰撞、角色、相机和步行控制。
+- `src/compare.html` 和 `src/comparisons.json` 生成对比页。每处地点选一组画面标为 `primary`，作为地点卡的跳转目标。改造前、改造后和缩略图存放在 `docs/compare/`。
 - `docs/maps/` 中的预渲染图片仅在 WebGL 2 不可用时载入。平面模式支持查找地点、缩放、平移和规划路线。自由步行和旋转需要 WebGL 2。
 - GitHub Pages 发布源为 `main` 分支的 `/docs`。修改源码后请重新构建并一同提交构建产物。
 

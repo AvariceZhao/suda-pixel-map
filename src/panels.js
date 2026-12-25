@@ -99,7 +99,7 @@ async function copyPlaceURL(){
  }
 }
 const comparePage='./compare.html'
-const compareKeys={"fNewDorm":"fNewDorm","fdorm":"fdorm_ar","academy":"academy_south","fTechWest":"fTechWest_end","westMeal":"westMeal_front","fGym":"fGym","teach":"teach","exchange":"exchange","newClock":"newClock","fArch":"fArch_wide","futureCenter":"futureCenter","traffic":"traffic_annex","yTwo":"yTwo","yOne":"yOne","yC1":"yC1","yMain":"yMain","ylib":"ylib","public":"public","piano":"piano","sports":"sports","dClock":"dClock_high","dHome101":"dHome101_entry","dFood":"dFood_front","dCanteen":"dCanteen_down","storeHall":"storeHall_avenue","pharm":"pharm_court","goldBiz":"goldBiz_front","enling":"enling","arena":"arena","bing":"bing","nlib":"nlib","finance":"finance","gym":"gym","eastlib":"eastlib","ling":"ling","zongheng":"zongheng","dining":"dining","huafeng":"huafeng","eng":"eng_south","electron":"electron_both","science":"science_front","law":"law_stair","cun":"cun","lib":"lib","red":"red_angled","clock":"clock","museum":"museum_alt","jing":"jing","xiarun":"xiarun_snow","arch":"arch_north","fangta":"fangta_front","yifu":"yifu"}
+const compareKeys=COMPARISON_KEYS
 function selectPlace(id,auto=false){
  let p=by[id]
  if(!p||!p.name)return
@@ -113,7 +113,7 @@ function selectPlace(id,auto=false){
  sideIndex=0;setPanel('detail',id)
  if(!auto)writeHash(id)
  drawer.innerHTML='<div class="heading">'+(drawerFrom==='browse'?btn('backlist','','back','','class="x back" title="返回地点列表" aria-label="返回地点列表"'):'')+'<h2>'+p.name+'</h2>'+closeX()+'</div>'+
- '<div class="where"><span class="kind k'+p.cat+'">'+p.cat+'</span>'+p.zone+(!auto&&location.protocol.startsWith('http')?btn('copy','复制链接','link','','class="copyPlace"'):'')+'</div>'+
+ '<div class="where"><span class="kind k'+p.cat+'">'+p.cat+'</span>'+p.zone+(p.plan?' · 规划示意':'')+(!auto&&location.protocol.startsWith('http')?btn('copy','复制链接','link','','class="copyPlace"'):'')+'</div>'+
  (p.alias?'<div class="alias">相关名称　'+esc(p.alias.split(' ').slice(0,3).join(' · '))+'</div>':'')+
  '<p class="story">'+p.desc+(!auto&&compareKeys[id]?' <span class="seeChanges">'+ext(comparePage+'#'+compareKeys[id],'看改造前后 ↗')+'</span>':'')+'</p>'+
  (auto?'<div class="tourBar"><span>'+z2(tourIndex+1)+' / '+z2(sites[site].stroll.length)+'</span>'+btn('tourEnd','停在这里','stop')+btn('tourNext','下一站','right','','class="primary"')+'</div>':
@@ -200,7 +200,7 @@ function guide(){
   ['route','走一段路','点选两个地点，沿路线漫游。拖动地图会暂停漫游，点「看全程」可回到路线全景。'],
   ['camera','拍张照片','点「拍照」保存当前时刻的校园画面，照片会隐藏按钮和地名。']
  ]
- let urls=[['https://welcome.suda.edu.cn/_s536/40/fd/c31813a540925/page.psp','校区平面图'],['https://www.suda.edu.cn/general_situation/xyfg.jsp','校园风光'],['https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm','苏大航拍'],['https://finance.sina.com.cn/wm/2026-09-18/doc-inisfiii0184403.shtml','未来校区二期']]
+ let urls=[['https://welcome.suda.edu.cn/_s536/40/fd/c31813a540925/page.psp','校区平面图'],['https://www.suda.edu.cn/general_situation/xyfg.jsp','校园风光'],['https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm','苏大航拍'],['https://finance.sina.com.cn/wm/2026-09-18/doc-inisfiii0184403.shtml','未来校区二期'],['https://news.2500sz.com/doc/2020/09/08/629371.shtml','东区食堂'],['https://welcome.suda.edu.cn/29353/list.htm','食堂分布']]
  let credit='<div class="credits"><p>'+ext(comparePage,'查看四校区建筑改造对比 ↗')+'</p><p>非官方像素地图。建筑、道路与比例经过简化，未来校区西侧及二期钟楼位置为示意。部分无单独标注的建筑按方位命名。校门通行与实际路线请以校方指引为准。</p><p>取景与布局参考　'+urls.map(u=>ext(...u)).join(' · ')+'</p><p>交互灵感来自 '+ext('https://fdumap.gicp.fun/#zj','复旦大学像素地图')+'。使用 '+ext('https://threejs.org/','Three.js')+' 绘制。</p><p>部分楼名参考 '+ext('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')+'。</p><p>'+ext('https://github.com/AvariceZhao/suda-pixel-map','项目源码')+'　'+ext('https://github.com/AvariceZhao/suda-pixel-map/blob/main/LICENSE','MITNC-1.1')+'</p></div>'
  openModal(hdr+'<div class="helpList">'+items.map(([icon,h,tip])=>'<div>'+ico(icon,20)+'<div><h3>'+h+'</h3><p>'+tip+'</p></div></div>').join('')+'</div>'+
  '<div class="keyboard">1 – 4　切换校区　 /　搜索　 T　时间　 H　隐藏界面<br>R　全景　 K　拍照　 空格　昼夜循环　 Esc　返回</div>'+

@@ -1,6 +1,8 @@
 docs/app.js linguist-generated=true -diff
 docs/app.css linguist-generated=true -diff
 docs/maps/* linguist-generated=true
+docs/compare.html linguist-generated=true
+*.mp4 binary
 *.webp binary
 *.png binary
 *.jpg binary

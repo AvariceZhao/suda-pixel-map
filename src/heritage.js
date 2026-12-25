@@ -762,40 +762,215 @@ function lawHouse(){
  }
  for(let x of [-37,-31,-23])tree(x,-19,10,.29)
 }
-function flyover(ps,w,heights,parapet=0xe6d0ab,street=0x938d86){
- let n=ps.length-1
- for(let i=0;i<n;i++){
-  let [x,z]=ps[i],[u,v]=ps[i+1],l=hypot(u-x,v-z),a=atan2(z-v,u-x),h=heights[i],t=heights[i+1],b=(h+t)*.5
-  at((x+u)/2,(z+v)/2,a,()=>{
-   B(0,0,b-1.51,l+.74,w,1.41,parapet)
-   B(0,0,b-.18,l+.73,w-.63,.21,street)
-   for(let s of duo){
-    B(0,s*(w-.62)/2,b-.21,l+1.53,.62,1.58,parapet,6)
-    B(0,s*(w-.58)/2,b+1.27,l+1.5,.73,.35,ivory,6)
-    if(i%4===0)B(-l*.49,s*(w-.68)/2,b-.07,.94,.94,2.15,parapet)
+// Dongwu Bridge. The bank view and overhead view come from the same graded
+// strip as the walker, pedestrians and route. Heights are illustration units.
+function bridge(){
+ const p=[],half=3.92,sill=half-.24,rail=0x8ac2a9,cap=0xc1dfc9,cement=0xd4cabe
+ // The lower turn approaches from the south. It crosses UNDER the start
+ // of the straight span before rising around the west-bank garden.
+ for(let i=0;i<=16;i++){
+  let t=i/16,a=t*H
+  p.push({x:120+25.1*sin(a),z:68+34*cos(a),y:.024+1.14*t*t})
+ }
+ for(let i=1;i<=36;i++){
+  let a=H+i*TAU/48
+  p.push({x:128+17.1*sin(a),z:68+17.1*cos(a),y:1.164+5.52*i/36})
+ }
+ const join=p.length-1
+ // x, z, elevation and their first derivatives dz/dx, dy/dx.
+ // Keep the east road clear, then use the full approach to the next junction.
+ const grades=[
+  [128,85.1,6.684,0,.0685],[150,83.7,8.48,-.107,.082],
+  [176,80.5,9.94,-.14,0],[194,77.76,9.64,-.167,-.037],
+  [211,74.65,8.73,-.203,-.086],[226,71.28,6.73,-.247,-.17],
+  [253,64.12,1.73,-.29,-.167],[267,60,.024,-.265,0]
+ ]
+ const blend=(a,b,da,db,l,t)=>lerp(a,b,ease(t))+l*t*(1-t)*((1-t)*da-t*db)
+ for(let i=1;i<grades.length;i++){
+  let [x,z,y,dz,dy]=grades[i-1],[u,v,h,dv,dh]=grades[i],l=u-x,n=ceil(l/3.4)
+  for(let j=1;j<=n;j++){
+   let t=j/n
+   p.push({x:x+t*l,z:blend(z,v,dz,dv,l,t),y:blend(y,h,dy,dh,l,t)})
+  }
+ }
+ for(let a of [p.slice(0,join+1),p.slice(join)]){
+  road(a.map(q=>[q.x,q.z]),half*2,0,{deck:a.map(q=>q.y)})
+ }
+ // Miter the edges at the shared station. No plate overlaps the next one.
+ for(let i=0;i<p.length;i++){
+  let a=p[max(0,i-1)],b=p[i],c=p[min(p.length-1,i+1)]
+  let u=atan2(b.z-a.z,b.x-a.x),v=atan2(c.z-b.z,c.x-b.x)
+  if(!i)u=0
+  if(i===p.length-1)v=u
+  let m=1+cos(v-u)
+  b.nx=-(sin(u)+sin(v))/m;b.nz=(cos(u)+cos(v))/m
+  b.depth=i<=join?1.03:1.17+.39*max(0,1-min(abs(b.x-149),abs(b.x-190))/8)
+ }
+ const vertex=(a,d,h)=>[a.x+a.nx*d,a.y+h,a.z+a.nz*d]
+ function quad(a,b,c,d,col,kind=0){
+  let f=facets,n=f.p.length/3,[r,g,k]=rgb(col)
+  let normal=V(...b).sub(V(...a)).cross(V(...d).sub(V(...a))).normalize()
+  for(let v of [a,b,c,d]){
+   f.p.push(...v);f.n.push(normal.x,normal.y,normal.z)
+   f.c.push(r,g,k,kind);f.code.push(part,0);f.uv.push(0,0)
+  }
+  f.i.push(n,n+1,n+2,n,n+2,n+3)
+ }
+ current.bridgeSolids=[];by.bridge.boxes=[]
+ for(let i=0;i<p.length-1;i++){
+  let a=p[i],b=p[i+1]
+  let A=(r,h)=>vertex(a,r,h),D=(r,h)=>vertex(b,r,h)
+  // Swept cross-sections supply top, both sides and soffit. Adjacent spans
+  // share end vertices, even where the ramp leaves the circle.
+  function band(lo,hi,floor,top,color,kind=0,toFloor=floor){
+   let l0=A(lo,floor),r0=A(hi,floor),l1=D(lo,toFloor),r1=D(hi,toFloor)
+   let t0=A(lo,top),s0=A(hi,top),t1=D(lo,top),s1=D(hi,top)
+   quad(t0,s0,s1,t1,color,kind)
+   quad(l0,l1,r1,r0,color,kind)
+   quad(l0,t0,t1,l1,color,kind)
+   quad(r0,r1,s1,s0,color,kind)
+   if(!i)quad(l0,r0,s0,t0,color,kind)
+   if(i===p.length-2)quad(l1,t1,s1,r1,color,kind)
+  }
+  function paintLine(l,r,y,col){
+   quad(A(l,y),A(r,y),D(r,y),D(l,y),col,6)
+  }
+  // Proxies are used for picking, overhead clearance and the third-person
+  // camera only. No additional geometry or draw calls for these volumes.
+  function solid(r,w,bottom,top){
+   let [x,y,z]=A(r,0),[u,h,v]=D(r,0),length=hypot(u-x,v-z)
+   let c=(u-x)/length,s=(z-v)/length,base=(y+h)/2+bottom,thick=top-bottom
+   let q={x:(x+u)/2,z:(z+v)/2,w:length/2+.065,d:w/2,base,top:base+thick,c,s,kind:0,n:part,deck:true,slope:(h-y)/length}
+   current.bridgeSolids.push(q)
+   by.bridge.boxes.push([q.x,q.z,q.base,q.w,q.d,thick,c,s])
+  }
+  band(-2.97,2.97,-a.depth,-.42,0xb0a89c,0,-b.depth)
+  band(-half,half,-.5,-.055,cement)
+  band(-half+.24,half-.24,-.08,0,0x77797d,26)
+  solid(0,2*half,-max(a.depth,b.depth),0)
+  paintLine(-.066,.066,.027,0xecd398)
+  if(i===39||i===40){
+   for(let j=0;j<7;j++){
+    let u=-3.44+j*1.02
+    paintLine(u,u+.51,.052,0xf5f0de)
    }
-   if(i%6===3&&b>1.46&&!(ps.length===49&&i>=39))B(0,0,0,2.32,w*.59,b-1,0xc6b99a)
+  }
+  for(let side of duo){
+   if(side===1&&(i===39||i===40))continue
+   let r=side*sill
+   band(r-.235,r+.235,-.075,.24,0xe9e4d9,6)
+   band(r-.067,r+.067,.445,.55,rail,6)
+   band(r-.083,r+.083,1.295,1.429,rail,6)
+   band(r-.119,r+.119,1.56,1.726,cap,6)
+   paintLine(r-.492*side-.07,r-.492*side+.07,.026,0xf4f0df)
+   solid(r,.46,0,1.73)
+  }
+ }
+ // The open pale-green rail is low enough to see the river while walking.
+ for(let i=0;i<p.length;i++){
+  let a=p[i],b=p[i+1],angle=atan2(a.nx,a.nz)
+  for(let side of duo){
+   if(side===1&&i===40)continue
+   let [x,y,z]=vertex(a,side*sill,.195)
+   B(x,z,y,.206,.204,1.61,rail,6,0,angle)
+   if(i%3===0||!b)B(x,z,y+1.53,.286,.284,.163,cap,6,0,angle)
+   if(!b||side===1&&i===39)continue
+   let [u,h,v]=vertex(b,side*sill,.52),m=ceil(hypot(u-x,v-z)/.73)
+   for(let j=1;j<m;j++){
+    let t=j/m
+    B(lerp(x,u,t),lerp(z,v,t),lerp(y+.31,h,t),.083,.08,.82,rail,6,0,angle)
+   }
+  }
+  if(i===23||i===34||i===46||i>join&&(i-join)%7===4){
+   // Slender lighting columns sit over the kerb, outside both lanes.
+   let [x,y,z]=vertex(a,-sill,0)
+   B(x,z,y,.208,.208,5.82,0x4e6568)
+   B(x,z,y+5.78,.46,.46,.17,0x354b50)
+   B(x,z,y+5.92,.43,.43,.5,0xffedbd,4,.91)
+   B(x,z,y+6.42,.5,.5,.14,0x4b5d60,6)
+   lamps.push([x,y+6.12,z])
+  }
+ }
+ // Separate supports touch the banks, never the navigable channel, the
+ // carriageway on Moye Road, or the lower turn of the approach.
+ function pier(a,wide=false){
+  let h=a.y-a.depth,angle=atan2(a.nx,a.nz)
+  at(a.x,a.z,angle,()=>{
+   let w=wide?2.19:1.51,spread=wide?4.78:3.43
+   B(0,0,0,w+.65,spread+.54,min(h,.65),0xb9b4a6)
+   B(0,0,.29,w,spread,h-.28,0xc9c1b2)
+   B(0,0,h-.53,w+.4,5.82,.76,0xbdb5a7)
+   B(0,0,h-.16,w+.67,6.16,.33,0xd4ccbd)
+   soft(0,0,w+.7,spread+.8)
   })
  }
- road(ps,w,0,{deck:heights})
-}
-function bridge(){
- let ps=[],ys=[]
- for(let i=0;i<=48;i++){
-  let a=i*TAU/48;ps.push([128+sin(a)*17.1,68+cos(a)*17.1]);ys.push(.52+6.49*i/48)
+ for(let i of [23,30,37,44,50])pier(p[i])
+ for(let x of [131,150,191,217,233,246]){
+  let a=p.slice(join).reduce((u,v)=>abs(v.x-x)<abs(u.x-x)?v:u)
+  pier(a,x>144&&x<208)
  }
- // west ramp enters at the south, turns through a full spiral, then spans the moat
- flyover(ps,6.45,ys)
- let a=[[128,85.1],[143,85.1],[164,83],[187,81],[205,79],[219,76],[233,74]]
- let h=[7,7.15,7.5,7.1,5,2.67,.47]
- let q=[a[0]],Y0=[h[0]]
- for(let i=1;i<a.length;i++){
-  let n=ceil(hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1])/4.4)
-  for(let j=1;j<=n;j++){q.push(a[i-1].map((v,k)=>lerp(v,a[i][k],j/n)));Y0.push(lerp(h[i-1],h[i],j/n))}
+ // West-side stairs meet the circular road at its existing elevation.
+ // The two flights share one landing over the narrow canal.
+ const landing=p[40].y,foot=102.65,edge=2.65,run=11.6,risers=20
+ B(104.12,68,landing-.57,7.01,edge*2,.55,cement,6)
+ B(102.65,68,0,2.8,3.04,landing-.48,0xbab4a7)
+ B(100.77,68,landing,.22,2*edge,1.48,rail)
+ let steps=[]
+ for(let s of duo){
+  let start=68+s*edge,end=start+s*run
+  // Level access from the riverbank path on each side.
+  road([[91,end+s*1.25],[foot,end+s*1.25],[foot,end]],3.65,-1)
+  steps.push([foot,end],[foot,start])
+  for(let j=0;j<risers;j++){
+   let z=start+s*run*(j+.5)/risers,y=landing*(1-(j+.5)/risers)
+   B(foot,z,0,3.94,run/risers+.008,y,j%2?0xded8c9:0xd4cfc0,6)
+   for(let k of duo){
+    let x=foot+k*1.815
+    B(x,z,y-.28,.214,run/risers+.025,.5,cement,6)
+    B(x,z,y+1.13,.194,run/risers+.034,.274,rail,6)
+    if(j%2===0||j===risers-1)B(x,z,y,.131,.137,1.36,rail,6)
+   }
+  }
+  for(let x of [100.83,104.46]){
+   B(x,start,landing,.196,.196,1.51,rail,6)
+   B(x,start,landing+1.42,.26,.252,.16,cap,6)
+  }
+  for(let y of [.18,.65,1.27])B(105.93,start,landing+y,3.13,.152,.17,rail,6)
+  for(let x of [105.2,106.2,107.32])B(x,start,landing,.132,.135,1.42,rail,6)
  }
- flyover(q,7.8,Y0)
- for(let i=2;i<q.length-1;i+=5)lamp(q[i][0],q[i][1]-3.36,Y0[i])
- B(128,68,0,1.42,1.42,1,0x9b785c)
+ road([steps[0],steps[1],[foot,68],steps[3],steps[2]],3.9,0,{deck:[.022,landing,landing,landing,.022],stairs:true})
+ road([[foot,68],[p[40].x,68]],5.29,0,{deck:[landing,landing],stairs:true})
+ // The approach crosses a second, narrow canal at grade.
+ track([[92,102],[120,102]],7.16,'#77797d',null,true)
+ track([[95,102],[120,102]],.15,'#f4d794',null,true)
+ for(let side of duo){
+  let z=102+3.69*side
+  track([[95,102+side*3.19],[120,102+side*3.19]],.16,'#eeeadd',null,true)
+  let length=side<0?15.52:11.93,n=side<0?9:7,x=104.31+length/2
+  B(x,z,0,length,.35,.34,cement,6)
+  B(x,z,.32,length,.15,.2,rail,6)
+  B(x,z,1.3,length,.16,.15,cap,6)
+  for(let i=0;i<=n;i++)B(104.4+i*(length-.18)/n,z,.31,.163,.18,1.15,rail,6)
+ }
+ // Low clipped planting gives a height reference inside the green.
+ for(let s of duo){
+  let x=130+s*3.52,z=67.7-s*4.2
+  ring(x,z,0,2.78,1.63,1.12,0x628e36,2,12,.2*PI+s*H,1.37*PI+s*H)
+  ring(x,z,1.1,2.73,1.39,.54,0x85aa3e,2,12,.2*PI+s*H,1.37*PI+s*H)
+  soft(x,z,5.4,5.2,0,.51)
+ }
+ // Low retaining walls close the final approach over the east bank.
+ for(let i=0;i<p.length-1;i++){
+  let a=p[i],b=p[i+1]
+  if(i>18&&a.x<245)continue
+  for(let side of duo){
+   let r=side*3.08,A=vertex(a,r,-.37),B=vertex(b,r,-.37)
+   if(A[1]<=0&&B[1]<=0)continue
+   let v=[[A[0],-.07,A[2]],[B[0],-.07,B[2]],B,A]
+   if(side<0)v.reverse()
+   quad(...v,0xbeb7a8)
+  }
+ }
 }
 
 // The two newer gateways share the old inscription. Dushu Lake has a
