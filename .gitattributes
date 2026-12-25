@@ -1,0 +1,6 @@
+docs/app.js linguist-generated=true -diff
+docs/app.css linguist-generated=true -diff
+docs/maps/* linguist-generated=true
+*.webp binary
+*.png binary
+*.jpg binary

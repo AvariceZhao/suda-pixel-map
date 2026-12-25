@@ -1,0 +1,178 @@
+// Small animated parts live in a separate instanced batch; the static shadow atlas is reused.
+let dialBatch,dialMinute=-1,moving,lamplight,halllight,dynamicBoxes=[],actors=[],lightTexture
+function lightMap(){
+ if(lightTexture)return lightTexture
+ let c=canvas(96),g=c.getContext('2d'),b=g.createRadialGradient(48,48,0,48,48,48)
+ b.addColorStop(0,'rgba(255,239,167,1)');b.addColorStop(.16,'rgba(255,201,91,.88)')
+ b.addColorStop(.47,'rgba(255,171,59,.41)');b.addColorStop(.83,'rgba(237,133,53,.09)');b.addColorStop(1,'rgba(243,148,61,0)')
+ g.fillStyle=b;g.fillRect(0,0,96,96);lightTexture=new T.CanvasTexture(c);return lightTexture
+}
+function lamplights(){
+ let tex=lightMap(),lights=[...lamps]
+ for(let p of spots){
+  if(p.entry&&p.cat!=='风景'&&p.cat!=='校门'){
+   let x=p.entry[0],z=p.entry[1]
+   for(let s of duo)lights.push([x+s*5,.58,z,7])
+  }
+ }
+ if(!site){
+  for(let s of [-1,0,1])lights.push([s*9,3.94,14.5,18],[s*7,1,-102,11])
+  lights.push([0,39.95,2,16],[-51,7,48,15],[-54,26,-291,16])
+ }else if(site===1){
+  for(let i=0;i<10;i++)lights.push([sin(i*TAU/10)*36,4,-200+cos(i*TAU/10)*36,17])
+ }else if(site===2){
+  for(let i=-2;i<=2;i++)lights.push([6,3,i*10,15])
+ }else{
+  for(let i=-7;i<=7;i++)lights.push([179,4.5,i*6.9,12])
+ }
+ let m=()=>new T.MeshBasicMaterial({map:tex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})
+ lamplight=new T.InstancedMesh(new T.PlaneGeometry(),m(),lights.length);halllight=new T.InstancedMesh(new T.PlaneGeometry(),m(),lights.length)
+ for(let obj of [lamplight,halllight]){obj.layers.set(1);obj.frustumCulled=false;world.add(obj)}
+ lights.forEach(([x,y,z,size=10],i)=>{
+  halllight.setMatrixAt(i,mat4.makeRotationX(-H).scale(V(size*1.69,size*1.69,1)).setPosition(x,.32,z))
+ })
+ lamplight.userData.list=lights
+}
+function lightUpdate(){
+ let k=uni.night.value
+ if(dialBatch&&floor(minutes)!==dialMinute){
+  dialMinute=floor(minutes)
+  let j=0
+  for(let [x,z,y,r,a] of dials)for(let i=0;i<2;i++){
+   let t=(i?dialMinute/720:dialMinute/60)*TAU,co=cos(a),si=sin(a)
+   for(let m=0;m<6;m++){
+    let l=(m+1)*r*(i?.088:.125),u=l*sin(t),v=l*cos(t),h=r*(i?.213:.153)
+    mat4.set(h*co,0,.23*si,x+co*u,0,h,0,y+v,-h*si,0,.23*co,z-si*u,0,0,0,1)
+    dialBatch.setMatrixAt(j++,mat4)
+   }
+  }
+  dialBatch.instanceMatrix.needsUpdate=true
+ }
+ if(!lamplight)return
+ lamplight.visible=halllight.visible=k>.03
+ if(k<.03)return
+ lamplight.material.opacity=.38*k;halllight.material.opacity=.32*k
+ lamplight.userData.list.forEach(([x,y,z,size=10],i)=>{
+  let m=size*clamp((camera.top-camera.bottom)/570,.82,2.1)
+  lamplight.setMatrixAt(i,mat4.makeRotationFromQuaternion(camera.quaternion).scale(V(m,m,1)).setPosition(x,y,z))
+ })
+ lamplight.instanceMatrix.needsUpdate=true
+}
+function pixelCar(isBus){
+ let c=isBus?pick([0x148478,0x179799,0x246f91]):pick([milk,0xfdc43d,0xbc423a,0xfbedd2,0x487996])
+ let d=isBus?13:6,w=isBus?3.93:3.44
+ B(0,0,.56,w,d,1.41,c)
+ B(0,0,1.95,w-.25,isBus?d-.15:d*.62,isBus?1.72:1.12,0x355671,8)
+ B(0,0,isBus?3.61:2.97,w-.14,isBus?d-.11:d*.6,.47,isBus?milk:c,6)
+ for(let s of duo){
+  for(let k of duo){
+   B(s*(w*.5-.25),d*.311*k,.02,.72,1.31,1.22,0x303d46)
+   B(s*(w*.5-.56),d*.51*k,1.12,.66,.22,.61,k===1?0xffefbf:0xef3f26,k>0?4:0,.95)
+  }
+  if(isBus)for(let i=-3;i<=3;i++)B(s*(w*.5-.1),i*1.71,1.87,.31,.24,1.87,ivory)
+ }
+}
+function passenger(mode){
+ let skin=pick([0xffcea0,0xdfab7c,0xf3ba88]),coat=pick([0xffb222,0xd35449,0x478bb4,0x24686b,0xe6f1d5,0x8d76ac,0xef8d62])
+ B(0,0,.83,1.14,.86,1.13,coat)
+ B(0,0,1.96,1.02,.93,.91,skin)
+ B(0,-.06,2.63,1.16,1.14,.52,0x453531)
+ B(0,-.48,2.12,1.12,.29,.67,0x463438)
+ B(0,-.55,1.06,.81,.42,.84,pick([0xb76a43,0x404163,0xc77157]))
+ for(let s of duo){
+  B(s*.65,.07,1,.34,.44,.79,coat)
+  B(s*.65,.12,.85,.32,.42,.34,skin)
+ }
+ B(-.285,0,0,.42,.49,.91,0x32495e);B(.285,0,0,.42,.49,.91,0x32495e)
+ if(mode==='walk'){
+  B(.71,.36,1.23,.14,.16,2.68,ink);B(0,0,3.64,3.52,3.6,.35,coat)
+  B(0,0,3.98,2.63,2.51,.32,coat);B(0,0,4.28,1.81,1.73,.21,ivory)
+ }
+}
+function punt(){
+ B(0,0,.12,5.6,17.6,1.11,wood)
+ for(let s of duo){
+  B(0,s*9.52,.42,4,2,1,0x75472f)
+  B(0,s*11.03,1,2.5,1.57,.94,wood)
+  B(s*2.65,0,1,.53,18.6,.74,0xd7994d)
+  for(let t of duo)B(s*1.97,t*4,1.1,.43,.43,3.56,0x763730)
+ }
+ B(0,0,2,4.51,10.11,2.2,0xd59049)
+ for(let j=-2;j<=2;j++)B(j*1.28,0,5-j*j*.27,1.32,11,1.11,0x364e5d,5)
+ B(0,0,5.99,.64,11.7,.38,slate)
+ for(let s of duo)for(let i=-2;i<=2;i++)B(2.36*s,i*1.76,2.3,.29,1.26,1.77,0xffdf99,4,.47)
+}
+function swan(duck=false){
+ let c=duck?0xffc539:milk
+ B(0,0,.08,1.41,2.03,.82,c);B(0,.76,.68,.68,.7,1.12,c)
+ B(0,.95,1.57,.88,.88,.74,c);B(0,1.52,1.72,.55,.72,.29,0xf3922c)
+ for(let s of duo)B(s*.42,1.09,1.96,.17,.17,.21,0x2d4143)
+}
+function actor(type,path,speed,fn,offset=ran(),lane=0){
+ let length=0,st=boxes.length,segments=[]
+ fn()
+ for(let i=1;i<path.length;i++){
+  let [x,z,y=0]=path[i-1],[u,v,h=0]=path[i],d=hypot(x-u,z-v)
+  segments.push({x,z,y,u,v,h,d,a:atan2(u-x,v-z),start:length});length+=d
+ }
+ actors.push({type,path,st,end:boxes.length,length,segments,speed,offset,lane})
+}
+function setupLife(){
+ actors=[];let original=boxes;boxes=[]
+ for(let [x,z,y,m] of flags)actor('flag',[[x,z,y],[x+.01,z,y]],0,()=>{
+  for(let j=0;j<9;j++)B(-m*(j+.48)*.95,0,-m*5.3,m,.32,m*5.2,j%3?0xe64629:0xd63c23,8)
+  B(-m*1.62,.19,-m*1.8,.8,.22,.89,0xffde70,4)
+ })
+ let buses=[
+  [[[-130,-418],[80,-418],[119,-393],[196,-393],[196,-192]],[[580,-84],[580,167]],[[-232,-291],[-237,-171],[-199,-171],[-189,-144],[-113,-144],[-113,117]]],
+  [[[-362,106],[376,-25.3]],[[-353,-307],[330,-307]],[[348,-280],[348,-35]]],
+  [[[-252,-5],[-117,-5]],[[219,223],[290,218],[299,166],[299,-45]],[[180,229],[60,238],[-240,242]]],
+  [[[289,-215],[289,296]],[[-254,-152],[-109,-152],[24,-148]],[[127,-201],[127,-16]]]
+ ][site]
+ for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,1.97)
+ if(!site)actor('boat',[[150,-310],[159,-119],[170,-10],[166,45]],6.15,punt,.329)
+ if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
+ let swans=[[[108,6],[110,55]],[[163,-175],[169,-71]],[[115,-44],[131,20]],[[-71,-231],[-42,-216]]][site]
+ for(let j=0;j<4;j++)actor('duck',swans,1.32,()=>swan(j>0),.31-j*.039,j%2===1?-1.38:1.43)
+ let good=roads.filter(o=>!o.deck&&o.type<2&&o.ps.length===2&&hypot(o.ps[0][0]-o.ps[1][0],o.ps[0][1]-o.ps[1][1])>53)
+ for(let i=0;i<min(good.length*2,54);i++){
+  let r=good[i%good.length]
+  actor('walk',r.ps,vary(1.74,3.52),()=>passenger('walk'),ran(),max(1,r.w/2-1))
+ }
+ if(!site){
+  let fly=roads.filter(r=>r.deck).map(r=>r.ps.map(([x,z],i)=>[x,z,r.deck[i]]))
+  for(let k=0;k<5;k++)actor('walk',[[92,85,.1],...fly[0],...fly[1].slice(1),[263,74,.1]],2.76,()=>passenger('walk'),k*.196,.92)
+ }
+ dynamicBoxes=boxes
+ moving=blocksMesh(boxes);moving.layers.set(1);world.add(moving);boxes=original
+ dialMinute=-1;dialBatch=null
+ if(dials.length){
+  let arr=[]
+  for(let o of dials)for(let i=0;i<12;i++)arr.push(0,0,0,1,1,1,0xfff0c1,4,.99,0,0)
+  dialBatch=blocksMesh(arr);dialBatch.layers.set(1);world.add(dialBatch)
+ }
+ lamplights();life(0)
+}
+function life(t){
+ if(!moving||flat)return
+ const arr=dynamicBoxes
+ for(let o of actors){
+  let phase=o.offset+t*o.speed/(o.length*2);phase%=1
+  let s=phase<.5?1:-1,d=(s>0?phase:1-phase)*o.length*2
+  let seg=o.segments.find(v=>d<=v.start+v.d)||o.segments.at(-1),f=clamp((d-seg.start)/seg.d,0,1)
+  let a=seg.a+(s<0?PI:0),c=cos(a),b=sin(a),u=lerp(seg.x,seg.u,f)-c*o.lane,w=lerp(seg.z,seg.v,f)+b*o.lane,h=lerp(seg.y,seg.h,f)
+  let walk=o.type==='walk',flag=o.type==='flag'
+  if(walk)h+=abs(sin(t*o.speed*2.78+d*.002))*.138
+  if(flag){c=1;b=0;a=0}
+  for(let j=o.st;j<o.end;j+=11){
+   let i=(j-o.st)/11,x=arr[j],z=arr[j+1],y=arr[j+2],sx=arr[j+3],sz=arr[j+4],sy=arr[j+5]
+   if(walk&&i>=12&&skyType!==2){sx=sz=sy=.0001;y=-1}
+   if(walk&&(i===10||i===11))z+=(i===10?.35:-.35)*sin(t*o.speed*3.44)
+   if(flag){z+=.93*sin(t*4.84+x*.69)*min(1,-x*.25);y+=.43*sin(t*3.9+x*.76)}
+   let r=arr[j+9]+a,cs=cos(r),sn=sin(r)
+   mat4.set(sx*cs,0,sz*sn,u+c*x+b*z, 0,sy,0,h+y, -sx*sn,0,sz*cs,w-b*x+c*z, 0,0,0,1)
+   moving.setMatrixAt(j/11,mat4)
+  }
+ }
+ moving.instanceMatrix.needsUpdate=true
+}
