@@ -112,7 +112,8 @@ function streetStart(id=''){
  }
  if(!site&&['b13','b14','b15'].includes(id)){
   let z=({b13:-367,b14:-388,b15:-410.25})[id]
-  return {x:-120,z,y:0,yaw:-1.98,pitch:.339}
+  // The number plates face the east path. Look northwest from each gap.
+  return {x:-125,z,y:0,yaw:-1.02,pitch:.314}
  }
  if(id==='bridge')return {x:99,z:85,y:0,yaw:H,pitch:.095}
  if(id==='arch')return {x:0,z:-135,y:0,yaw:PI,pitch:.205}
@@ -229,7 +230,9 @@ function drawWalkMap(o){
  g.beginPath();g.moveTo(0,-23);g.lineTo(16,14);g.lineTo(0,9);g.lineTo(-16,14);g.closePath()
  g.stroke();g.fill();g.restore()
  let nearest=spots.reduce((a,p)=>hypot(o.x-p.x,o.z-p.z)<hypot(o.x-a.x,o.z-a.z)?p:a,spots[0])
- let msg=nearest.short+'附近'
+ // At a selected viewpoint the nearest centre can be the building behind us.
+ let atStart=by[o.id]&&o.initial&&hypot(o.x-o.initial.x,o.z-o.initial.z)<5.5
+ let msg=atStart?'起点 · '+by[o.id].short:nearest.short+'附近'
  if(o.trail)msg='前往'+by[o.trail.to].short
  if($('nearby').textContent!==msg)$('nearby').textContent=msg
  let k=round(o.yaw*4/PI)
