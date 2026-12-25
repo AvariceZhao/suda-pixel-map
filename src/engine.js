@@ -87,12 +87,14 @@ function paint(){
 const vs=`
 attribute vec4 tone;
 attribute vec2 code;
-varying vec4 vc;
+// A face has a single material and object ID. Perspective interpolation can
+// turn e.g. 20 into 19.999998 and skip the ground texture on individual pixels.
+flat out vec4 vc;
 varying vec3 vn;
 varying vec3 wp;
-varying vec2 id;
+flat out vec2 id;
 varying vec2 st;
-varying vec2 panelSize;
+flat out vec2 panelSize;
 void main(){
   vec4 p=vec4(position,1.);
   vec3 n=normal;
@@ -109,12 +111,12 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*q;
 }`
 const fs=`
-varying vec4 vc;
+flat in vec4 vc;
 varying vec3 vn;
 varying vec3 wp;
-varying vec2 id;
+flat in vec2 id;
 varying vec2 st;
-varying vec2 panelSize;
+flat in vec2 panelSize;
 uniform sampler2D tShadow;
 uniform sampler2D tLand;
 uniform sampler2D tLetters;

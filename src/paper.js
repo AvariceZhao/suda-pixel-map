@@ -66,7 +66,10 @@ function finishTerrain(){
  let g=new T.BufferGeometry(),f=facets
  for(let [tag,att,num] of [['position',f.p,3],['normal',f.n,3],['tone',f.c,4],['code',f.code,2],['uv',f.uv,2]])g.setAttribute(tag,new T.Float32BufferAttribute(att,num))
  g.setIndex(f.i)
- let o=new T.Mesh(g,terrainMat);world.add(o)
+ let o=new T.Mesh(g,terrainMat)
+ // The level island receives shadows. Exclude its own face from the light's
+ // depth pass so neighbouring shadow taps cannot stripe a flat surface.
+ o.layers.set(1);world.add(o)
  let tex=new T.CanvasTexture(ground);tex.anisotropy=4
  uni.tLand.value=tex
  current.texture=tex
