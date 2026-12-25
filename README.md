@@ -1,6 +1,6 @@
 # 苏州大学像素地图
 
-[打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
+[打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [建筑改造对比](https://avaricezhao.github.io/suda-pixel-map/compare.html) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
 
 从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 305 处建筑、校门、运动场和景观。
 
@@ -12,6 +12,14 @@
 | [独墅湖](https://avaricezhao.github.io/suda-pixel-map/#dsh) | 94 | [一期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~first) · [二期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~second) · [炳麟图书馆](https://avaricezhao.github.io/suda-pixel-map/#dsh/bing) |
 | [阳澄湖](https://avaricezhao.github.io/suda-pixel-map/#ych) | 28 | [教学区](https://avaricezhao.github.io/suda-pixel-map/#ych/~study) · [生活区](https://avaricezhao.github.io/suda-pixel-map/#ych/~halls) |
 | [未来](https://avaricezhao.github.io/suda-pixel-map/#wl) | 43 | [西侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~west) · [东侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~east) · [东北公寓](https://avaricezhao.github.io/suda-pixel-map/#wl/~north) |
+
+## 建筑改造对比
+
+[在同一机位比较两版地图](https://avaricezhao.github.io/suda-pixel-map/compare.html)。拖动白线可以查看立面、庭院和屋顶的变化。可按校区筛选，也能从地点卡的「看改造前后」打开相应对比。两边的画面都由地图渲染。
+
+| [天赐庄 · 夏润楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#xiarun_snow) | [独墅湖 · 唐楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#storeHall_avenue) |
+| --- | --- |
+| [![雪后的夏润楼](docs/compare/xiarun_snow_b.webp)](https://avaricezhao.github.io/suda-pixel-map/#tcz/xiarun) | [![唐楼的高层幕墙与报告厅](docs/compare/storeHall_avenue_b.webp)](https://avaricezhao.github.io/suda-pixel-map/#dsh/storeHall) |
 
 ## 自由步行
 
@@ -48,6 +56,7 @@ npm run build
 
 - `src/tcz.js`、`dsh.js`、`ych.js`、`future.js` 定义各校区的建筑、道路和地标。
 - `src/engine.js`、`models.js`、`campus.js`、`heritage.js` 等文件绘制场景。`climate.js` 和 `life.js` 控制天气、光照和校园活动。
+- `src/facade.js`、`old-town.js`、`lakeside.js`、`yangcheng.js`、`wujiang.js` 包含宿舍、食堂和各校区标志建筑的模型与细节。
 - `src/itinerary.js` 生成步行路网。`walk-world.js` 和 `walk.js` 负责碰撞、角色、相机和步行控制。
 - `docs/maps/` 中的预渲染图片仅在 WebGL 2 不可用时载入。平面模式支持查找地点、缩放、平移和规划路线。自由步行和旋转需要 WebGL 2。
 - GitHub Pages 发布源为 `main` 分支的 `/docs`。修改源码后请重新构建并一同提交构建产物。
@@ -57,6 +66,7 @@ npm run build
 天赐庄、独墅湖和阳澄湖以校方公布的校区图为主要依据。未来校区参考校方规划图，西侧布局和二期钟楼位置为示意。部分无单独编号的楼以相对方位命名。模型、距离和步行时间均经过简化，实际开放范围和通行路线以校方指引为准。
 
 - 苏州大学的[校区平面图](https://welcome.suda.edu.cn/_s536/40/fd/c31813a540925/page.psp)、[校园风光](https://www.suda.edu.cn/general_situation/xyfg.jsp)、[苏大航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)与[食在苏大](https://welcome.suda.edu.cn/29353/list.htm)。另参考[未来校区二期报道](https://finance.sina.com.cn/wm/2026-09-18/doc-inisfiii0184403.shtml)。
+- 校园建筑的体量和立面还参考了[三校区航拍](https://www.bilibili.com/video/BV1fz411B7aV/)、[天赐庄图集](https://www.eol.cn/jiangsu/jsgd/202211/t20221103_2253722.shtml)、[方塔食堂](https://sdss.suda.edu.cn/60/5b/c15296a680027/page.htm)、[唐楼项目资料](https://www.suda.edu.cn/ewebeditor/uploadfile/20240701144849801.pdf)、[宿舍修缮范围](https://www.jspwc.com/WxCustomContent/3307.html)、[宿舍竣工照片](https://finance.sina.com.cn/stock/s/2026-10-28/doc-iniwuefy3393017.shtml)和[未来校区一期设计](https://www.gooood.cn/soochow-university-future-campus-phase-1-by-nikken-sekkei-ltd.htm)。没有清晰影像的楼翼、窗距和屋面采用相邻建筑的风格作示意。
 - 部分建筑楼名参考 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。交互灵感来自[复旦大学像素地图](https://fdumap.gicp.fun/#zj)。校园体素模型、图标和角色均由代码绘制。
 
 ## 许可

@@ -18,7 +18,7 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
- tShadow:{value:null},tLand:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
+ tShadow:{value:null},tLetters:{value:null},tLand:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -92,10 +92,15 @@ varying vec3 vn;
 varying vec3 wp;
 varying vec2 id;
 varying vec2 st;
+varying vec2 panelSize;
 void main(){
   vec4 p=vec4(position,1.);
   vec3 n=normal;
+  panelSize=vec2(1.);
   #ifdef USE_INSTANCING
+  if(tone.w>=11.&&tone.w<=19.){
+   panelSize=vec2(length(abs(normal.z)>.5?instanceMatrix[0].xyz:instanceMatrix[2].xyz),length(instanceMatrix[1].xyz));
+  }else panelSize=vec2(1.);
   p=instanceMatrix*p;
   n=normalize(mat3(instanceMatrix)*n);
   #endif
@@ -109,8 +114,10 @@ varying vec3 vn;
 varying vec3 wp;
 varying vec2 id;
 varying vec2 st;
+varying vec2 panelSize;
 uniform sampler2D tShadow;
 uniform sampler2D tLand;
+uniform sampler2D tLetters;
 uniform mat4 depthMatrix;
 uniform vec3 hazeCol;
 uniform float texel,night,wet,ice,haze,time,quarter,activeID,pickID,preview,roaming;
@@ -162,6 +169,12 @@ vec3 foliage(float t){
   if(t<.63)return vec3(.782,.497,.343);
   return vec3(.634,.72,.731);
  }
+}
+// Step the detail back as a panel approaches pixel size. The map and the
+// walking camera share the same geometry, including the deep reveals.
+float joint(float x,float halfWidth){
+ float dd=max(.001,fwidth(x));
+ return (1.-smoothstep(halfWidth,halfWidth+dd*.72,abs(fract(x+.5)-.5)))*(1.-smoothstep(.12,.43,dd));
 }
 void main(){
  vec3 c=vc.xyz,n=normalize(vn);
@@ -217,8 +230,115 @@ void main(){
  else if(k==5.||k==6.){
    if(ice>0.)sn=(k==5.?(.10+top*.89):top*.885)*ice;
  }else if(k==7.){water=1.;if(quarter>2.5)c*=vec3(1.3,1.09,1.07);}
- else if(k==8.){lumin=.18;}
+ else if(k==24.){
+   // Stepped white jets. Water rests in the basin in winter.
+   if(quarter>2.5)discard;
+   float t=floor(time*12.);
+   vec2 grid=floor(st*vec2(6.,28.));
+   float f=hash(grid-vec2(0.,t+floor(v*43.)));
+   float column=abs(st.x-.5);
+   if(st.y>.86+.085*sin(t*.47+v*11.)+.1*f||column>mix(.18,.48,f)-.11*st.y)discard;
+   water=1.;
+   c*=.88+.25*f;
+   lumin=.04+.23*f;
+ }else if(k==8.){lumin=.18;}
  else if(k==10.){c=k==10.&&quarter>2.5?vec3(.82,.91,.955):c;}
+ else if(k==11.||k==12.){
+   // Horizontal brick courses, or larger ashlar panels.
+   bool brick=k==11.;
+   vec2 a=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*(brick?vec2(1.45,3.54):vec2(.486,1.14));
+   float dd=max(fwidth(a.y),fwidth(a.x));
+   if(brick)a.x+=.5*mod(floor(a.y),2.);
+   float speckle=hash(floor(a))-.5;
+   float t=1.-smoothstep(.23,1.03,dd);
+   float grout=max(joint(a.x,brick?.024:.011),joint(a.y,brick?.048:.02));
+   c*=1.+t*speckle*(brick?.22:.071);
+   c=mix(c,brick?mix(c,vec3(.85,.79,.694),.27):c*.87,grout*(1.-top));
+   sn=top*.87*ice;
+ }else if(k==22.){
+   // Staggered, irregular fieldstones in the old gymnasium's walls.
+   vec2 uv=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*vec2(2.79,4.43);
+   float detail=1.-smoothstep(.24,1.35,max(fwidth(uv.x),fwidth(uv.y)));
+   uv.x+=.51*mod(floor(uv.y),2.)+.22*hash(vec2(floor(uv.y),1.));
+   vec2 cell=floor(uv),p=fract(uv)-.5;
+   float seed=hash(cell);
+   float b=length(p*vec2(.96+seed*.19,.93));
+   float rim=smoothstep(.39,.54,b+hash(cell+floor(p*3.))*.087);
+   c*=1.+detail*((seed-.43)*.56+.38*p.y-.44*rim);
+   c.r+=detail*(hash(cell+3.)-.5)*.085;
+   sn=top*.63*ice;
+ }else if(k==13.){
+   float uv=abs(n.x)>.68?wp.z:wp.x;
+   if(n.y>.9)uv=abs(v)>.5?wp.z:wp.x;
+   float tile=uv*2.55;
+   float d=fwidth(tile);
+   c*=1.+(hash(vec2(floor(tile),floor(wp.y*1.18)))-.5)*.102*(1.-smoothstep(.18,.83,d));
+   c*=1.+joint(tile,.081)*.118-joint(tile+.144,.054)*.16;
+   sn=ice*(.10+.89*top);
+ }else if(k==14.||k==15.){
+   // Painted sash windows and continuous curtain walls have different mullions.
+   bool sash=k==14.;
+   vec2 m=max(vec2(1.),floor(panelSize/(sash?vec2(1.12,3.18):vec2(2.32,3.93))+.48));
+   vec2 p=st*m;
+   vec2 d=fract(p);
+   float frame=max(joint(p.x,sash?.022:.018),joint(p.y,sash?.031:.029));
+   if(sash)frame=max(frame,joint(p.y+.234,.014));
+   float piece=hash(floor(p)+fract(v)*129.);
+   float fade=1.-smoothstep(.10,.53,max(fwidth(p.x),fwidth(p.y)));
+   c*=1.+fade*(.15*(piece-.5)+.105*floor(d.y*5.)*.25);
+   c+=vec3(.023,.026,.025)*max(0.,n.z+.35);
+   if(quarter>2.5)c*=vec3(1.1,1.14,1.16);
+   c=mix(c,sash?vec3(.84,.877,.835):vec3(.226,.308,.328),frame*(sash?.78:.83));
+   win=step(.52,fract(v+piece*.16))*(1.-frame)*(sash?.81:.57);
+ }else if(k==16.||k==17.){
+   float cell=floor(v+.5);
+   vec2 tx=(vec2(mod(cell,16.),15.-floor(cell/16.))+st)/16.;
+   float glyph=texture2D(tLetters,tx).a;
+   if(glyph<.36||top>.25)discard;
+   if(k==17.)lumin=.92;
+ }else if(k==25.){
+   // Open balustrade. At map scale the handrail alone defines its edge.
+   float x=st.x*max(1.,floor(panelSize.x*4.35));
+   if(fwidth(x)>.55||abs(fract(x)-.5)>.105)discard;
+   sn=top*.81*ice;
+ }else if(k==18.){
+   vec2 p=st*max(vec2(1.),floor(panelSize*vec2(2.57,.87)));
+   float gap=max(joint(p.x,.101),joint(p.y,.054));
+   c=mix(c*.73,c*1.24,gap);
+   sn=top*.66*ice;
+ }else if(k==23.){
+   // Horizontal metal brise-soleil over the glazed reading rooms.
+   float h=st.y*10.;
+   float blade=joint(h,.206);
+   float pier=joint(st.x*3.,.025);
+   float f=1.-smoothstep(.17,.75,fwidth(h));
+   float light=hash(vec2(floor(st.x*3.),v*100.));
+   vec3 g=mix(c*.86,c*1.15,light);
+   float cover=mix(.42,blade,f);
+   c=mix(g,vec3(.89,.887,.818),max(cover,pier));
+   win=step(.44,fract(light+.7*v))*(1.-cover)*.69;
+   sn=top*.7*ice;
+ }else if(k==21.){
+   // Alternating folds of the Dushuhu sports centre's perforated skin.
+   float u=mix(st.x,1.-st.x,mod(v,2.));
+   float f=(floor(v*.5)+st.y)/3.;
+   float a=u-st.y;
+   float b=1.-st.y-u;
+   float edge=max(joint(a*.5,.011),joint(b*.5,.011));
+   float fold=step(0.,a)+step(0.,b);
+   float tone=.84+fold*.112+.077*mod(v,2.);
+   vec2 p=st*vec2(12.,16.);
+   float holes=step(length(fract(p)-.5),.261)*(1.-smoothstep(.13,.81,max(fwidth(p.x),fwidth(p.y))));
+   c=mix(vec3(.45,.53,.58),vec3(.899,.934,.946),f)*tone+c*.057;
+   c=mix(c,vec3(.941,.967,.978),edge*.83)*(1.-.37*holes);
+   sn=ice*(top*.84+.09);
+ }else if(k==19.){
+   vec2 p=st-vec2(.392,.5);
+   float rad=length(p*vec2(1.5,1.));
+   float vents=step(rad,.408)*.51+step(.72,st.x)*step(st.x,.924)*step(.16,st.y)*step(st.y,.84)*.27;
+   c*=1.-vents*(1.-joint(st.y*9.,.09)*.43);
+   sn=top*.83*ice;
+ }
  if(sn>0.)c=mix(c,vec3(.964,.989,1.),sn);
  float ns=dot(n,vec3(-.25,1.,.53));
  float grad=dot(n,vec3(.064,.108,.033));
@@ -229,7 +349,7 @@ void main(){
  if(quarter>2.5)light*=vec3(.977,1.,1.035);
  vec3 base=c*light+vec3(.008,.012,.021)*(1.-sh);
  base=mix(base,c*(light*.65+vec3(.39,.38,.36)),water*.71*(1.-night));
- if(k==3.&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
+ if((k==3.||k==14.||k==15.)&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
  if(night>0.){
    float e=night*(win+lumin);
    e*=1.+.44*(1.-smoothstep(.25,.85,night));

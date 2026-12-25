@@ -1,26 +1,3 @@
-function modernTower(x,z){
- at(x,z,H,()=>{
-  cover(0,0,31,36)
-  B(0,0,0,30,35,62.45,0x22618a,3,.21)
-  for(let j=0;j<12;j++){
-   let y=j*5.13
-   B(0,0,y,32.66,37,.85,0xd2dad5,6)
-   for(let s of duo){
-    B(0,s*17.72,y+1,1.33,1.35,4.38,0xe6e0d4)
-    B(15.22*s,0,y+1,1.41,1.37,4.38,0xc6d9d7)
-   }
-   edges(30,35,l=>{
-    for(let i=-3;i<=3;i++){
-     B(l*.133*i,.18,y+1.09,l*.108,.46,3.86,pick([0x427f9c,0x438faa,0x4d9bb2,0x3982a4]),3,ran())
-    }
-    B(0,.63,y+.78,1.34,1.41,4.58,0xdae0d7)
-   })
-  }
-  B(0,0,62,32.51,37.35,1.43,0xe3ece4,5)
-  roofplant(30,35,63.4,0x627583)
-  for(let s of duo)B(s*11,0,64.16,4.62,28.45,1.46,0x535d69,5)
- })
-}
 function modernSlab(x,z,w,d,f=6,a=0,main=true){
  at(x,z,a,()=>{
   let c=main?0x273f52:0x517782
@@ -47,33 +24,28 @@ function modernSlab(x,z,w,d,f=6,a=0,main=true){
   entry(10,4.91,ivory,glaze)
  })
 }
-function loggia(w,bays=15,h=10,c=0xf1ead8){
- let step=w/bays
- B(0,0,h,w+1,10.33,1.52,c,6)
- B(0,0,h+1.51,w+.42,9.85,.45,0x798791,5)
- B(0,0,0,w,9.53,.47,0xd3c7b7,6)
+function loggia(w,bays=15,h=10){
+ let step=w/bays,post=1.39,span=step-post,r=span*.393
+ const gray=0xbabcb7,quoin=0xd8dbd7,head=0xbc6d4d
+ B(0,0,h,w+1,10.31,1.46,gray,fired)
+ B(0,0,h+1.42,w+1.46,10.92,.31,0x4b5760,6)
+ B(0,0,h+1.73,w+.92,10.34,.284,0x8c9aa1,pantile,0)
+ B(0,0,0,w,9.53,.104,0xd5d1c7,6)
  for(let i=0;i<=bays;i++){
   let x=(i-bays*.5)*step
   for(let s of duo){
-   B(x,s*4.04,0,1.64,1.67,h,c)
-   B(x,s*4.04,0,1.9,1.87,1.23,0xc2896c)
-   if(i!==bays)archway(x+step/2,s*4.04,0,step-1.63,1.71,h,c)
+   B(x,s*4.04,0,post,1.61,h,gray,fired)
+   B(x,s*4.04,0,1.75,1.91,.51,0x737c7f,12)
+   B(x,s*4.04,.51,1.69,1.81,1.37,head,fired)
+   for(let y of [1.87,h-r-.34])B(x,s*4.04,y,1.76,1.91,.27,quoin,6)
+   if(i===bays)continue
+   at(x+step/2,s*4.04,0,()=>{
+    vault(span,r,1.63,gray,fired,6)
+    at(0,s*.841,0,()=>archTrim(span,r,.42,.23,head,fired,7))
+   },h-r)
+   if(i%4===1)B(x+step/2,1.26*s,h-.16,1.41,.49,.167,0xffe1a9,bulb,.79)
   }
  }
-}
-function fTower(){
- let br=0x935340
- block(47,20,2,[0x995b47,0xb85639,0x874630,0x403f42,0xe9ce9e],{F:5.72,r:3.14,edge:1})
- B(0,10,0,11.26,11.96,30,br)
- for(let y of [2,7,13,21,27,29])B(0,10,y,11.79,12.36,.53,0xe1b981)
- B(0,10,29.53,11.61,12.31,11,0xc36343)
- at(0,10,0,()=>edges(11.63,12.3,l=>{
-  for(let k of [-1,0,1])fan(k*2.63,.12,25,1.68,6.12,0xbf6241,0x533631,false,false)
-  handClock(0,.26,35.1,3.52,0x403c3a)
-  for(let i=0;i<3;i++)B(0,.12,3+i*8,1.51,.31,3.46,0x3d454a,3,ran())
- }))
- B(0,10,40,12.51,13.2,1,cream,5)
- B(0,10,41,11.85,12.73,1.68,brick,5);B(0,16,.31,3.82,.71,6.31,0x483129)
 }
 function future(){
  begin(3,{cx:22,cz:0,radius:524,texSize:794,area:'未来校区',scale:1.32})
@@ -112,6 +84,7 @@ function future(){
  for(let z of [-110,0,117,175])cross(289,z,10,H)
  for(let s of duo){for(let x of [83,104])B(x,s*5.21,0,8,.88,1.44,milk,6);B(-78+s*8.22,198,0,.88,21,1.66,milk,6)}
  fEast();fWest()
+ reserve(169,244,27,21)
  row(300,-207,309,277,8.52,12,[.18,.36,.42,.58,.77])
  row(-294,-285,-287,128,9.77,12,[.1,.3,.67,.76])
  row(-251,160,-78,179,9.7,13,[.23,.38,.48,.74,.83])
@@ -129,18 +102,18 @@ function fEast(){
  S('fGate','东门',291,0,5,'校门','运河一侧的主入口。穿过两片草坪之间的东吴门，便能看见长拱廊与双塔。',{rank:0,angle:1.69,elev:.46,size:154,alias:'未来校区东门 久泳西路1号 校门',entry:[290,0]})
  own('fGate',()=>{campusGate(295,0,H,38);for(let s of duo)flowers(280,s*16,4,14,34)})
  S('fArch','东吴门',247,0,20,'校门','白色门楼的中央拱洞正对两栋玻璃塔楼之间的空隙，老校园的轮廓在这里重现。',{rank:1,angle:H-.14,elev:.22,size:48,entry:[247,0]})
- stamp('fArch',247,0,H,()=>oldGate())
+ stamp('fArch',247,0,H,()=>campusArch(false))
  S('futureCenter','未来科创中心',143,-29,69,'教学','双塔中靠北的一座，蓝色玻璃和层层水平挑檐构成它的立面。',{rank:0,angle:1.088,elev:.41,size:186,alias:'双塔 双子楼 未来科学与工程学院',entry:[127,-26]})
  S('innov','国际创新中心',143,29,69,'教学','拱廊后的另一座高楼，与未来科创中心南北相对。沿着长廊，能看到前方的草坪和运河。',{rank:1,size:174,angle:1.982,elev:.432,alias:'双塔 双子楼',entry:[127,27]})
  own('futureCenter',()=>modernTower(148,-28));own('innov',()=>modernTower(148,28))
  S('arcade','长拱廊',175,0,14,'风景','一连串浅色拱洞横跨双塔前方，把教学中心和学术交流中心连在一起。',{rank:3,angle:1.13,elev:.25,size:153,alias:'连廊',entry:[175,0]})
  stamp('arcade',175,0,H,()=>loggia(120,17,10.56))
- S('exchange','学术交流中心',221,-82,37,'教学','草坪北侧的水平楼翼逐层向外挑出，砖红色竖带穿插在深色玻璃间。',{rank:1,size:164,angle:1.015,entry:[221,-54]})
+ S('exchange','学术交流中心',221,-82,37,'教学','草坪北侧的水平楼翼逐层向外挑出，砖红色竖带穿插在深色玻璃间。',{rank:1,size:119,angle:.39,entry:[221,-54]})
  S('teach','教学中心',221,81,39,'教学','和学术交流中心分立在草坪南、北两端。透过走廊可以远望双塔。',{rank:1,size:161,angle:1.99,entry:[221,54]})
- own('exchange',()=>modernSlab(220,-81,79,33,6))
- own('teach',()=>modernSlab(220,81,79,33,6,PI))
- S('fGym','体育馆',250,145,20,'运动','运动场北侧的低矮场馆。转动视角能看见深色檐线一层层探出。',{rank:1,size:121,angle:.88,entry:[250,175]})
- own('fGym',()=>modernSlab(251,146,53,39,3))
+ own('exchange',()=>at(220,-81,0,futureExchangeHall))
+ stamp('teach',220,81,PI,futureTeachingHall)
+ S('fGym','体育馆',250,145,20,'运动','黑色金属檐口一层层挑出，透过两层之间的玻璃围栏能看见露台。南面隔路是田径场。',{rank:1,size:94,angle:.56,entry:[250,175]})
+ own('fGym',()=>at(251,146,0,futureGymHall))
  S('fFood','东侧食堂',168,154,17,'生活','连接学生公寓和运动区的餐厅，就在体育馆西面。',{rank:3,size:104,entry:[163,175],alias:'学生食堂 一期食堂 餐厅'})
  own('fFood',()=>modernSlab(169,155,54,21,3,.06,false))
  S('fField','田径场',251,237,4,'运动','红色跑道与运河平行，站在场边向北看可以望见教学中心和双塔。',{rank:1,size:167,angle:.72,elev:.82,alias:'运动场 操场',entry:[212,237]})
@@ -154,9 +127,7 @@ function fEast(){
  for(let [n,x,z,u,v,a] of rows){
   let name='一二三四五六七'[n-1]
   L(n===2?'fdorm':n===5?'fNewDorm':'fFlat'+n,n+'号公寓',x,z,n>3?32:26,'生活',n===1?'位于校园南侧，西边是教师公寓和校医院。':n===2?'位于一号公寓东边，与田径场隔着球场相望。':n===3?'在东侧食堂南面，出门向东就是球场。':n===4?'东北生活区靠河的公寓，西边的河道转向南方。':n===5?'五号公寓与七号公寓隔路相对，北边是河湾。':n===6?'在东北生活区的南侧，西边有动力房。':'位于校园东北角，往南可以到六号公寓。',{rank:n===5||n===2?1:3,size:104,angle:a+.46,a,entry:[u,v],...(n===2?{}:{}),alias:'学生宿舍 学生公寓 '+name+'号公寓 '+n+'号楼 '+name+'号楼'},()=>{
-   let w=n>3?34:39,d=n>3?30:33
-   quad(0,0,w,d,n>3?7:6,'white',0,{u:n!==2&&n!==5,wing:9,edge:1,horizontal:true,roof:0x676f77})
-   for(let t of duo)B(t*(w*.5-3),d*.5+.76,0,4.26,2,(n>3?7:6)*3.7,0xb68a61,6)
+   lakeCourt(n)
   })
  }
  L('fPower','动力房',202,-128,10,'生活','六号公寓西边的小型配套用房，南面是学术交流中心。',{rank:4,size:69,entry:[202,-109],alias:'动力中心'},()=>{
@@ -206,22 +177,15 @@ function fWest(){
  own('fgate',()=>campusGate(-64,290,0,31))
  const Z=makeZone('未来 · 西侧')
  Z('fStudent','学生活动中心',-156,-244,25,'生活','书院组团东南角的学生活动中心，沿路向南就是食堂。',{rank:2,size:108,entry:[-156,-228]},()=>modernSlab(0,0,25,21,4))
- Z('academy','书院组团',-227,-263,26,'生活','西北角的书院楼群，楼翼围合成一大一小两座庭院。',{rank:1,size:149,entry:[-226,-228],alias:'书院 学生公寓 宿舍'},()=>{
-  quad(-6,0,64,50,5,'ivory',0,{u:true,edge:1,wing:13,band:true})
-  lot(2,-19,59,13,5,'white',0,{band:true,edge:1})
-  lot(43,-8,32,13,5,'ivory',0,{band:true,edge:1})
-  lot(63,-13,15,25,5,'white',0,{band:true,edge:1})
- })
- Z('westMeal','西侧食堂',-203,-206,16,'生活','在书院组团和学生活动中心南侧，靠近教学组团。',{rank:2,size:136,entry:[-204,-186],alias:'学生食堂 西区食堂 二期食堂 餐厅'},()=>{
-  modernSlab(-21,0,43,22,3,0,false);modernSlab(28,0,32,27,3,0,false);lot(5,0,13,10,2,'white',0,{horizontal:true})
- })
+ Z('academy','书院组团',-227,-263,30,'生活','西北角的书院楼群，楼翼围合成一大一小两座庭院。',{rank:1,size:149,entry:[-226,-228],alias:'书院 学生公寓 宿舍'},westAcademy)
+ Z('westMeal','西侧食堂',-203,-206,19,'生活','在书院组团和学生活动中心南侧。银色挑檐下一层层露出青蓝色的玻璃窗，西边能看到室外楼梯。',{rank:2,size:136,entry:[-204,-186],alias:'学生食堂 西区食堂 二期食堂 餐厅'},futureDining)
  Z('electric','变电站',-86,-292,9,'生活','手绘图西北片区的小型配套建筑，位于书院组团东面。',{rank:5,size:78,entry:[-116,-292],alias:'配电站'},()=>block(27,15,2,'tile',{band:true,bare:true}))
  Z('fAdmin','行政办公区',-139,97,26,'教学','西侧中庭的西南角，紧邻学术会议中心。',{size:119,rank:2,entry:[-139,76],alias:'行政楼 行政办公楼'},()=>modernSlab(0,0,51,25,5,PI))
  let perimeter=[
   ['fTechOffice','新工科组团办公楼',-226,-134,44,20,5,-226,-114,'新工科办公楼','新工科组团'],
   ['fTechNorth','新工科组团北实验楼',-151,-134,55,20,5,-151,-114,'北实验楼','新工科组团'],
-  ['fTechWest','新工科组团西实验楼',-220,-37,32,40,5,-180,-37,'西实验楼','新工科组团'],
-  ['fMaterialWest','新材料组团西实验楼',-220,37,32,40,5,-180,37,'西实验楼','新材料组团'],
+  ['fTechWest','新工科组团西实验楼',-220,-37,32,40,7,-180,-37,'西实验楼','新工科组团'],
+  ['fMaterialWest','新材料组团西实验楼',-220,37,32,40,7,-180,37,'西实验楼','新材料组团'],
   ['fMaterialOffice','新材料组团办公楼',-204,99,33,20,4,-204,76,'新材料办公楼','新材料组团'],
   ['fMaterialLab','新材料组团南实验楼',-138,136,53,18,5,-138,121,'南实验楼','新材料组团'],
   ['fBusinessLab','国际商学院组团实验楼',-55,137,40,19,5,-55,121,'商学院实验楼','国际商学院组团'],
@@ -232,7 +196,11 @@ function fWest(){
  ]
  for(let [id,n,x,z,w,d,f,u,v,short,zone] of perimeter){
   let about=zone==='新工科组团'?'新工科组团沿图书馆北侧和西侧展开。':zone==='新材料组团'?'这一组楼在创发回廊西南侧，南边就是河道。':zone==='国际商学院组团'?'靠近公共实验区的东南角，沿路向东可到校内河道。':id==='fDesign'?'位于公共教学区北面，西侧是新工科组团。':'两座学院楼临河排列，隔水能看到东侧的双塔。'
-  Z(id,n,x,z,f*4.7+2,'教学',about,{rank:id==='fDesign'||id==='fTechOffice'||id==='fBusinessOffice'||id==='fInnovationN'?2:4,size:102,short,zone:'未来 · '+zone,entry:[u,v],alias:zone+' '+short},()=>modernSlab(0,0,w,d,f,0,false))
+  Z(id,n,x,z,f*4.7+2,'教学',about,{rank:id==='fDesign'||id==='fTechOffice'||id==='fBusinessOffice'||id==='fInnovationN'?2:4,size:102,short,zone:'未来 · '+zone,entry:[u,v],alias:zone+' '+short},()=>{
+   if(id==='fTechWest'||id==='fMaterialWest')at(0,0,H,()=>futureLabWing(d,w,f,id==='fMaterialWest'))
+   else if(id==='fTechNorth'||id==='fMaterialLab')futureLabWing(w,d,f,id==='fMaterialLab')
+   else modernSlab(0,0,w,d,f,0,false)
+  })
  }
  row(-157,-46,-38,-46,9.94,9,[.17,.42,.62,.74,.88])
  row(-184,-38,-184,20,9,10,[.35,.44,.71,.85]);row(-62,-36,-62,47,9.8,11,[.14,.21,.51,.74])

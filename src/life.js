@@ -148,7 +148,10 @@ function setupLife(){
  dialMinute=-1;dialBatch=null
  if(dials.length){
   let arr=[]
-  for(let o of dials)for(let i=0;i<12;i++)arr.push(0,0,0,1,1,1,0xfff0c1,4,.99,0,0)
+  for(let o of dials){
+   const hand=o[5]??0xfff0c1
+   for(let i=0;i<12;i++)arr.push(0,0,0,1,1,1,hand,hand<0x666666?0:4,.99,0,0)
+  }
   dialBatch=blocksMesh(arr);dialBatch.layers.set(1);world.add(dialBatch)
  }
  lamplights();life(0)

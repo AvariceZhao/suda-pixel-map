@@ -6,7 +6,7 @@ const esbuild = require('esbuild')
 process.chdir(__dirname)
 const read = file => fs.readFileSync(file,'utf8').trim()
 const modules = [
-  'engine','paper','models','heritage','forest','campus',
+  'engine','paper','models','heritage','forest','campus','facade','old-town','lakeside','yangcheng','wujiang',
   'tcz','dsh','ych','future','climate','life',
   'itinerary','view','icons','interface','panels','walk-world','walk','fallback','startup'
 ]

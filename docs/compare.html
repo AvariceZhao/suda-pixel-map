@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ea">
+<title>苏大建筑改造对比 · 苏州大学像素地图</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#183d36;--line:#c9d2c4;--muted:#50685d;--paper:#fffef9;--green:#155e50;--accent:#ffc057}
+body{margin:0;color:var(--ink);background:#f6f4ea;background-image:linear-gradient(#dadfd04f 1px,transparent 1px),linear-gradient(90deg,#dadfd04f 1px,transparent 1px);background-size:28px 28px;font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{max-width:1490px;padding:20px clamp(14px,3.3vw,58px) 18px;margin:auto}
+a,button{color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color .15s,border-color .15s}button{background:none;border:0;padding:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dd821f;outline-offset:3px}
+header,.brand,nav,.title,footer,.foot,.count,.tools,.controls,.tabs{display:flex;align-items:center}
+header,footer,.title,.foot{justify-content:space-between;gap:12px}
+.brand{gap:12px;font-size:19px;letter-spacing:.5px;font-weight:800}
+.brand svg{width:48px;height:43px}
+.brand small{font-size:13px;color:var(--muted);display:block;font-weight:500;letter-spacing:1.3px}
+.map{background:var(--green);color:white;border-radius:9px;box-shadow:0 3px #103e36;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;padding:10px 17px;font-size:14px}
+.map:hover{background:#267965}
+.map svg{width:17px;height:17px;fill:none;stroke:currentcolor;stroke-width:2}
+nav{flex-wrap:wrap;gap:6px;padding:21px 0 15px}
+nav button{border:1px solid transparent;border-radius:99px;padding:7px 16px;white-space:nowrap}
+nav button:hover,.controls button:hover,.tools button:hover{background:#e2e9dc}
+nav button[aria-pressed=true]{color:#faf8e9;background:var(--green)}
+.count{margin-left:auto;gap:6px;color:var(--muted);font-size:13px}
+.count b{color:var(--green);font-size:20px;line-height:1.3}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,22.5vw,314px);align-items:stretch;gap:17px}
+article,aside{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 0 #24493812;min-width:0}
+article{padding:13px}
+.title{margin:0 4px 12px}
+h1{font-size:clamp(19px,1.55vw,25px);margin:0;font-weight:800;line-height:1.4}
+.title small{font-size:12px;font-weight:600;color:var(--muted)}
+.tools{gap:4px;margin-left:auto;background:#eff1ea;border:1px solid #d9e0d3;border-radius:9px;padding:3px;flex-shrink:0}
+.tools button{border-radius:6px;font-size:13px;color:var(--muted);padding:6px 11px}
+.tools button[aria-pressed=true]{color:#155847;background:white;box-shadow:0 1px 5px #263e3226}
+#frame{position:relative;overflow:hidden;aspect-ratio:1.724;isolation:isolate;background:#e9ece2;border-radius:9px;user-select:none;--cut:44%;cursor:ew-resize;touch-action:pan-y}
+#frame img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+#after{clip-path:inset(0 0 0 var(--cut))}
+#frame span{position:absolute;top:14px;color:white;background:#1b4f43e8;border:1px solid #ffffff88;padding:4px 11px;font-size:12px;letter-spacing:1px;border-radius:6px;pointer-events:none;box-shadow:0 1px 4px #183d3626}
+#frame .prev{left:14px;background:#344541cf}#frame .next{right:14px}
+#grip{position:absolute;inset:0 auto 0 var(--cut);height:100%;transform:translateX(-50%);width:3px;background:#fff;box-shadow:0 0 6px #142a2999;pointer-events:none}
+#grip b{position:absolute;display:flex;align-items:center;justify-content:center;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffef9;border:2px solid white;border-radius:50%;width:44px;height:44px;box-shadow:0 1px 12px #142a2966}
+#grip svg{width:30px;fill:var(--green)}
+#range{margin:0;opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize}
+#range:focus-visible~#grip b{outline:4px solid var(--accent)}
+#frame[data-state=old] .next,#frame[data-state=new] .prev,#frame:not([data-state=split]) #grip{display:none}
+.foot{padding:15px 6px 3px}
+#caption{margin:0;font-size:14px;line-height:1.68;color:#375548}
+.controls{gap:11px;flex:none}
+.controls button{width:37px;height:37px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px}
+.controls svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+#num{font:600 14px ui-monospace,Consolas,monospace;color:var(--muted)}
+aside{position:relative;min-height:200px}
+#list{padding:8px 9px;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bbc6b6 transparent}
+#list button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid transparent;border-radius:10px;margin:3px 0;padding:7px;line-height:1.4}
+#list button[aria-current=true]{background:#e6f0e6;border-color:#85a994;box-shadow:inset 3px 0 #226c58}
+#list button:hover{background:#f0f0e6}
+#list img{flex:none;width:36%;aspect-ratio:1.52;object-fit:cover;border-radius:6px;background:#e0e8df}
+#list span{font-size:14px}
+#list small{font-size:11.5px;font-weight:500;color:var(--muted);display:block;margin-top:5px}
+footer{color:var(--muted);font-size:12px;margin-top:16px}
+footer a{border-bottom:1px solid #aabfab}footer a:hover{color:var(--green)}
+@media(min-width:1500px) and (min-height:900px){main{padding-top:36px}nav{padding:26px 0 18px}.foot{padding:22px 10px 9px}}
+@media(max-width:960px){
+.grid{grid-template-columns:1fr;gap:14px}aside{min-height:0;background:none;box-shadow:none;border:0}
+#list{position:static;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#list button{display:block;padding:6px;background:var(--paper);border-color:var(--line);margin:0}
+#list img{width:100%;aspect-ratio:1.84;display:block;margin-bottom:6px}
+#list span{display:block;padding:0 4px 4px;font-size:13px}
+#list small{font-size:11px;margin-top:2px}footer{align-items:flex-start}
+}
+@media(max-width:620px){
+main{padding:14px 10px 21px}.brand{font-size:16px;gap:6px}.brand svg{width:36px}.brand small{font-size:11px;letter-spacing:.55px}
+.map{font-size:12px;gap:5px;padding:9px 10px}.map svg{width:14px}
+nav{gap:3px;justify-content:space-between;padding:17px 0 12px}nav button{font-size:13px;padding:6px 10px}.count{display:none}
+article{padding:7px;border-radius:12px}.title{margin:2px 2px 9px;gap:6px}h1{font-size:16px}.title small{font-size:11px}
+.tools{padding:2px;gap:1px}.tools button{font-size:11.5px;padding:7px 6px}
+#frame span{top:8px;font-size:10.5px;padding:2px 7px}#frame .prev{left:8px}#frame .next{right:8px}#grip b{width:34px;height:34px}
+#grip svg{width:25px}.foot{align-items:flex-start;flex-wrap:wrap;padding:9px 4px 3px;gap:6px}#caption{font-size:13px}.controls{width:100%;justify-content:space-between}
+.controls button{width:45px;height:33px}#num{font-size:13px}
+#list{grid-template-columns:repeat(2,minmax(0,1fr))}footer{display:block;line-height:2}footer a{display:inline-block}
+}
+@media(max-width:350px){nav button{padding-inline:6px}.brand small{letter-spacing:0}.brand svg{display:none}.tools button{padding-inline:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 52 46" shape-rendering="crispEdges" aria-hidden="true">
+   <path fill="#184f46" d="M0 43h52v3H0zM18 8h16v18H18z"/>
+   <path fill="#c56942" d="M20 10h12v14H20zM3 26h46v17H3z"/>
+   <path fill="#efb049" d="M0 24h3v-2h6v-2h34v2h6v2h3v3H0zM17 7h18v3H17z"/>
+   <path fill="#184f46" d="M6 33h2v-2h4v2h2v9H6zM17 33h2v-2h4v2h2v9h-8zM28 33h2v-2h4v2h2v9h-8zM39 33h2v-2h4v2h2v9h-8zM25 0h2v7h-2z"/>
+   <path fill="#eb6044" d="M27 0h8v4h-8z"/><path fill="#fff1c4" d="M23 11h6v1h1v6h-1v1h-6v-1h-1v-6h1z"/><path fill="#225348" d="M25 12h2v3h2v1h-4z"/>
+  </svg>
+  <div>苏大建筑改造对比<small>苏州大学像素地图</small></div>
+ </div>
+ <a id="enter" class="map" href="./" target="_blank" rel="noopener">在地图中查看<svg viewBox="0 0 18 18"><path d="M3 15 15 3M4 3h11v11"/></svg></a>
+</header>
+<nav aria-label="按校区筛选"></nav>
+<div class="grid">
+ <article>
+  <div class="title">
+   <div aria-live="polite"><small id="eyebrow"></small><h1 id="name"></h1></div>
+   <div class="tools" aria-label="显示方式"><button data-mode="old">改造前</button><button data-mode="split" aria-pressed="true">对比</button><button data-mode="new">改造后</button></div>
+  </div>
+  <div id="frame" data-state="split">
+   <img id="before" alt=""><img id="after" alt="">
+   <span class="prev">改造前</span><span class="next">改造后</span>
+   <input id="range" aria-label="左右拖动比较改造前后" type="range" min="0" max="100" value="44">
+   <div id="grip"><b><svg viewBox="0 0 30 18"><path d="M3 9l7-6v12zm24 0-7-6v12z"/></svg></b></div>
+  </div>
+  <div class="foot">
+   <p id="caption"></p><div class="controls">
+    <button id="left" aria-label="上一组"><svg viewBox="0 0 16 16"><path d="M11 2 5 8l6 6"/></svg></button>
+    <span id="num"></span>
+    <button id="right" aria-label="下一组"><svg viewBox="0 0 16 16"><path d="m5 2 6 6-6 6"/></svg></button>
+   </div>
+  </div>
+ </article>
+ <aside aria-label="建筑列表"><div id="list"></div></aside>
+</div>
+<footer><span>拖动白线比较同一机位的两版画面，或用方向键切换建筑。建筑为像素化示意。</span><a id="walk" target="_blank" rel="noopener" href="./">步行到这里 ↗</a></footer>
+</main>
+<script>
+const data=[{"key":"yifu","name":"逸夫楼","note":"东立面换成橙色墙体和窄长楼梯窗，左边是偏置入口，草坪上立着两片银色雕塑。","c":1,"walk":true,"path":"tcz/yifu","a":"./compare/yifu_a.webp","b":"./compare/yifu_b.webp","thumb":"./compare/yifu_t.webp"},{"key":"fangta_area","name":"方塔生活区","note":"食堂西侧和南侧的宿舍有了各自的层数、阳台和屋面，方塔旁也能辨认出独立的餐厅。","c":1,"walk":false,"path":"tcz/fangta","a":"./compare/fangta_area_a.webp","b":"./compare/fangta_area_b.webp","thumb":"./compare/fangta_area_t.webp"},{"key":"fangta_front","name":"方塔食堂","note":"门头前加出挑檐，侧面是一段通往二楼的长楼梯。方形灯箱上的两列字从右向左读。","c":1,"walk":true,"path":"tcz/fangta","a":"./compare/fangta_front_a.webp","b":"./compare/fangta_front_b.webp","thumb":"./compare/fangta_front_t.webp"},{"key":"arch_north","name":"东吴门","note":"从北侧望向门楼，正中匾额从右往左读作「東吳大學」。透过中央拱门能看到钟楼。","c":1,"walk":true,"path":"tcz/arch","a":"./compare/arch_north_a.webp","b":"./compare/arch_north_b.webp","thumb":"./compare/arch_north_t.webp"},{"key":"arch_back","name":"东吴门背面","note":"门楣和两侧校训按实拍分别排字。右柱写「養天地正氣」，左柱写「法古今完人」。","c":1,"walk":true,"path":"tcz/arch","a":"./compare/arch_back_a.webp","b":"./compare/arch_back_b.webp","thumb":"./compare/arch_back_t.webp"},{"key":"xiarun_snow","name":"夏润楼","note":"灰砖墙上方是浅绿色的小坡顶，老宅的屋檐和气窗在积雪后更容易看清。","c":1,"walk":false,"path":"tcz/xiarun","a":"./compare/xiarun_snow_a.webp","b":"./compare/xiarun_snow_b.webp","thumb":"./compare/xiarun_snow_t.webp"},{"key":"jing","name":"精正楼 · 孙堂","note":"白石和红砖环绕高窗交替排列。中央门廊向前伸出，正面和侧面都能看到尖拱。","c":1,"walk":false,"path":"tcz/jing","a":"./compare/jing_a.webp","b":"./compare/jing_b.webp","thumb":"./compare/jing_t.webp"},{"key":"museum_alt","name":"苏州大学博物馆","note":"原司马德体育馆的入口改成白色拱窗与深色木门，门楣换成右起的繁体馆名。","c":1,"walk":true,"path":"tcz/museum","a":"./compare/museum_alt_a.webp","b":"./compare/museum_alt_b.webp","thumb":"./compare/museum_alt_t.webp"},{"key":"clock","name":"钟楼 · 林堂","note":"左侧的大圆花窗下接一排长窗，正中三层拱廊有独立栏杆。钟面随地图时间转动。","c":1,"walk":true,"path":"tcz/clock","a":"./compare/clock_a.webp","b":"./compare/clock_b.webp","thumb":"./compare/clock_t.webp"},{"key":"red_angled","name":"红楼","note":"红砖拱券沿着上下两层回廊排列，柱脚换成灰砖。走近能看到廊下退进去的窗户。","c":1,"walk":true,"path":"tcz/red","a":"./compare/red_angled_a.webp","b":"./compare/red_angled_b.webp","thumb":"./compare/red_angled_t.webp"},{"key":"lib","name":"本部图书馆","note":"入口一侧有深色坡顶，屋面转角连接到采光顶，中央保留长方形天井。","c":1,"walk":false,"path":"tcz/lib","a":"./compare/lib_a.webp","b":"./compare/lib_b.webp","thumb":"./compare/lib_t.webp"},{"key":"cun","name":"存菊堂","note":"草坪前的五道白色拱券连成一排，红砖柱子后面是玻璃门厅。","c":1,"walk":true,"path":"tcz/cun","a":"./compare/cun_a.webp","b":"./compare/cun_b.webp","thumb":"./compare/cun_t.webp"},{"key":"law_stair","name":"王健法学院","note":"月洞门前加了台阶，入口从两片厚墙之间往里退，站在门口能望向后面的校园。","c":1,"walk":true,"path":"tcz/law","a":"./compare/law_stair_a.webp","b":"./compare/law_stair_b.webp","thumb":"./compare/law_stair_t.webp"},{"key":"science_front","name":"理工实验大楼","note":"两座高塔支起过街连桥，灰蓝坡檐围住平屋顶，入口轴线留出穿楼通道。","c":1,"walk":false,"path":"tcz/science","a":"./compare/science_front_a.webp","b":"./compare/science_front_b.webp","thumb":"./compare/science_front_t.webp"},{"key":"electron_both","name":"电子信息楼与物理科技楼","note":"两组实验楼分别采用平顶和深色坡顶。两处院子开口方向不同，低层连桥下留出通道。","c":1,"walk":false,"path":"tcz/electron","a":"./compare/electron_both_a.webp","b":"./compare/electron_both_b.webp","thumb":"./compare/electron_both_t.webp"},{"key":"eng_south","name":"物理科技楼","note":"红砖竖柱把长楼立面分成小段。两块院落由一列偏心的楼翼隔开。","c":1,"walk":false,"path":"tcz/eng","a":"./compare/eng_south_a.webp","b":"./compare/eng_south_b.webp","thumb":"./compare/eng_south_t.webp"},{"key":"huafeng","name":"华丰楼","note":"白墙、木色栏杆和灰瓦挑檐围出一座折角院落，三层外廊前后相连。","c":1,"walk":false,"path":"tcz/huafeng","a":"./compare/huafeng_a.webp","b":"./compare/huafeng_b.webp","thumb":"./compare/huafeng_t.webp"},{"key":"dining","name":"莘园食堂","note":"门前架起双柱，屋顶的小红塔和热水器也能从高处看到。","c":1,"walk":false,"path":"tcz/dining","a":"./compare/dining_a.webp","b":"./compare/dining_b.webp","thumb":"./compare/dining_t.webp"},{"key":"zongheng","name":"纵横楼","note":"灰色坡顶沿着长楼展开，两处分段的屋檐略微升起，立面换成浅色窗间墙。","c":1,"walk":false,"path":"tcz/zongheng","a":"./compare/zongheng_a.webp","b":"./compare/zongheng_b.webp","thumb":"./compare/zongheng_t.webp"},{"key":"ling","name":"凌云楼","note":"从塔楼往下看，两侧楼翼围出院落。底层入口和高处的窗格分别处理。","c":1,"walk":false,"path":"tcz/ling","a":"./compare/ling_a.webp","b":"./compare/ling_b.webp","thumb":"./compare/ling_t.webp"},{"key":"eastlib","name":"敬文图书馆","note":"入口宽阶通向后退的门厅，顶层有米色檐边和开放式框架。","c":1,"walk":true,"path":"tcz/eastlib","a":"./compare/eastlib_a.webp","b":"./compare/eastlib_b.webp","thumb":"./compare/eastlib_t.webp"},{"key":"gym","name":"东区体育馆","note":"大玻璃墙旁的红色踏步通向内凹门厅，采光格栅从上方伸出。","c":1,"walk":false,"path":"tcz/gym","a":"./compare/gym_a.webp","b":"./compare/gym_b.webp","thumb":"./compare/gym_t.webp"},{"key":"finance","name":"财经教学大楼","note":"两座楼翼之间增加喷泉和方亭，转角的圆弧楼梯间改用深色玻璃。","c":1,"walk":false,"path":"tcz/finance","a":"./compare/finance_a.webp","b":"./compare/finance_b.webp","thumb":"./compare/finance_t.webp"},{"key":"nlib","name":"北区图书馆","note":"深蓝玻璃前伸出白框楼梯，侧面还有一座小玻璃亭。","c":1,"walk":false,"path":"tcz/nlib","a":"./compare/nlib_a.webp","b":"./compare/nlib_b.webp","thumb":"./compare/nlib_t.webp"},{"key":"bing","name":"炳麟图书馆","note":"十片金属遮阳屏沿玻璃书库分开，天井里的浅色梁从中心向外展开。","c":2,"walk":false,"path":"dsh/bing","a":"./compare/bing_a.webp","b":"./compare/bing_b.webp","thumb":"./compare/bing_t.webp"},{"key":"arena","name":"独墅湖文体中心","note":"银灰色折面在阳光下显出一排菱形纹，红砖基座和大台阶托起场馆。","c":2,"walk":false,"path":"dsh/arena","a":"./compare/arena_a.webp","b":"./compare/arena_b.webp","thumb":"./compare/arena_t.webp"},{"key":"enling","name":"恩玲艺术中心","note":"一大一小的曲面体量由空中连廊牵在一起，白色挑檐绕过深色玻璃。","c":2,"walk":false,"path":"dsh/enling","a":"./compare/enling_a.webp","b":"./compare/enling_b.webp","thumb":"./compare/enling_t.webp"},{"key":"goldBiz_front","name":"金螳螂商学院","note":"两排拱形长窗夹着退入院里的主入口。中央白色门套上方还有一枚圆形装饰。","c":2,"walk":true,"path":"dsh/goldBiz","a":"./compare/goldBiz_front_a.webp","b":"./compare/goldBiz_front_b.webp","thumb":"./compare/goldBiz_front_t.webp"},{"key":"pharm_court","name":"药学院","note":"三面楼翼改为向东开口，院内沿一楼顶部是一道红砖带。西翼短窗旁还有白色百叶。","c":2,"walk":false,"path":"dsh/pharm","a":"./compare/pharm_court_a.webp","b":"./compare/pharm_court_b.webp","thumb":"./compare/pharm_court_t.webp"},{"key":"storeHall_avenue","name":"唐楼","note":"唐仲英医学研究院主楼配上银色竖肋和深色玻璃，旁边是低矮的圆顶报告厅。","c":2,"walk":false,"path":"dsh/storeHall","a":"./compare/storeHall_avenue_a.webp","b":"./compare/storeHall_avenue_b.webp","thumb":"./compare/storeHall_avenue_t.webp"},{"key":"dCanteen_down","name":"五六食堂","note":"橙红色上层向球场方向挑出，下面有架空柱廊、楼梯和弧形玻璃楼梯间。","c":2,"walk":true,"path":"dsh/dCanteen","a":"./compare/dCanteen_down_a.webp","b":"./compare/dCanteen_down_b.webp","thumb":"./compare/dCanteen_down_t.webp"},{"key":"dFood_front","name":"一期二三食堂","note":"水边的红砖塔换上了白色方钟，旁边是竖向百叶和围绕中庭的灰白色楼翼。","c":2,"walk":false,"path":"dsh/dFood","a":"./compare/dFood_front_a.webp","b":"./compare/dFood_front_b.webp","thumb":"./compare/dFood_front_t.webp"},{"key":"dHome101_entry","name":"独墅湖 101 宿舍","note":"更新后的宿舍保留青砖基座，浅色横梁向前伸出。旁边几栋楼仍保留原来的立面。","c":2,"walk":false,"path":"dsh/dHome101","a":"./compare/dHome101_entry_a.webp","b":"./compare/dHome101_entry_b.webp","thumb":"./compare/dHome101_entry_t.webp"},{"key":"dHome101_balc","name":"101 宿舍的阳台","note":"窗和门往里退，阳台加上独立的隔墙和细金属栏杆。","c":2,"walk":true,"path":"dsh/dHome101","a":"./compare/dHome101_balc_a.webp","b":"./compare/dHome101_balc_b.webp","thumb":"./compare/dHome101_balc_t.webp"},{"key":"dClock_high","name":"公教区钟塔","note":"深灰塔身配金色圆钟，顶端的金属格栅和挑檐高低错落。","c":2,"walk":false,"path":"dsh/dClock","a":"./compare/dClock_high_a.webp","b":"./compare/dClock_high_b.webp","thumb":"./compare/dClock_high_t.webp"},{"key":"sports","name":"公共体育馆","note":"红砖侧墙沿着室外球场展开，入口的白色框架和高窗把它与文体中心区分开。","c":2,"walk":false,"path":"dsh/sports","a":"./compare/sports_a.webp","b":"./compare/sports_b.webp","thumb":"./compare/sports_t.webp"},{"key":"piano","name":"琴房","note":"白色小屋沿弯曲的石板路排开，每间都有独立的窄门、小窗和灰瓦坡顶。","c":2,"walk":false,"path":"dsh/piano","a":"./compare/piano_a.webp","b":"./compare/piano_b.webp","thumb":"./compare/piano_t.webp"},{"key":"public","name":"公共教学楼群","note":"沿着钟塔旁的路能看到高低不同的教学楼。304 楼有八层，顶层还留了一段露台。","c":2,"walk":false,"path":"dsh/public","a":"./compare/public_a.webp","b":"./compare/public_b.webp","thumb":"./compare/public_t.webp"},{"key":"ylib","name":"阳澄湖图书馆","note":"面向林荫大道的是一排通高竖窗，从侧面可以看到台阶、退台和临水弧廊。","c":3,"walk":false,"path":"ych/ylib","a":"./compare/ylib_a.webp","b":"./compare/ylib_b.webp","thumb":"./compare/ylib_t.webp"},{"key":"yMain","name":"行政楼","note":"两列坡顶楼翼夹着入口，用深色玻璃竖窗强调朝向校园主路的两端。","c":3,"walk":false,"path":"ych/yMain","a":"./compare/yMain_a.webp","b":"./compare/yMain_b.webp","thumb":"./compare/yMain_t.webp"},{"key":"yC1","name":"第一食堂","note":"大小不同的两片浅灰屋顶在中央错开，深色玻璃门厅连接两侧的白色楼翼。","c":3,"walk":false,"path":"ych/yC1","a":"./compare/yC1_a.webp","b":"./compare/yC1_b.webp","thumb":"./compare/yC1_t.webp"},{"key":"yOne","name":"第一教学楼","note":"三幢白色教学楼换成长双坡屋面，白色立柱、外廊和低层连廊围出两座院落。","c":3,"walk":false,"path":"ych/yOne","a":"./compare/yOne_a.webp","b":"./compare/yOne_b.webp","thumb":"./compare/yOne_t.webp"},{"key":"yTwo","name":"第二教学楼","note":"屋脊下露出白色山墙，端部的楼梯间用深色竖窗采光。","c":3,"walk":false,"path":"ych/yTwo","a":"./compare/yTwo_a.webp","b":"./compare/yTwo_b.webp","thumb":"./compare/yTwo_t.webp"},{"key":"traffic_annex","name":"交通大楼南翼","note":"两片白墙深顶的楼翼连到水边，低矮的圆厅前有一圈折面玻璃。","c":3,"walk":false,"path":"ych/traffic","a":"./compare/traffic_annex_a.webp","b":"./compare/traffic_annex_b.webp","thumb":"./compare/traffic_annex_t.webp"},{"key":"futureCenter","name":"未来校区双塔","note":"每层玻璃外都有薄挑檐，两列立面在中间断开。塔前的长廊加上红砖拱券。","c":4,"walk":false,"path":"wl/futureCenter","a":"./compare/futureCenter_a.webp","b":"./compare/futureCenter_b.webp","thumb":"./compare/futureCenter_t.webp"},{"key":"futureCenter_entry","name":"双塔前的长拱廊","note":"从树下走近长廊，可以看到红色拱边、砖砌柱脚和塔楼之间的通道。","c":4,"walk":true,"path":"wl/futureCenter","a":"./compare/futureCenter_entry_a.webp","b":"./compare/futureCenter_entry_b.webp","thumb":"./compare/futureCenter_entry_t.webp"},{"key":"fArch_wide","name":"未来校区东吴门","note":"中央拱洞高于两侧通道。白色门楼朝向双塔与长廊之间的中轴线。","c":4,"walk":true,"path":"wl/fArch","a":"./compare/fArch_wide_a.webp","b":"./compare/fArch_wide_b.webp","thumb":"./compare/fArch_wide_t.webp"},{"key":"newClock","name":"未来校区二期钟楼","note":"方塔的深灰砖墙分段收窄，顶端是红色砖带和钟面，两侧的墙更低。","c":4,"walk":false,"path":"wl/newClock","a":"./compare/newClock_a.webp","b":"./compare/newClock_b.webp","thumb":"./compare/newClock_t.webp"},{"key":"exchange","name":"学术交流中心","note":"浅色横框逐层转折，深色玻璃和砖红色竖墙交错，靠近屋顶还能看到露台。","c":4,"walk":false,"path":"wl/exchange","a":"./compare/exchange_a.webp","b":"./compare/exchange_b.webp","thumb":"./compare/exchange_t.webp"},{"key":"teach","name":"教学中心","note":"错开的水平窗带和退台对着中央草坪。观察正面，能看到几处嵌在窗间的砖红色竖板。","c":4,"walk":false,"path":"wl/teach","a":"./compare/teach_a.webp","b":"./compare/teach_b.webp","thumb":"./compare/teach_t.webp"},{"key":"fGym","name":"未来校区体育馆","note":"深色金属檐口一层层挑出，蓝灰色玻璃把室内场馆和上层露台分开。","c":4,"walk":false,"path":"wl/fGym","a":"./compare/fGym_a.webp","b":"./compare/fGym_b.webp","thumb":"./compare/fGym_t.webp"},{"key":"westMeal_front","name":"西侧食堂","note":"二期食堂换成浅银色的挑檐和蓝绿色的玻璃，西端有两折通向露台的楼梯。","c":4,"walk":false,"path":"wl/westMeal","a":"./compare/westMeal_front_a.webp","b":"./compare/westMeal_front_b.webp","thumb":"./compare/westMeal_front_t.webp"},{"key":"fTechWest_end","name":"新工科组团西实验楼","note":"参照二期教学楼的蓝色带窗和深色竖墙，入口转角用两层高的白柱支起。","c":4,"walk":false,"path":"wl/fTechWest","a":"./compare/fTechWest_end_a.webp","b":"./compare/fTechWest_end_b.webp","thumb":"./compare/fTechWest_end_t.webp"},{"key":"academy_south","name":"书院组团","note":"白色格窗和深色玻璃连廊围出院落。楼翼布置沿用手绘图，立面参考二期实景。","c":4,"walk":false,"path":"wl/academy","a":"./compare/academy_south_a.webp","b":"./compare/academy_south_b.webp","thumb":"./compare/academy_south_t.webp"},{"key":"fdorm_ar","name":"二号公寓","note":"白色外廊围着内院，蓝绿色玻璃栏板和深色楼梯间在近处更明显。","c":4,"walk":false,"path":"wl/fdorm","a":"./compare/fdorm_ar_a.webp","b":"./compare/fdorm_ar_b.webp","thumb":"./compare/fdorm_ar_t.webp"},{"key":"fNewDorm","name":"五号公寓","note":"围合式院落在首层留出通道，楼顶增加采光窗和设备带。","c":4,"walk":false,"path":"wl/fNewDorm","a":"./compare/fNewDorm_a.webp","b":"./compare/fNewDorm_b.webp","thumb":"./compare/fNewDorm_t.webp"}]
+const campuses=['全部','天赐庄','独墅湖','阳澄湖','未来']
+const targetMap='./'
+const mapURL=location.protocol==='file:'&&targetMap==='./'?'./index.html':targetMap
+const by=id=>document.getElementById(id),tabs=document.querySelector('nav'),frame=by('frame'),range=by('range'),list=by('list')
+let active,campus=0,shown=[],cut=44,mode='split'
+const groups=[...document.querySelectorAll('.tools button')]
+function setMode(m){
+ mode=m
+ frame.dataset.state=m
+ groups.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)))
+ range.value=m==='old'?100:m==='new'?0:cut
+ frame.style.setProperty('--cut',range.value+'%')
+}
+function move(q){
+ cut=Math.max(0,Math.min(100,Math.round(q)))
+ setMode('split')
+}
+range.addEventListener('input',()=>move(+range.value))
+let dragX=e=>move(100*(e.clientX-frame.getBoundingClientRect().left)/frame.clientWidth)
+range.addEventListener('pointerdown',e=>{if(e.button!==0)return;range.setPointerCapture(e.pointerId);dragX(e)})
+range.addEventListener('pointermove',e=>{if(range.hasPointerCapture(e.pointerId))dragX(e)})
+groups.forEach(b=>b.onclick=()=>{if(b.dataset.mode==='split'&&(cut<7||cut>93))cut=44;setMode(b.dataset.mode)})
+function view(it,hash=true){
+ active=it
+ by('eyebrow').textContent=campuses[it.c]+'校区 · '+(it.walk?'步行视角':'俯视图')
+ by('name').textContent=it.name
+ by('caption').textContent=it.note
+ by('num').textContent=String(shown.indexOf(it)+1).padStart(2,'0')+' / '+shown.length
+ by('before').src=it.a;by('after').src=it.b
+ by('before').alt=it.name+'改造前';by('after').alt=it.name+'改造后'
+ by('enter').href=mapURL+'#'+it.path
+ by('walk').href=mapURL+'#'+it.path+'/walk'
+ const thumb=list.children[shown.indexOf(it)]
+ for(let btn of list.children)btn.setAttribute('aria-current',String(thumb===btn))
+ if(matchMedia('(min-width:961px)').matches){
+  if(thumb.offsetTop<list.scrollTop||thumb.offsetTop+thumb.offsetHeight>list.scrollTop+list.clientHeight)
+    list.scrollTop=thumb.offsetTop-(list.clientHeight-thumb.offsetHeight)/2
+ }
+ if(hash)history.replaceState(null,'','#'+it.key)
+ document.title=it.name+' · 苏大建筑改造对比'
+}
+function choose(value,first=null){
+ campus=value
+ shown=data.filter(it=>!campus||it.c===campus)
+ list.replaceChildren()
+ for(let it of shown){
+  const b=document.createElement('button'),img=new Image(),title=document.createElement('span'),tag=document.createElement('small')
+  img.alt='';img.loading='lazy';img.src=it.thumb||it.b
+  title.textContent=it.name;tag.textContent=campuses[it.c]+' · '+(it.walk?'步行':'俯视')
+  title.append(tag);b.append(img,title)
+  b.onclick=()=>{view(it);if(matchMedia('(max-width:960px)').matches)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  list.append(b)
+ }
+ tabs.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===campus)))
+ by('total').textContent=shown.length
+ view(first||shown[0],!first)
+}
+for(let [idx,c] of campuses.entries()){
+ let b=document.createElement('button');b.textContent=c;b.onclick=()=>choose(idx);tabs.append(b)
+}
+tabs.insertAdjacentHTML('beforeend','<span class="count"><b id="total"></b>组对比</span>')
+function advance(step){view(shown[(shown.indexOf(active)+step+shown.length)%shown.length])}
+by('left').onclick=()=>advance(-1);by('right').onclick=()=>advance(1)
+window.addEventListener('keydown',e=>{
+ if(e.target===range||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1)}
+})
+function loadHash(){choose(0,data.find(it=>it.key===location.hash.substring(1))||data[0])}
+window.addEventListener('hashchange',loadHash)
+loadHash()
+</script>
+</body>
+</html>

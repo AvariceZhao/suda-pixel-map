@@ -16,7 +16,7 @@ function buildWalkWorld(arr){
   let batch=tiles.get(key)
   for(let j=0;j<11;j++)batch.push(arr[i+j])
   let kind=arr[i+7],n=arr[i+10]
-  if(cy-h>16||cy+h<.12||w+d<.17)continue
+  if(kind===24||cy-h>16||cy+h<.12||w+d<.17)continue
   let a=arr[i+9],c=cos(a),s=sin(a),sx=w*abs(c)+d*abs(s)+1,sz=w*abs(s)+d*abs(c)+1
   let wall={x,z,w,d,base:cy-h,top:cy+h,c,s,kind,n,deck:n===bridge}
   for(let u=floor((x-sx)/14);u<=floor((x+sx)/14);u++)for(let v=floor((z-sz)/14);v<=floor((z+sz)/14);v++){
@@ -116,15 +116,47 @@ function streetStart(id=''){
  }
  if(id==='bridge')return {x:99,z:85,y:0,yaw:H,pitch:.095}
  if(id==='arch')return {x:0,z:-135,y:0,yaw:PI,pitch:.205}
- if(id==='clock')return {x:1,z:78,y:0,yaw:-.018,pitch:.22}
+ if(id==='clock')return {x:1,z:72,y:0,yaw:-.016,pitch:.26}
  if(id==='bing')return {x:0,z:-94,y:0,yaw:0,pitch:.21}
  if(id==='ylib')return {x:-76,z:-6,y:0,yaw:H,pitch:.08}
  if(id==='green')return {x:0,z:136,y:0,yaw:0,pitch:.048}
- if(id==='dining')return {x:37,z:-453,y:0,yaw:H,pitch:.182}
+ if(id==='lib')return {x:12,z:-182,y:0,yaw:H,pitch:.277}
+ if(id==='red')return {x:40,z:-102,y:0,yaw:0,pitch:.171}
+ if(id==='cun')return {x:12,z:-232,y:0,yaw:H,pitch:.202}
+ if(id==='science')return {x:-46,z:-654,y:0,yaw:PI,pitch:.194}
+ if(id==='jing')return {x:-25,z:45,y:0,yaw:-1.66,pitch:.287}
+ if(id==='ge'||id==='weig'||id==='zishi')return {x:p.x>0?19:-19,z:p.z,y:0,yaw:p.x>0?H:-H,pitch:.207}
+ if(id==='museum')return {x:37,z:134,y:0,yaw:1.682,pitch:.254}
+ if(id==='law')return {x:4,z:134,y:0,yaw:PI,pitch:.219}
+ if(id==='nFood')return {x:554,z:-791,y:0,yaw:0,pitch:.25}
+ if(id==='seven')return {x:175,z:144,y:0,yaw:PI,pitch:.31}
+ if(id==='newClock')return {x:10,z:172,y:0,yaw:.32,pitch:.471}
+ if(id==='eastlib')return {x:699,z:45,y:0,yaw:.285,pitch:.223}
+ if(id==='yifu')return {x:-16,z:-182,y:0,yaw:-1.554,pitch:.256}
+ if(id==='nlib')return {x:538,z:-709,y:0,yaw:.356,pitch:.335}
+ if(id==='arena')return {x:184,z:153,y:0,yaw:0,pitch:.21}
+ if(id==='dining')return {x:42,z:-449,y:0,yaw:1.445,pitch:.215}
+ if(id==='dClock')return {x:41,z:-55,y:0,yaw:1.46,pitch:.455}
+ if(id==='dFood')return {x:192.7,z:-149,y:0,yaw:1.68,pitch:.457}
+ if(id==='dCanteen')return {x:301,z:118,y:0,yaw:1.32,pitch:.311}
+ if(id==='dOne')return {x:311,z:-121,y:0,yaw:.16,pitch:.302}
+ if(id==='sports')return {x:270,z:90,y:0,yaw:.039,pitch:.211}
+ if(id==='goldschool')return {x:32,z:115,y:0,yaw:1.27,pitch:.25}
+ if(id==='goldBiz')return {x:63,z:80,y:0,yaw:-.17,pitch:.35}
  if(id==='dArch')return {x:104,z:-154,y:0,yaw:H,pitch:.201}
  if(id==='fangta')return {x:-113,z:-425,y:0,yaw:.282,pitch:.183}
  if(id==='pagoda')return {x:-46,z:-362,y:0,yaw:0,pitch:.225}
- if(id==='fArch')return {x:277,z:0,y:0,yaw:-H,pitch:.21}
+ if(id==='finance')return {x:638,z:34,y:0,yaw:PI,pitch:.239}
+ if(id==='gym')return {x:697,z:-37,y:0,yaw:.281,pitch:.233}
+ if(id==='yMain')return {x:-242,z:-18,y:0,yaw:0,pitch:.181}
+ if(id==='yC1')return {x:-128,z:141,y:0,yaw:-H,pitch:.185}
+ if(id==='yOne')return {x:-61,z:-9,y:0,yaw:-.645,pitch:.232}
+ if(id==='yTwo')return {x:-115,z:8,y:0,yaw:-2.95,pitch:.223}
+ if(id==='fArch')return {x:288,z:0,y:0,yaw:-H,pitch:.233}
+ if(id==='futureCenter'||id==='innov')return {x:225,z:0,y:0,yaw:-H,pitch:.316}
+ if(id==='arcade')return {x:210,z:-32,y:0,yaw:-1.03,pitch:.225}
+ if(id==='teach')return {x:213,z:16,y:0,yaw:2.987,pitch:.254}
+ if(id==='fdorm')return {x:172,z:235,y:0,yaw:2.99,pitch:.32}
  let from=nav.nodes[p.node],target=clamp(max(p.size*.414,p.h*1.4),27,115)
  function consider(x,z,y,extra){
   let range=hypot(x-p.x,z-p.z),cost=hypot(x-from.x,z-from.z)*.39+abs(target-range)+extra

@@ -26,7 +26,7 @@ function hip(w,d,y,h,c,t=1,steps=0,pitch=.88){
  B(0,0,y-.74,w-.22,d-.22,.83,tint(c,.64),5)
  for(let i=0;i<n;i++){
   let a=i/n,b=(w>d?d-1.12:w-1.12)*a,dx=w>=d?b*t:b,dz=w>=d?b:b*t
-  B(0,0,y+i*v,w-dx,d-dz,v+.02,tint(c,1+a*.115+(i===0?.083:(i%2)*.018)),5)
+  B(0,0,y+i*v,w-dx,d-dz,v+.02,tint(c,1+a*.115+(i===0?.083:(i%2)*.018)),13,w<d?1:0)
  }
  let ww=w>=d?w-(d-1)*t:1.12,dd=w>=d?1.12:d-(w-1)*t
  B(0,0,y+h,ww+1,dd+1,.76,tint(c,1.21),5)
@@ -61,18 +61,18 @@ function block(w,d,f=4,p='buff',opt={}){
  let [c,b,cap,gl,tr]=typeof p=='string'?palettes[p]:p,F=opt.F||3.72,h=F*f+.65,r=opt.r||0
  let edge=opt.edge??2,band=opt.band??false,flats=opt.frieze||false,G=opt.G||4.34
  B(0,0,0,w+.72,d+.72,1.2,b,6)
- B(0,0,1,w,d,h-.99,c,6)
+ B(0,0,1,w,d,h-.99,c,opt.finish||(['red','brown','rose'].includes(p)?11:12))
  if(!opt.high)cover(0,0,w,d)
  edges(w,d,(l,i)=>{
   let n=max(1,round((l-1.31)/G)),sp=(l-1.22)/n,small=l<9
   for(let j=0;j<f;j++){
    let base=.65+j*F
-   if(band||opt.horizontal)B(0,.08,base+.73,l-.82,.22,F*.65,gl,3,ran()*.4)
+   if(band||opt.horizontal)B(0,.08,base+.73,l-.82,.22,F*.65,gl,15,ran()*.4)
    if(!opt.blank||i===0){
     if(!flats||i%2===0){
      for(let k=0;k<n;k++){
       let x=sp*(k-(n-1)/2),val=ran(),v=tint(gl,vary(.94,1.19))
-      B(x,.176,base+.83,sp*(band?.86:opt.tall?.51:.64),.24,F*(opt.tall?.743:.58),v,3,val)
+      B(x,.176,base+.83,sp*(band?.86:opt.tall?.51:.64),.24,F*(opt.tall?.743:.58),v,band?15:14,val)
       if(opt.detail&&!small)B(x,.32,base+.55,sp*.78,.45,.39,tr,6)
      }
     }else if(l>4)B(0,.11,base+.57,l*.31,.32,F*.72,gl,3,ran())

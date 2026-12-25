@@ -7,29 +7,23 @@ function makeZone(zone){
  }
 }
 function residence(w=36,d=12,f=5,c='ivory',o={}){
- let [base,b,cap,gl,tr]=palettes[c],F=o.F||3.44,h=F*f+.78
- block(w,d,f,c,{F,G:o.G||4.22,r:o.r??2.67,roof:o.roof||0x9c5540,edge:1,hip:.39,frieze:true,door:-1})
- let n=max(2,round(w/5)),dx=(w-1.53)/n
- if(!o.plain){
-  let edge=d*.5
-  for(let i=0;i<f;i++){
-   let y=.67+i*F
-   B(0,edge+.54,y+.03,w-.62,1.65,.27,tr,6)
-   B(0,edge+1.25,y+.51,w-.84,.24,.68,o.rail||b,6)
-   B(0,edge+1.25,y+1.02,w-.78,.32,.21,tr,6)
-   for(let j=0;j<n;j++){
-    let x=(j-(n-1)/2)*dx
-    if(j<n-1)B(x+dx*.5,edge+.63,y,.24,1.5,1.19,tr,6)
-    if(ran()<.42&&i>0)B(x+.24,edge+1.17,y+1.05,1.21,.24,1.02,pick([0xb9dbe0,0xebc756,0xe8906d,0xffefce,0x6695ab,0x678883]),6)
-   }
-  }
-  for(let j=0;j<=n;j+=3)B((j-n*.5)*dx,edge+.68,.35,.42,1.36,h-.45,base,6)
+ const id=spots[part-1]?.id||''
+ // Groupings reflect the different generations of apartments in each compound.
+ if(site===1){
+  if(/^dHome(101|107|203|204)$/.test(id))return renovatedHall(w,d,f,id.slice(5))
+  if(id.startsWith('dTeacher'))return hallResidence(w,d,f,'faculty',o)
+  if(/^dHome[AB]|^southDorm/.test(id))return hallResidence(w,d,f,'phase2',o)
+  return hallResidence(w,d,f,/^dHome1/.test(id)?'eastHall':'westHall',o)
  }
- if(!o.noEntry)at(0,d*.5+1.34,0,()=>entry(min(5.1,w*.29),3.31,tr))
- if(o.ac){
-  let step=w/max(4,round(w/4.4))
-  for(let x=-w/2+step;x<w/2-.5;x+=step)for(let i=1;i<f;i++)B(x,-d*.5-.52,.5+i*F,1.48,.91,.85,0xdfdfcf,6)
- }
+ if(site===2)return hallResidence(w,d,f,/^yDorm[0-3]$/.test(id)?'canal':'southCourt',o)
+ if(id==='new5')return hallResidence(w,d,4,'newFive',o)
+ if(/^b1[345]$/.test(id))return hallResidence(w,d,4,'gardenCourt',o)
+ if(id==='qian4'||id==='jingwen')return hallResidence(w,d,f,id==='qian4'?'gallery':'qianZhuang',o)
+ if(id==='main7'||id==='qian3'||id.startsWith('grad'))return hallResidence(w,d,f,id==='main7'?'oldSeven':'graduate',o)
+ if(/^eHomeov|^eDorm1[5-8]$/.test(id))return hallResidence(w,d,f,'visiting',o)
+ if(/^eHome|^eDorm/.test(id))return hallResidence(w,d,f,/^eDorm(1[123]|[5678])$/.test(id)?'riverside':'eastRows',o)
+ if(id==='northDorm'||id.startsWith('nDorm'))return hallResidence(w,d,f,w>25?'textile':'annex',o)
+ return hallResidence(w,d,id==='b11'?3:f,/^b1[67]$/.test(id)?'track':id==='b12'||id==='changyue'?'annex':'westCourt',o)
 }
 function bikeRack(x,z,w=15,a=0,dry=false){
  at(x,z,a,()=>{

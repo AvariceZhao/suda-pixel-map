@@ -1,77 +1,105 @@
+// The glass cylinder sits behind ten independent screens. Their height
+// increases toward the sides and the horizontal rails continue above the roof.
 function lotusLibrary(){
- cover(0,0,73,72)
- disc(0,0,0,43,1.6,0xe9d7b9,6,30);disc(0,0,1.6,38,1.55,0xffebcc,6,30)
+ const aluminum=0xe4e3d7,fin=0xcbccc4,dusk=0x224b50,roofdeck=0xb4b8b1
+ const radii=[22.4,24.6,26.58,28.25,29.55,30.46,30.94,31.17,30.94,30.49]
+ cover(0,0,74,73)
+ disc(0,0,0,39.2,.58,0xd4ccba,stone,33)
+ disc(0,0,.56,36.6,.87,0xcdc1af,stone,33)
+ disc(0,0,1.42,34.16,.64,0xe5ded0,stone,33)
  for(let i=0;i<10;i++){
-  let r=[23,25,26,27,28,28.5,29,29,28.5,28][i],y=3+i*4.04
-  ring(0,0,y,r-3,7,3.75,i%2?0x327387:0x347c8a,3,32)
-  ring(0,0,y+3.68,r-3,7.5,.42,0x275767,6,32)
+  let r=radii[i],y=2+i*3.88
+  for(let n=0;n<40;n++){
+   let a=TAU*(n+.5)/40
+   let c=i<3?0x25484a:i>7?0x40787b:i%2?0x2d6067:0x28545d
+   B(sin(a)*(r-2.62),cos(a)*(r-2.62),y,r*.159,5.31,3.88,c,curtain,((n*13+i*7)%17)/17,a)
+  }
+  ring(0,0,y+3.56,r-2.58,5.64,.33,dusk,6,40)
  }
- // Separated vertical sails on either side of the glass spines
- for(let s of duo)for(let j=0;j<5;j++){
-  let a=s*(.52+j*.523)
-  for(let i=0;i<9;i++){
-   let y=i*4.47+3.22,r=[25,28.5,31,33,34,34.8,35.2,35,34.55][i]
-   let len=r*.46
-   at(sin(a)*r,cos(a)*r,a,()=>{
-    B(0,-.23,y,len,4.42,4.23,i%3?0xe7e2cd:0xfff5e0,6)
-    B(0,1.98,y+.45,len-.69,.35,2.63,pick([0x8caeb6,0x8eb6c6,0x93b3bb]),3,ran())
-    B(0,2.25,y+1.63,len,.29,.41,0xd5e3dd)
-    for(let k of [-2,-1,0,1,2])B(k*len*.173,2.35,y,.43,.57,4.4,0xfff6e2,6)
-    for(let k of duo)B(k*len*.493,1.91,y,.75,1.51,4.83,0xfef8de,6)
-    if(i===8)B(0,-3.61,y+4.13,len,12.49,.95,0xf1efe6,5)
+ for(let s of duo){
+  for(let n=0;n<10;n++){
+   const da=(PI-.682)/10,a=s*(.341+(n+.5)*da)
+   let num=floor(n/2),dr=[1.62,3.51,4.46,3.51,1.62][num],peak=[1.07,2.28,3.41,2.28,1.07][num]
+   at(0,0,a,()=>{
+    for(let i=0;i<10;i++){
+     let y=2+i*3.88,r=radii[i]+dr,w=r*.237
+     // Deep returns on the outside of each folded screen.
+     let sign=(n%2?1:-1)*s
+     B(0,r-1.43,y,w+.16,2.46,3.76,0x708280,curtain,((i*17+n)%27)/27)
+     B(0,r-.11,y+3.48,w+.14,1.71,.56,i%3===0?aluminum:fin,6)
+     if(i===0){
+      B(sign*(w*.5-.41),r-.36,y,.93,1.82,3.94,aluminum,stone)
+      continue
+     }
+     B(0,r+.18,y+.02,w,.56,3.5,i%3===1?0x716e66:0x575e61,23,.08*n+i*.079)
+     B(sign*(w*.5-.26),r-1.13,y,.48,dr*1.15,3.94,aluminum,6)
+     for(let u of [-1,1])B(u*(w*.5-.17),r+.58,y,.246,.5,4.04,0xf8f2e4,6)
+     B(0,r+.63,y+1.65,w,.31,.146,fin,6)
+    }
+    let r=30.49+dr,w=r*.237
+    B(0,r-2.92,40.74,w+.17,6.81,.51,aluminum,5)
+    for(let u of [-1,0,1])B(u*(w*.5-.21),r+.22,41.22,.18,.28,peak+.23,aluminum)
+    let bars=ceil(peak/.47)
+    for(let j=0;j<bars;j++)B(0,r+.49,41.29+peak*(j+.5)/bars,w,.25,.144,fin,6)
    })
   }
  }
- ring(0,0,42.9,21.56,10.9,.89,0xb4c7c4,5,32)
- ring(0,0,43.7,19,1.74,1.66,ivory,6)
- for(let i=0;i<8;i++)ring(0,0,36.3+i*.85,4.6+i*1.77,2.13,1.53,i%2?0xd4bc9d:0xe2d4b9,5,32)
- disc(0,0,34,9.21,2.84,0x85a2a7,5)
- for(let j of duo){
-  at(0,j*29,j<0?PI:0,()=>entry(13,6,ivory,glaze))
-  flights(0,j*38,19,3,j>0?0:PI,8)
+ ring(0,0,40.76,23.2,14.26,.55,roofdeck,5,48)
+ ring(0,0,40.99,25.53,.83,.81,aluminum,6,48)
+ ring(0,0,40.97,16.32,1,1.03,aluminum,6,40)
+ // Central atrium with radial beams, recessed lantern and maintenance access.
+ disc(0,0,32.56,16.7,.7,0x61939b,curtain,26)
+ for(let j=0;j<32;j++){
+  let a=TAU*j/32
+  at(0,0,a,()=>{
+   B(0,15.86,33.13,2.91,1.21,7.61,0x465054,curtain,j*.024)
+   for(let i=0;i<6;i++)B(0,5.8+1.82*i,33.18+i*1.23,.69+i*.1,2.06,1.67,0xe7d9c3,6)
+   if(j%2===0)B(0,23.29,41.36,.21,13.17,.22,0x9c9e99)
+  })
  }
-}
-function artHall(){
- for(let [x,z,r,h] of [[0,0,29,27],[-41,-9,16,14]]){
-  cover(x,z,r*1.95,r*1.91)
-  for(let i=0;i<3;i++){
-   let hr=h/3,y=i*hr,v=r-i*.92
-   ring(x,z,y,v*.68,v*.54,hr,i===2?0x4d5a65:0x294d5a,3,22)
-   ring(x,z,y+hr-.7,v*.88,v*.28,i===2?1.05:2.21,0xfdf9ea,6,24)
-   if(i===2){disc(x,z,y+hr+.34,v*.875,.83,0x687585,5,19);ring(x,z,y+hr+.92,v*.51,3,2.47,0x4b5969,6,22)}
-   else for(let j=0;j<24;j++){let a=j/24*TAU;B(x+sin(a)*v*.956,z+cos(a)*v*.956,y+.69,1,.67,hr-1.55,glaze,3,ran(),a)}
+ B(0,-.25,33.08,9.51,11.32,2.71,0xd4cfbe,stone)
+ B(0,-.25,35.74,9.9,11.71,.44,0xebe6dd,5)
+ for(let j of duo)at(0,0,j<0?PI:0,()=>{
+  for(let s of duo){
+   B(s*6.14,21.4,41.29,8.88,5.36,1.8,fin,stone)
+   B(s*6.14,21.4,43.05,9.31,5.74,.29,aluminum,5)
+   for(let k of [-2,0,2])B(s*6.14+k,21.4,43.34,1.54,2.1,.73,0x697173,18)
   }
- }
- B(-27,0,4.1,25.4,11.73,1.46,cream,5)
-}
-function drumTower(x,z,c=slate,h=40){
- at(x,z,0,()=>{
-  B(0,0,0,13,10,h,c);cover(0,0,13,10)
-  for(let i=0;i<6;i++)B(0,0,(h-10)*i/6,13.54,10.36,.47,tint(c,1.51))
-  edges(13,10,l=>{handClock(0,.21,h-6.09,3.24,0x8b5f39,0xffda75)})
-  B(0,0,h,13.88,11,.93,0x344952)
-  for(let s of duo)for(let k of duo)B(s*5.68,k*4.42,h,1.03,1.38,4.32,c)
-  B(0,0,h+4,14.1,11.51,.91,c,5);B(0,0,h+4.91,11,9,.5,0xb4ced2,5)
+  B(0,24.3,2,18,5.6,.56,0xb6b2a6,stone)
+  B(0,25.38,2.51,13.32,.61,4.51,0x283e3f,curtain,.69)
+  for(let i=-2;i<=2;i++)B(i*3.1,25.84,2.55,.27,.54,4.62,aluminum)
+  B(0,25.29,6.9,17.47,6.55,.57,fin,6)
+  B(0,25.33,7.38,17.73,6.53,.25,0x36535a,5)
+  for(let s of duo)B(7.65*s,27.19,2.03,.41,.47,4.87,aluminum)
+  for(let n=0;n<8;n++)B(0,34.9+n*.89,0,16.2+1.23*n,.94,2.11*(1-n/8),n%2?0xddd4c2:0xcac7bb,stone)
  })
 }
-function dshGym(){
- cover(0,0,64,92)
- B(0,0,0,66,92,4.2,0x9f472f);B(0,0,4.19,69,94,1.25,cream,6)
- B(0,0,5.21,57,79,6.8,0x314e5a,3,.21)
- for(let s of duo){
-  for(let i=-3;i<=3;i++)B(i*8,41*s,5.22,1.06,2,8.11,0xc3bba7)
-  flights(0,47*s,25,5.46,s<0?PI:0,11)
- }
- for(let i=-13;i<=13;i++){
-  let x=i*2.4,t=max(0,abs(i)-7),d=89.3-2*t*t*.456
-  B(x,0,11.42+t*.45,2.43,d,15.91-t*.45,i%2?0xd5dcd8:0xeaf1f0,6)
-  B(x,0,27.31,2.43,d-4.52,.96,0xabbcc4,5)
-  for(let s of duo){B(x,d/2*s,13.7+t*.28,2.14,.67,6.23,0x8da0a5,3,ran());B(x,d/2*s,20.3+t*.28,1.64,.64,4,t%2?0xbacbd4:0xf1eee9,6)}
- }
- for(let s of duo)for(let j=-12;j<=12;j++){
-  B(s*32.48,j*2.84,14,1.16,2.23,11.16,j%2===0?0xc2cdd1:0xf4f6f5,6)
-  B(s*33.01,j*2.84,14.73,.72,1.54,5.49,0x7c9aa4,3,ran())
- }
+function teachingClock(){
+ const dark=0x494c53,gray=0x73797d,alum=0xd8d9d1
+ cover(0,0,12.7,10.22)
+ B(0,0,0,12.58,10,38.2,dark,fired)
+ for(let s of duo)at(0,0,s>0?H:-H,()=>{
+  for(let j=0;j<9;j++){
+   let y=.33+j*4.14
+   for(let t of [0,.39])B(0,6.34,y+t,9.86,.24,.135,0xbfc1ba,6)
+   if(j%2===1&&j<7)B(0,6.383,y+2.38,4.42,.19,.53,alum,6)
+  }
+  handClock(0,6.64,30.71,2.28,0xc19948,0x362e29)
+  for(let j of [-1,0,1])B(1.86*j,6.33,35.11,.59,.47,2.97,alum,6)
+ })
+ for(let s of duo)at(0,0,s<0?PI:0,()=>{
+  B(0,5.01,.31,11.29,.27,37.36,0x58717b,curtain,.42)
+  for(let i=-2;i<=2;i++)B(i*2.21,5.196,.31,.18,.32,37.8,gray)
+  for(let i=0;i<9;i++)B(0,5.262,4.11*i+1.03,12.29,.43,.26,alum)
+  for(let u of duo)B(u*5.79,5.25,.31,.89,.58,37.94,0x58575b,fired)
+ })
+ B(0,0,38.08,12.97,10.42,.52,gray,6)
+ for(let s of duo)for(let u of duo)B(s*5.15,u*4.17,38.51,.45,.5,4.78,alum)
+ B(0,0,43.09,13.63,11.43,.61,alum,5)
+ B(-2.83,-1.5,38.62,5.79,6.55,8.92,0x343c4a,18)
+ B(-2.83,1.89,39.63,5.87,.22,7.83,0x61717a,screenWall)
+ B(-2.83,-1.5,47.48,6.31,7.14,.58,gray,5)
+ B(2.2,2.84,43.65,.18,.18,6.71,alum)
 }
 function dsh(){
  begin(1,{cx:0,cz:0,radius:560,texSize:820,area:'一期',scale:1.54})
@@ -117,12 +145,12 @@ function dsh(){
 }
 function dshOne(){
  let S=(id,n,x,z,h,c,desc,opt={})=>spot(id,n,x,z,h,c,desc,{zone:'独墅湖 · 一期',...opt})
- S('bing','炳麟图书馆',0,-200,46,'教学','十片浅色外壳沿圆形书库展开。转到上方，从环形屋面向下可以看见层层收拢的天井。',{rank:0,size:158,elev:.47,angle:.36,alias:'水晶莲花 炳麟馆 莲花图书馆 炳麟图书馆503',entry:[0,-245]})
+ S('bing','炳麟图书馆',0,-200,46,'教学','十片弧形遮阳屏围住蓝绿色玻璃书库，像一朵莲花。从屋顶往下看，可以看到天井内放射状的梁。',{rank:0,size:158,elev:.47,angle:.36,alias:'水晶莲花 炳麟馆 莲花图书馆 炳麟图书馆503',entry:[0,-245]})
  stamp('bing',0,-200,0,lotusLibrary)
  S('dGate','一期北门',0,-315,7,'校门','仁爱路一侧是一期主入口。往南沿中轴走，便能望见炳麟图书馆。',{rank:0,angle:2.94,size:155,alias:'仁爱路199号 北大门',entry:[0,-320]})
  own('dGate',()=>campusGate(0,-325,PI,74))
  S('dArch','东吴门',139,-154,20,'校门','医学部与公教楼之间的三拱门。朝东穿过门洞，就到水公园西岸。',{rank:2,angle:-1.45,elev:.28,size:48,entry:[139,-154]})
- stamp('dArch',139,-154,H,()=>oldGate(4))
+ stamp('dArch',139,-154,H,()=>campusArch(true))
  S('enling','恩玲艺术中心',1,-12,34,'生活','黑白相间的圆形建筑坐落在中轴线南端，一大一小两个圆厅隔草坪与图书馆相望。',{short:'恩玲艺术中心',rank:0,angle:-.58,elev:.57,size:155,alias:'恩玲学生活动中心 大剧场 恩玲艺术馆504',entry:[0,-55]})
  stamp('enling',4,-14,0,artHall)
  S('dGreen','中心草坪',0,-105,3,'风景','两行树把草坪夹在中间。往北看是炳麟图书馆，另一头是恩玲艺术中心。',{rank:4,angle:-.12,size:178,entry:[0,-112]})
@@ -131,40 +159,38 @@ function dshOne(){
  for(let [j,num,z] of [[0,404,-290],[1,403,-260],[2,402,-213],[3,401,-181]]){
   let id=num===402?'med':'med'+num
   A(id,'医学楼'+num,97,z,25,'教学','炳麟图书馆东侧，医学部的楼翼沿着南北方向依次排开。',{entry:[60,z],size:112,rank:num===402?1:4,short:num===402?'医学部':'医学楼'+num,alias:'医学部 苏州医学院 医学楼群 '+num+'号楼',...(num===402?{}:{})},()=>{
-   block(61,14,5,'white',{band:true,edge:1,pier:true})
-   if(j%2===0)lot(8,11,16,9,4,'aqua',H,{edge:1})
-   if(num===402)lot(19,-6,17,21,8,'white',0,{horizontal:true,band:true})
+   labBar(61,14,5,'med',j)
+   if(j%2===0)lot(8,11,16,9,4,'tile',H,{edge:1,horizontal:true})
+   if(num===402)at(19,-6,0,()=>labBar(17,21,7,'med',3))
   })
  }
- A('medicine501','医学部501',47,-201,17,'教学','炳麟图书馆东侧的附属翼楼，隔路是医学楼群。',{size:93,entry:[60,-201],alias:'医学部 501号楼'},()=>block(14,27,4,'white',{horizontal:true,pier:true,door:2}))
- A('lecture502','学术报告厅502',-47,-201,17,'教学','炳麟图书馆西侧的低层报告厅，面向生化楼。',{size:94,entry:[-60,-201],alias:'学术报告厅 502号楼'},()=>block(14,27,3,'white',{F:4.4,horizontal:true,pier:true,door:4}))
+ A('medicine501','医学部501',47,-201,17,'教学','炳麟图书馆东侧的附属翼楼，隔路是医学楼群。',{size:93,entry:[60,-201],alias:'医学部 501号楼'},()=>glassAnnex(14,27,4,1))
+ A('lecture502','学术报告厅502',-47,-201,17,'教学','炳麟图书馆西侧的低层报告厅，面向生化楼。',{size:94,entry:[-60,-201],alias:'学术报告厅 502号楼'},()=>glassAnnex(14,27,3,-1))
  for(let [num,z] of [[303,-136],[302,-111],[301,-89]]){
   A(num===302?'public':'public'+num,'公教楼'+num,99,z,24,'教学','公共教学楼在中心草坪和水公园之间，南边是钟塔。',{rank:num===302?1:3,angle:-.72,size:117,alias:'公共教学楼 '+num+'号楼 '+num+'公教楼',entry:[60,z],...(num===302?{}:{})},()=>{
-    block(55,13,5,'white',{band:true,pier:true})
+    labBar(55,13,5,'public',num)
     if(num!==301)lot(20,8,num===303?14:10,7,4,'aqua',H,{band:true})
   })
  }
- A('public304','公教楼304',116,-54,21,'教学','公教区南侧的小楼，与钟塔隔路相望。',{size:83,rank:4,entry:[139,-54],alias:'公共教学楼304'},()=>block(30,14,5,'aqua',{band:true,edge:1}))
+ A('public304','公教楼304',116,-54,36,'教学','公教区南面的八层教学楼。向西能看到钟塔和中心草坪。',{size:83,rank:4,entry:[139,-54],alias:'公共教学楼304'},publicCorner)
  S('dClock','钟塔',80,-62,48,'风景','立在公共教学区一角，深灰塔身上的金色钟面朝向草坪。',{rank:3,angle:-1.02,size:99,entry:[60,-60]})
- own('dClock',()=>drumTower(80,-58,0x596175,39))
+ stamp('dClock',80,-58,0,teachingClock)
  S('water','水公园',168,-133,4,'风景','一期教学区和生活区之间的狭长水面。树木沿岸排列，水里可以看到荷叶。',{rank:3,angle:.35,size:171,entry:[204,-127]})
  boxHot('water',168,-140,44,131,1.21)
  lotus(167,-111,32,70);lotus(170,-181,31,35,22)
- A('dFood','一期二三食堂',242,-153,21,'生活','一期生活区中间的学生餐厅，东面与一食堂隔路相对。',{rank:2,size:119,angle:.411,entry:[242,-127],alias:'一期食堂 二食堂 三食堂 205 学生食堂'},()=>{
-   messHall(46,29,4,'white','');drumTower(-27,4,0xb6623e,23)
- })
- A('dOne','一期一食堂',315,-154,18,'生活','从东门进来，第一排餐厅就在南北两片宿舍之间。',{rank:2,size:102,entry:[315,-127],alias:'一期食堂 105 学生食堂'},()=>messHall(47,28,3,'buff',''))
+ A('dFood','一期二三食堂',242,-153,32,'生活','水公园东岸，窄高的红砖钟塔旁就是二三食堂。大格栅后面是几层露台和连廊。',{rank:2,size:119,a:-H,angle:-1.07,entry:[242,-127],alias:'一期食堂 二食堂 三食堂 205 学生食堂'},d23Hall)
+ A('dOne','一期一食堂',315,-154,18,'生活','从东门进来，第一排餐厅就在南北两片宿舍之间。',{rank:2,size:102,entry:[315,-127],alias:'一期食堂 105 学生食堂'},d1Hall)
  A('dEast1','一期东门',361,-154,7,'校门','生活区东侧的入口，正对着学生食堂。',{rank:2,entry:[361,-154],size:107,angle:1.28},()=>campusGate(0,0,H,28))
  for(let [i,x] of [243,315].entries())for(let [j,z] of [-290,-264,-234,-203,-113,-93,-61,-39].entries()){
   let n=(i?100:200)+[9,8,7,6,4,3,2,1][j]
-  A(n===207?'dDorm':'dHome'+n,'独'+n+'宿舍',x,z,22,'生活',j<4?'食堂以北的学生宿舍区。穿过中间的林荫道，可以走到水公园。':'食堂以南的学生公寓，南面是文景路。',{rank:n===207||n===102?2:5,size:98,short:n===207?'一期北宿舍':n===102?'一期南宿舍':'独'+n,entry:[280,z+(i?3:-3)],alias:'一期学生宿舍 学生公寓 独墅湖'+n+'幢 '+n+'号楼'},()=>residence(45,12,5,i?'white':'cream',{r:2.54,roof:0x787975,ac:true}))
+  A(n===207?'dDorm':'dHome'+n,'独'+n+'宿舍',x,z,22,'生活',[101,107,203,204].includes(n)?'一期更新过的四栋宿舍之一。青砖底层上方，白色横梁和浅色金属栏杆逐层排列。':j<4?'食堂以北的学生宿舍区。穿过中间的林荫道，可以走到水公园。':'食堂以南的学生公寓，南面是文景路。',{rank:n===207||n===102?2:5,size:98,short:n===207?'一期北宿舍':n===102?'一期南宿舍':'独'+n,entry:[280,z+(i?3:-3)],alias:'一期学生宿舍 学生公寓 独墅湖'+n+'幢 '+n+'号楼'},()=>residence(45,12,5,i?'white':'cream',{r:2.54,roof:0x787975,ac:true}))
  }
  for(let x of [159,183])for(let z of [-289,-260])court(x,z,18,23,z===-260)
  for(let [j,z] of [-289,-263,-218,-179].entries()){
   let n=910-j
   A(j===2?'material':'material'+n,'材料大楼'+n,-327,z,23,'教学','材料大楼的四道楼翼在一期西北角展开，东面是蚕学和动物实验室。',{size:97,rank:j===2?1:4,entry:[-293,z-3.7],short:j===2?'材料大楼':'材料楼'+n,alias:'材料与化学化工学部 材料楼 '+n+'号楼'},()=>{
-   block(42,13,5,'buff',{horizontal:true,edge:1})
-   if(j===0||j===2)lot(-22,j===0?5:12,j===0?24:36,9,5,'rose',H,{tall:true})
+   labBar(42,13,6,'material',j)
+   if(j===0||j===2)lot(-22,j===0?5:12,j===0?24:36,9,6,'tile',H,{tall:true,edge:2,F:3.53})
   })
  }
  A('silkworm','蚕学实验室',-239,-223,16,'教学','材料大楼东边的实验楼，和北侧的几座小楼沿着林荫路排开。',{rank:1,size:105,entry:[-212,-223],short:'蚕学实验室',alias:'902 蚕学实验室902 蚕学楼'},()=>{
@@ -179,8 +205,8 @@ function dshOne(){
  A('d901','901号楼',-234,-175,10,'教学','蚕学实验室南侧的小楼。',{size:69,entry:[-212,-175],alias:'化学品仓库'},()=>block(23,10,2,'buff',{r:2.7}))
  for(let [j,[no,x,z,w]] of [[703,-113,-290,65],[706,-113,-264,65],[702,-113,-226,65],[705,-113,-201,65],[701,-113,-174,65],[704,-181,-226,25]].entries()){
   A(no===702?'bio':'bio'+no,'生化楼'+no,x,z,22,'教学','生化楼群沿校园中轴线西侧展开，东面是炳麟图书馆。',{size:105,rank:no===702?2:5,entry:[-159,z+(j===5?-4:0)],short:no===702?'生化楼':'生化楼'+no,alias:'生物 化学 生化楼 '+no+'号楼'},()=>{
-   block(w,13,5,'white',{edge:2,band:true,horizontal:true})
-   if(j===0||j===2||j===3)lot(26,8,16,10,5,'buff',-H,{pier:true})
+   labBar(w,13,5,'bio',j)
+   if(j===0||j===2||j===3)lot(26,8,16,10,5,'tile',-H,{pier:true,frieze:true})
   })
  }
  S('art','艺术学院',-106,3,25,'教学','沿文景路一侧，错落的教学楼和小院组成了艺术学院。',{rank:2,size:132,angle:.71,entry:[-61,0]})
@@ -189,7 +215,7 @@ function dshOne(){
  own('publicAff',()=>quad(-109,-104,69,62,5,'ivory',0,{wing:16,u:true,horizontal:true,edge:1}))
  S('piano','琴房',-182,23,9,'生活','小小的白色琴房散落在绿地上，顺着弯曲的小径排开。',{rank:3,size:110,angle:-.35,alias:'音乐 小白屋',entry:[-159,19]})
  own('piano',()=>{
-  for(let i=0;i<5;i++)for(let s of duo){let a=s*.81+i*.41;villa(-185+sin(a)*12,1+i*10.2,7.4,6.2,a*.46,'tile',slate,1)}
+  pianoGarden()
  })
  S('dSouth','一期南门',60,30,6,'校门','文景路旁的入口，对面是独墅湖二期。',{rank:3,size:125,entry:[60,31]})
  own('dSouth',()=>campusGate(60,21,.177,27))
@@ -208,7 +234,13 @@ function dshOne(){
  for(let x of [-343,-321])court(x,-86,17,31,true)
  A('music','音乐学院',-187,-77,21,'教学','琴房北面的艺术教学楼，东面是艺术学院。',{size:97,entry:[-159,-77],alias:'音乐学院505 音乐楼'},()=>block(32,20,4,'tile',{tall:true,edge:1}))
 
- row(199,-213,198,-59,10,12,[.12,.24,.56,.66]);row(147,-207,147,-72,10,13,[.14,.28,.77])
+ row(199,-213,198,-172,9.48,12,[.12,.24,.56,.66])
+ row(198,-133,198,-59,10,12,[.12,.24,.56,.66])
+ rect(197,-153,6.18,38.6,'#d9cdb1',0,.62)
+ rect(214.59,-154,14.77,29.53,'#d4cbbb',0,.64)
+ rect(315,-134,38,7.56,'#d8d0bb',0,.64)
+ reserve(198,-152,11,39);reserve(214,-153,12,29.24)
+ row(147,-207,147,-72,10,13,[.14,.28,.77])
  forest(-349,-291,-67,-60,203,8,15);forest(-356,-130,-227,60,168,8,15)
  forest(-198,-126,-163,-18,42,8,16);forest(70,-297,339,-47,238,6,13)
  forest(-64,-299,57,-250,36,6,9)
@@ -220,32 +252,37 @@ function dshTwo(){
  const B2=makeZone('独墅湖 · 二期')
  for(let [j,[x,z,w]] of [[-261,210,65],[-261,193,63],[-261,176,61],[-261,159,59]].entries()){
   let n=1001+j
-  B2(j===1?'liberal':'liberal'+n,'文综楼'+n,x,z,22,'教学','二期西边的文科综合楼群，楼身由短廊连接。南面隔路是手绘图标出的店楼。',{rank:j===1?1:4,angle:-.71,size:112,entry:[-218,z],short:j===1?'文综楼':'文综'+n,alias:'文科综合楼 '+n+'号楼'},()=>{
+  B2(j===1?'liberal':'liberal'+n,'文综楼'+n,x,z,22,'教学','二期西边的文科综合楼群，楼身由短廊连接。南面隔路是唐楼。',{rank:j===1?1:4,angle:-.71,size:112,entry:[-218,z],short:j===1?'文综楼':'文综'+n,alias:'文科综合楼 '+n+'号楼'},()=>{
    block(w,10.7,5,'rose',{band:true,edge:1})
    if(j>0)lot(-w/2+2,6.2,8.7,10,4,'red',0,{edge:1})
   })
  }
  B2('literature','文学院',-165,151,21,'教学','二期北门西侧，背向文景路的红砖院落。',{rank:2,size:113,entry:[-117,145],alias:'文科综合楼1005 文综楼1005'},()=>quad(0,0,54,43,4,'red',.13,{wing:11,edge:1,r:3.41,roof:0x79524c}))
  B2('media','传媒学院',-264,124,23,'教学','在文综楼北面，沿路向东可以到文学院。',{rank:2,size:104,entry:[-255,145],alias:'传媒楼 新闻传播'},()=>lot(0,0,57,16,5,'cream',.12,{edge:1,tall:true}))
- for(let [i,x] of [-190,-150].entries())B2('yunxuan'+i,'云轩楼E0'+(i+1),x,196,19,'教学','二期文科教学区的小楼，沿路向东是药学院。',{rank:4,entry:[x,221],size:83},()=>block(30,17,4,'rose',{r:3.65,edge:1}))
- S('pharm','药学院',-65,111,21,'教学','在二期北面，邻近文景路，院内围出一片绿色的草地。',{rank:2,size:133,angle:-.34,entry:[-65,155]})
- own('pharm',()=>quad(-63,114,75,46,4,'red',0,{u:true,wing:13,r:4,roof:0x745450,edge:1,tall:true}))
- B2('goldBiz','金螳螂商学院',58,55,21,'教学','手绘图中商学院位于文景路南侧，向南是建筑与环境学院。',{rank:1,size:117,entry:[58,72],a:.166,alias:'金螳螂商学院 商学院'},()=>{
-  lot(0,0,65,13,4,'cream',0,{r:3.12,band:true});for(let v of duo)lot(v*26,4,12,15,4,'cream',0,{r:2.7})
- })
- B2('goldschool','金螳螂建筑与城市环境学院',59,105,22,'教学','二期的建筑教学楼群，文体中心在东面。',{rank:2,short:'金螳螂建筑学院',size:137,angle:-.74,entry:[119,114],alias:'建筑学院 金螳螂建筑与环境学院 C02 建筑学院教学楼'},()=>{
-  quad(0,0,69,42,4,'white',.042,{wing:11,u:true,edge:1,tall:true});lot(-4,-18,47,11,4,'brown',.05,{edge:1})
- })
+ for(let [i,x] of [-190,-150].entries())B2('yunxuan'+i,'云轩楼E0'+(i+1),x,196,22,'教学','二期文科教学区的小楼，沿路向东是药学院。',{rank:4,entry:[x,221],size:83},()=>labBar(30,17,5,'med',i))
+ S('pharm','药学院',-65,111,23,'教学','三面楼翼围住草地，一楼窗楣上方有一条红砖带。内院向东敞开，朝着文体中心的方向。',{rank:2,size:133,angle:1.15,entry:[-65,155],alias:'云轩楼 药学部'})
+ rect(-61,114,54,22,'#98bc62',0,1.34)
+ reserve(-62,114,55,22)
+ stamp('pharm',-63,114,0,pharmacyCourt)
+ tree(-76,110,8,.64);tree(-53,117,7.6,.21);tree(-38,111,8.9,.41)
+ B2('goldBiz','金螳螂商学院',58,55,21,'教学','沿文景路南侧展开的红砖楼。正中的白色拱门比两侧楼翼更靠后，灰色坡顶下是一圈方窗。向南是建筑学院。',{rank:1,size:109,angle:.25,elev:.735,entry:[58,72],a:.166,alias:'金螳螂商学院 商学院'},goldBizHall)
+ rect(49.13,115.84,41.6,6.96,'#cbbda4',0,.74)
+ reserve(52,105,51,44)
+ B2('goldschool','金螳螂建筑与城市环境学院',59,105,22,'教学','建筑学院的灰砖外框围着多层走廊，内侧排列着暖色的竖向遮阳板。草地的东面是文体中心。',{rank:2,short:'金螳螂建筑学院',size:137,angle:-1.423,entry:[119,114],alias:'建筑学院 金螳螂建筑与环境学院 C02 建筑学院教学楼'},architectureStudios)
  B2('goldOne','建筑学院教学楼C01',62,174,21,'教学','建筑学院南段，沿着绿地北边的道路展开。',{rank:4,short:'建筑楼C01',entry:[62,155],size:104},()=>block(67,14,5,'rose',{horizontal:true,pier:true}))
  S('arena','文体中心',184,91,32,'运动','浅色的圆角长方形外壳架在红色基座上，面前是一段宽广的室外台阶。',{rank:0,size:174,angle:.641,elev:.586,alias:'二期体育馆 体育中心',entry:[183,149]})
  stamp('arena',184,91,0,dshGym)
  S('sports','公共体育馆',271,48,17,'运动','二期体育区在学生宿舍附近，室内球馆和室外网球场相邻。',{rank:3,size:117,angle:.57,entry:[271,81]})
- own('sports',()=>lot(272,48,48,41,3,'red',0,{F:5.5,edge:1,band:true,tall:true,roof:0x8496a2}))
+ rect(272,74,31.8,8.2,'#cec5b0',0,.93)
+ reserve(272,73.1,42,11)
+ stamp('sports',272,48,0,sportsBlock)
  for(let x of [252,271,292])for(let z of [99,131])court(x,z,16,28,z===131)
- S('dCanteen','五六食堂',333,110,22,'生活','在二期东侧的学生生活区里，球场和宿舍楼之间。',{rank:3,size:106,entry:[310,108],alias:'二期食堂 五食堂 六食堂 第五食堂 第六食堂 A05'})
- own('dCanteen',()=>lot(336,110,31,36,4,'rose',0,{edge:1,band:true}))
- S('seven','七八食堂',176,168,16,'生活','在文体中心的南面，向南走就能进入学生公寓区。',{rank:3,size:115,entry:[176,149],alias:'七食堂 八食堂 第七食堂 第八食堂 B07'})
- own('seven',()=>{lot(174,168,66,24,3,'white',.05,{r:3.96,roof:0xc15a4c,band:true})})
+ S('dCanteen','五六食堂',333,110,22,'生活','球场边的五六食堂，橙红色的楼层挑出一大截。顺着架空柱廊，可以看到圆弧形玻璃楼梯间。',{rank:2,size:106,angle:-1.05,entry:[310,108],alias:'二期食堂 五食堂 六食堂 第五食堂 第六食堂 A05'})
+ rect(318.8,110,9.7,35.3,'#cecbbe',0,1)
+ reserve(319,110,11,37)
+ stamp('dCanteen',336,110,-H,d56Hall)
+ S('seven','七八食堂',176,168,16,'生活','文体中心南面的食堂，七食堂一侧的弧窗下立着数字 7。再往南是学生公寓区。',{rank:3,size:96,angle:2.96,entry:[176,149],alias:'七食堂 八食堂 第七食堂 第八食堂 B07'})
+ stamp('seven',174,168,PI+.05,sevenHall)
  for(let [j,[x,z,no,w]] of [
   [333,19,'A07',37],[333,44,'A06',37],[333,161,'A04',36],[333,193,'A03',36],[333,208,'A02',36],[333,235,'A01',36],
   [268,161,'B04',45],[268,196,'B03',45],[268,211,'B02',45],[268,235,'B01',45],[159,207,'B06',58],[159,233,'B05',58]
@@ -255,12 +292,10 @@ function dshTwo(){
  }
  S('dEast','二期东门',363,149,6,'校门','从生活区东侧进入二期，向西经过球场、文体中心。',{rank:3,size:116,angle:1.23,entry:[362,149]})
  own('dEast',()=>campusGate(365,149,H,28))
- B2('storeHall','店楼',-229,276,28,'生活','手绘图西南角的楼群。沿着校园南侧道路，可以看到三座高楼和圆形附楼。',{size:179,rank:2,entry:[-229,252],alias:'西南楼群 南侧建筑群'},()=>{
-  lot(-63,-1,29,37,7,'white',.04,{edge:1,horizontal:true,band:true})
-  lot(8,5,58,23,7,'white',.06,{edge:1,horizontal:true,band:true})
-  lot(68,-2,28,34,7,'white',0,{edge:1,horizontal:true,band:true})
-  for(let i=0;i<3;i++){disc(-36,9,i*3.7,10,3.52,glaze,3,16);disc(-36,9,i*3.7+3.34,11,.56,cream,5,18)}cover(-36,9,21,21)
- })
+ B2('storeHall','唐楼',-229,276,60,'教学','独墅湖二期西南角的唐仲英医学研究院大楼。A 楼地上 17 层，B 楼 8 层。银色圆顶的报告厅紧挨着高楼。',{size:187,rank:1,angle:.38,elev:.45,entry:[-229,252],alias:'唐仲英医学研究院大楼 唐仲英医学研究院 医学院A楼 医学院B楼 唐楼A楼 唐楼B楼 西南楼群 南侧建筑群'},southBlock)
+ rect(59.6,61,40,10,'#a4bf65',.166,1.82)
+ rect(59.6,62.68,5.7,12.1,'#d9cbaf',.166,.23)
+ reserve(59,55,65,25)
  rect(-58,182,87,40,'#a2ca63',-.05,6);for(let v of duo)hedge(-97,182+17*v,-18,182+17*v,1.8,1.5)
 
  rect(57,232,92,41,'#9ac55d',.08,5)
