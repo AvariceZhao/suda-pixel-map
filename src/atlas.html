@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='5' fill='%23183d36'/%3E%3Cpath fill='%23ffc057' d='M5 23V10h3V7h4V4h4v3h4v3h3v13h-6v-7h-6v7z'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#134e44">
 <title>建筑图册 · 苏州大学像素地图</title>
@@ -122,6 +123,31 @@ dialog .close{display:grid}dialog .expand{display:none}body:has(dialog[open]){ov
  .title>div:first-child{width:100%}
 }
 @media(max-width:370px){#position{display:none}header{gap:7px}h1{font-size:17px}.tabs button{padding:3px 8px}header .link{font-size:12px;padding:7px 10px}nav button{padding:5px 6px}select{max-width:92px}main{padding-left:9px;padding-right:9px}.actions .link{padding:9px 7px}}
+.withStreet .tabs button{padding-inline:12px}
+#stops{display:flex;gap:6px;flex-wrap:wrap;padding:12px clamp(17px,2vw,31px) 0}
+#stops button{background:#edf1e8;padding:6px 13px;color:#416454;border-radius:21px;font-size:13px;font-weight:600;line-height:1.5}
+#stops button[aria-pressed=true]{background:#15584e;color:white}
+#stops button:hover:not([aria-pressed=true]){background:#ffdf9d;color:var(--ink)}
+@media(max-width:1120px) and (min-width:851px){
+ .withStreet .tabs button{padding-inline:9px;font-size:13px;gap:4px}
+ .withStreet .tabs button svg{display:none}
+}
+@media(max-width:850px){
+ #stops{padding:10px 14px 0}
+ .withStreet .tabs button{padding-inline:9px}
+}
+@media(max-width:590px){
+ .withStreet .tabs button svg{display:none}
+ .withStreet .tabs button{padding-inline:8px}
+ .withStreet #position{display:none}
+ #stops button{padding:5px 10px;font-size:12px}
+}
+@media(max-width:380px){
+ .withStreet .tabs button{padding-inline:5px;font-size:12px}
+ .withStreet .line{gap:3px}
+ .withStreet .turn{width:29px;height:31px}
+}
+
 </style>
 </head>
 
@@ -151,7 +177,7 @@ dialog .close{display:grid}dialog .expand{display:none}body:has(dialog[open]){ov
     <span id="count" role="status"></span>
     <select id="filter" aria-label="按参考资料和改动筛选">
      <option value="">全部资料</option><option value="F">近景实拍</option><option value="V">航拍与远景</option><option value="R">屋面影像</option><option value="P">平面推定</option><option value="D">设计方案</option>
-     <option value="+">新增定位</option><option value="*">可看对比</option>
+     <option value="+">新增定位</option><option value="*">俯瞰对比</option><option value="s">步行对比</option>
     </select>
    </div>
   </div>
@@ -160,11 +186,12 @@ dialog .close{display:grid}dialog .expand{display:none}body:has(dialog[open]){ov
  </aside>
  <main id="detail">
   <article>
-   <div class="cap">
+   <div class="cap" id="tabBar">
     <div class="tabs" role="group" aria-label="切换查看方式">
      <button data-mode="b"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5zM3 7v10l9 5 9-5V7m-9 5v10"/></svg>俯瞰</button>
      <button data-mode="w"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle fill="currentColor" stroke="none" cx="14" cy="3.7" r="2.3"/><path d="m5 12 2-4 5-1 3 5 4 1M12 7l-2 7 5 3 1 5M10 14l-2 5-4 2"/></svg>步行</button>
-     <button data-mode="c" id="compare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M8 5H3v14h5m8 0h5V5h-5"/></svg>改前对比</button>
+     <button data-mode="c" id="compare"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M8 5H3v14h5m8 0h5V5h-5"/></svg>俯瞰对比</button>
+     <button data-mode="s" id="roadCompare" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M7 5H3v14h4M17 5h4v14h-4"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>步行对比</button>
     </div>
     <div class="line">
      <button id="prev" class="turn" aria-label="上一处" title="上一处"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.5 2 4.5 8l6 6"/></svg></button>
@@ -186,6 +213,7 @@ dialog .close{display:grid}dialog .expand{display:none}body:has(dialog[open]){ov
       <button class="close" id="shrink" aria-label="退出放大"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 4 12 12M4 16 16 4"/></svg></button>
      </div>
     </div>
+    <div id="stops" hidden role="group" aria-label="选择步行对比的位置"></div>
     <figcaption>
      <div class="title">
       <div><h2 id="name" aria-live="polite"></h2>
@@ -230,12 +258,12 @@ function element(tag,cls='',text=''){
  return n
 }
 function read(){
- const [raw,v]=location.hash.slice(1).split('/')
+ const [raw,v,n]=location.hash.slice(1).split('/')
  let k=''
  try{k=decodeURIComponent(raw)}catch{}
- return [byId.get(k)||data.find(t=>t.path.split('/')[1]===k)||data[0],v==='walk'?'w':v==='compare'?'c':'b']
+ return [byId.get(k)||data.find(t=>t.path.split('/')[1]===k)||data[0],v==='walk'?'w':v==='compare'?'c':v==='street'?'s':'b',Math.max(0,(parseInt(n,10)||1)-1)]
 }
-let [entry,mode]=read(),campus='',rows=data,spotButtons=new Map(),pending=false
+let [entry,mode,stopIndex]=read(),campus='',rows=data,spotButtons=new Map(),pending=false
 for(const [id,label] of Object.entries({'':'全部',...names})){
  const button=element('button','',label)
  button.dataset.id=id
@@ -250,23 +278,41 @@ function badge(){
  $('newLabel').hidden=n>81
 }
 function view(){
- const c=mode==='c'&&!entry.keep,walking=mode==='w'
- const kind=walking?'w':c?'c':'b'
+ const road=mode==='s'&&entry.street,walking=mode==='w'||mode==='s'
+ const c=Boolean(road)||(mode==='c'&&!entry.keep)
+ const kind=road?'s':walking?'w':c?'c':'b'
  $('compare').hidden=!!entry.keep
+ $('roadCompare').hidden=!entry.street
+ $('tabBar').classList.toggle('withStreet',!!entry.street)
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===kind))
- const live=img(entry,walking?'w':'b')
+ const points=$('stops')
+ points.replaceChildren()
+ points.hidden=!road||road.length<2
+ if(!road||!road[stopIndex])stopIndex=0
+ const item=road&&road[stopIndex]
+ if(!points.hidden)road.forEach(([title],i)=>{
+  const b=element('button','',title)
+  b.setAttribute('aria-pressed',i===stopIndex)
+  b.onclick=()=>{
+   stopIndex=i;view()
+   points.children[i].focus({preventScroll:true})
+  }
+  points.append(b)
+ })
+ const live=img(entry,item?item[2]:walking?'w':'b')
  if($('current').getAttribute('src')!==live)$('current').src=live
- $('current').alt=entry.name+(walking?'步行视角':'俯瞰图')
+ $('current').alt=entry.name+(item?' · '+item[0]+'现版':walking?'步行视角':'俯瞰图')
  $('pair').hidden=!c
  if(c){
-  $('past').src=img(entry,'a')
-  $('past').alt=entry.name+'更新前的地图'
-  $('oldLabel').textContent=entry.added?'原位置':'改前'
+  const prev=img(entry,item?item[1]:'a')
+  if($('past').getAttribute('src')!==prev)$('past').src=prev
+  $('past').alt=entry.name+(item?' · '+item[0]+'更新前的步行画面':'更新前的地图')
+  $('oldLabel').textContent=item?'上版':entry.added?'原位置':'改前'
   badge()
  }
  $('hint').hidden=!c
- if(c)$('hint').textContent='左右拖动分界线。'+(entry.added?'此处在新版中可以单独定位。':'')+'两版均为像素模型，部分取景随楼体位置和大小调整。'
- const code=entry.key+(walking?'/walk':c?'/compare':'')
+ if(c)$('hint').textContent=item?'左右拖动分界线，对照这次更新前后的步行画面。两边都是同一地点、同一角度的像素模型。':'左右拖动分界线。'+(entry.added?'此处在新版中可以单独定位。':'')+'两版均为像素模型，部分取景随楼体位置和大小调整。'
+ const code=entry.key+(road?'/street'+(stopIndex?'/'+(stopIndex+1):''):walking?'/walk':c?'/compare':'')
  if(location.hash!=='#'+code)history.replaceState(null,'','#'+code)
 }
 function show(reveal=false){
@@ -299,6 +345,7 @@ function show(reveal=false){
  view()
 }
 function pick(r,reveal=false){
+ stopIndex=0
  entry=r
  show(reveal)
  if(!small.matches)$('detail').scrollTop=0
@@ -314,7 +361,7 @@ function refresh(reset=false){
  const tokens=$('query').value.trim().split(/\s+/).map(simple).filter(Boolean)
  rows=data.filter(t=>{
   if(campus&&area(t)!==campus)return false
-  if(value==='+'?!t.added:value==='*'?t.keep:value&&t.quality!==value)return false
+  if(value==='+'?!t.added:value==='*'?t.keep:value==='s'?!t.street:value&&t.quality!==value)return false
   return tokens.every(word=>index.get(t.key).includes(word))
  })
  $('campuses').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===campus))
@@ -329,7 +376,7 @@ function refresh(reset=false){
   empty.append(reset)
   box.append(empty)
  }else{
-  if(!rows.includes(entry)||reset)entry=rows[0]
+  if(!rows.includes(entry)||reset){entry=rows[0];stopIndex=0}
   for(const r of rows){
    const button=element('button','entry')
    const t=element('img')
@@ -356,7 +403,11 @@ $('next').onclick=()=>step(1)
 $('query').addEventListener('compositionstart',()=>pending=true)
 $('query').addEventListener('compositionend',()=>{pending=false;refresh(true)})
 $('query').addEventListener('input',()=>{if(!pending)refresh(true)})
-$('filter').onchange=()=>refresh(true)
+$('filter').onchange=()=>{
+ const f=$('filter').value
+ if(f==='s'||f==='*')mode=f==='s'?'s':'c'
+ refresh(true)
+}
 $('sweep').oninput=badge
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;view()})
 const dialog=$('lightbox')
@@ -381,8 +432,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!dialog.open){e.preventDefault();$('query').focus();$('query').select()}
 })
 window.addEventListener('hashchange',()=>{
- const [which,angle]=read()
- entry=which;mode=angle
+ const [which,angle,n]=read()
+ entry=which;mode=angle;stopIndex=n
  if(!rows.includes(entry))clear()
  else show(true)
 })

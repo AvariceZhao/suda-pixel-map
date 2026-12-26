@@ -12,7 +12,7 @@ function selectPerson(third){
  preferThird=!!third
  let o=walkState
  if(!o)return
- o.third=preferThird;o.boom=o.third?7.95:0
+ o.third=preferThird;o.boom=o.third?7.95:0;o.armHeight=1
  pressed($('person1'),!o.third);pressed($('person3'),o.third)
  $('atlas').classList.toggle('rearCam',o.third)
  $('gl').setAttribute('aria-label',(o.third?'第三':'第一')+'人称自由步行，WASD 移动，拖动转向，V 切换视角，Esc 返回地图')
@@ -38,7 +38,7 @@ function spawnWalker(id='',route=false,here=null){
  $('goBackHere').title='回到'+(by[id]?.short||'起点')+' (R)'
  $('goBackHere').setAttribute('aria-label',$('goBackHere').title)
  if(!route)o.trail=null
- o.boom=7.95;dirty=climateDirty=true
+ o.boom=7.95;o.armHeight=1;dirty=climateDirty=true
 }
 function enterWalk(id='',third=preferThird,trail=null){
  if(flat){toast('自由步行需要浏览器开启 WebGL 2');return}
@@ -122,14 +122,32 @@ function walkCamera(dt){
   pitch=clamp(o.pitch-.094,-1.1,.31)
   let target=tiny()&&D>W?9.05:7.95
   let x=-dx*cos(pitch),z=-dz*cos(pitch),y=-sin(pitch),bottom=o.alt+3.04
-  // Resolve the camera along a short spring arm before it crosses a wall.
-  for(let q=.5;q<=target;q+=.21){
-   if(cameraBlock(cx+x*q,cz+z*q,bottom+y*q,.33)){target=max(.25,q-.56);break}
+  // Only ease down for a shallow trailing angle. Large intentional tilts,
+  // close walls and looking uphill use the ordinary spring arm.
+  let low=o.alt+2.66,lower=pitch>-.51,limit=1
+  const stride=lower&&pitch<-.135?.097:.21
+  for(let q=.5;q<=target;q+=stride){
+   let ax=cx+x*q,az=cz+z*q,ay=bottom+y*q
+   let room=lower&&ay>low?armClearance(ax,az,low,ay,limit):cameraBlock(ax,az,ay,.33)?-1:limit
+   if(room<0){target=max(.25,q-.56);break}
+   limit=room
+  }
+  if(lower&&target>2.5)limit=approachCeiling(cx+x*target,cz+z*target,low,bottom+y*target,limit)
+  let previous=o.armHeight??1
+  o.armHeight=dt&&lower&&limit>previous?lerp(previous,limit,1-Math.exp(-4.7*dt)):limit
+  if(o.armHeight<1){
+   // A lower ray can encounter a low sill that the original ray cleared.
+   // Check the entire visible segment, including the approach to the player.
+   for(let q=.5;q<=target;q+=stride){
+    let py=bottom+y*q
+    if(cameraBlock(cx+x*q,cz+z*q,lerp(min(low,py),py,o.armHeight),.31)){target=max(.25,q-.56);break}
+   }
   }
   o.boom=target<o.boom||dt===0?target:lerp(o.boom,target,1-Math.exp(-7*dt))
   let h=clamp((o.boom-.75)/2.44,0,1)
-  cx+=x*o.boom;cz+=z*o.boom;cy=lerp(cy,bottom+y*o.boom,h)
-  pitch=lerp(o.pitch,pitch,h)
+  let high=bottom+y*o.boom,eye=lerp(min(low,high),high,o.armHeight)
+  cx+=x*o.boom;cz+=z*o.boom;cy=lerp(cy,eye,h)
+  pitch=lerp(o.pitch,pitch<0?pitch*o.armHeight:pitch,h)
  }
  o.camTilt=pitch
  cam.position.set(cx,cy,cz);cam.rotation.set(pitch,-o.yaw,0,'YXZ');cam.updateMatrixWorld()
@@ -252,4 +270,46 @@ function setupWalk(){
  })
  document.addEventListener('mousemove',e=>{if(walkState&&document.pointerLockElement===stage)turnLook(e.movementX,e.movementY)})
  if(!stage.requestPointerLock||mobile)$('lookLock').hidden=true
+}
+
+// A lintel can fit a shoulder-height camera even if it clips a high chase
+// angle. Find the highest clear line from the player to the camera. Geometry
+// that reaches below shoulder level (fences, trunks and walls) still stops it.
+function armClearance(x,z,lo,hi,limit){
+ const near=current.walkCells.get(walkKey(x,z))
+ if(!near)return limit
+ const r=.33
+ for(let o of near){
+  let rise=slopeOffset(o,x,z),ceiling=o.base+rise-r,top=o.top+rise+r
+  if(ceiling>=hi||top<=lo||!inTile(o,x,z,r))continue
+  if(ceiling<=lo){
+   // A barrier completely below the original ray must not make the camera
+   // jump over a wall while the arm is being lowered.
+   if(top>lo+limit*(hi-lo))return -1
+  }else limit=min(limit,max(0,(ceiling-lo-.021)/(hi-lo)))
+ }
+ return limit
+}
+
+// Ease into a low passage when backing up or orbiting the student. Only the
+// end of the arm needs this margin. Solid obstacles are handled by the ray.
+function approachCeiling(x,z,lo,hi,limit){
+ const span=hi-lo
+ if(span<.44)return limit
+ const reach=min(3.68,span*1.37+.63),pad=.36
+ for(let i=floor((x-reach)/14);i<=floor((x+reach)/14);i++)
+  for(let j=floor((z-reach)/14);j<=floor((z+reach)/14);j++){
+   let cells=current.walkCells.get(i+4096*j)
+   if(!cells)continue
+   for(let o of cells){
+    let gap=o.base+slopeOffset(o,x,z)-lo-pad
+    if(gap<0||gap>=span*limit)continue
+    let u=x-o.x,v=z-o.z
+    let a=max(0,abs(o.c*u-o.s*v)-o.w),b=max(0,abs(o.s*u+o.c*v)-o.d)
+    if(a*a+b*b>=reach*reach)continue
+    let t=clamp((sqrt(a*a+b*b)-pad)/(reach-pad),0,1)
+    limit=min(limit,lerp(gap/span,1,t*t*(3-2*t)))
+   }
+  }
+ return limit
 }

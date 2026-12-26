@@ -93,10 +93,22 @@ function future(){
 }
 function fEast(){
  let S=(id,n,x,z,h,c,desc,opt={})=>spot(id,n,x,z,h,c,desc,{zone:'未来 · 东侧',...opt})
- S('fGate','东门',264.45,0,6.28,'校门','往来车辆从校名石两侧绕行。站在运河一侧向西看，白色的东吴门、长拱廊和两座玻璃塔正好排在一条线上。',{rank:0,angle:1.972,elev:.475,size:72,alias:'未来校区东门 久泳西路1号 校门',entry:[280.9,0]})
- stamp('fGate',264.45,0,H,()=>{wuEastStone();wuEastBooths()})
+ S('fGate','东门',264.45,0,6.28,'校门','白栏把车道和人行口分开，红篷前是抬起的道闸。站在校名石前，白色东吴门、长拱廊和双塔排在同一条轴线上。',{rank:0,angle:1.972,elev:.475,size:72,alias:'未来校区东门 久泳西路1号 校门',entry:[280.9,0]})
+ stamp('fGate',264.45,0,H,()=>{wuEastStone();wuEastBooths();wuArrivalLanes()})
  reserve(264.45,0,32.163,45.022)
- rect(264.45,0,20.836,31.733,'#85888a',0,1.57)
+ rect(268.263,0,28.491,31.733,'#85888a',0,1.57)
+ rect(273.369,0,7.424,13.259,'#878888',0,.14)
+ for(let s of duo){
+  for(let j=-4;j<=4;j++){
+   let q=j*1.77,u=max(-3.677,-6.596-q),v=min(3.677,6.596-q)
+   track([[273.369+u,(u+q)*s],[273.369+v,(v+q)*s]],.097,'#ead7a3',null,true)
+  }
+  for(let z of [8.519,10.759]){
+   rect(259.616,z*s,1.339,.136,'#eeeee8')
+   fill([[259.616+s*.924,z*s],[259.616+s*.232,z*s-.282],[259.616+s*.232,z*s+.282]],'#eeeee8')
+  }
+ }
+ wuEastRoadside()
  for(let s of duo){
   rect(267.742,s*37.653,20.721,37.242,'#8fbd5f',0,4.913)
   for(let j=0;j<5;j++)rect(268.833-j*2.176,s*9.774,.996,.169,'#ede7d7')
@@ -128,7 +140,7 @@ function fEast(){
  own('fGym',()=>at(251,146,0,futureGymHall))
  S('fFood','东侧食堂',168,154,17,'生活','体育馆西侧是一期的学生食堂。深色横檐下是向运动场一侧伸出的玻璃露台。',{rank:3,size:102,elev:.55,angle:1.19,entry:[163,175],alias:'学生食堂 一期食堂 餐厅'})
  stamp('fFood',169,155,.06,eastDining)
- S('fField','田径场',251,237,4,'运动','两列白色高杆灯沿运河排开，红色跑道的北弯有旗台和大屏。站在南端向北看，能望见体育馆和双塔。',{rank:1,size:167,angle:.72,elev:.82,alias:'运动场 操场',entry:[212,237]})
+ S('fField','田径场',251,237,4,'运动','北弯是白栏红石旗台和大屏，南弯有沙坑和单双杠。穿过西侧树荫下的步道，从球场边的网门可以望见二、三号公寓。',{rank:1,size:167,angle:.72,elev:.82,alias:'运动场 操场',entry:[212,237]})
  own('fField',()=>riversideTrack(251.56,237,54.459,106.314,true));boxHot('fField',251.56,237,54.459,106.314,.55)
  const L=makeZone('未来 · 学生生活区')
  // Interior offsets align with the courts. Azimuth belongs to the camera only.
@@ -164,7 +176,8 @@ function fEast(){
   pitchBorder(34.38,31.35,3.86,4.5)
  })
  for(let x of [52,71,91,110])court(x,220,15,24,x===91)
- wujiangWestCourts()
+ own('fField',()=>{wujiangWestCourts();wuCourtSides();wuSouthBend()})
+ wuResidenceShelters()
 
  for(let s of duo){
   row(190.182,s*11.85,227.399,s*11.85,7.894,7.346,[.17,.29,.45,.62])

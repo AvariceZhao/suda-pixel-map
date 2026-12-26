@@ -43,7 +43,14 @@ for(const item of atlas){
   for(const [label,url] of item.refs){
     if(!label||new URL(url).protocol!=='https:')throw Error('Invalid source '+url)
   }
-  for(const suffix of item.keep?'bwt':'abwt'){
+  const views=new Set(item.keep?'bwt':'abwt')
+    for(const [name,prev,now] of item.street||[]){
+      if(!name||!/^p[0-9]*$/.test(prev)||!/^(w|v[0-9]+)$/.test(now))
+        throw Error('Invalid street comparison '+item.path)
+      views.add(prev)
+      views.add(now)
+    }
+    for(const suffix of views){
     const file=item.key+'_'+suffix+'.webp'
     if(!images.has(file))throw Error('Missing atlas view '+file)
   }

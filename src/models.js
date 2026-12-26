@@ -333,13 +333,15 @@ function pitchBorder(w,d,h=3.66,gap=3.861){
  }
 }
 function outdoorCourt(x,z,w,d,mode='green',a=0){
- const tennis=mode==='tennis'||mode==='westTennis',basketball=!tennis&&mode!=='volley',color={
+ const tennis=mode==='tennis'||mode==='westTennis'||mode==='wuTennis',basketball=!tennis&&mode!=='volley',color={
    wenxing:['#a65458','#29937f','#9d5152',0x206757],
    green:['#356aa4','#68aa72','#2968a2',0x31685b],
    blue:['#35bfcc','#3484b1','#4acae0',0x428985],
    red:['#cb5942','#589f78','#c64a3a',0x2e7867],
    cement:['#b8b5a9','#b8b6aa','#afada2',0x408160],
    sunny:['#398161','#c05a49','#388764',0x226d54],
+   wuTennis:['#b15556','#67a783','#a6595b',0x285575],
+   wuBasket:['#b35e56','#66a886','#b45951',0x3bae7c],
    westTennis:['#74a695','#b9656b','#a45959',0x284c48],
    tennis:['#38b7bf','#3f84ad','#285388',0x306962],
    volley:['#719779','#80a381','#94b08a',0x727877]
@@ -435,12 +437,13 @@ function riversideTrack(x,z,w,d,wujiang){
    if(!wujiang)for(let u of duo)matchGoal(s*w*.316,d*.131*u,-s*H,3.96,1.847)
   }
   if(wujiang){
-   for(let s of duo)for(let j of [-1,0,1]){
+   // 航拍中只有四角各一座高杆灯，中间是通往直道的硬地入口。
+   for(let s of duo)for(let j of duo){
     let x=s*(w/2+.911),z=j*d*.319
     at(x,z,atan2(-x,-z),wujiangFloodlight)
    }
    // 东侧弯道的显示屏，西侧设起跑线与单杠。
-   at(17.089,-43.09,-.433,()=>{
+   at(18.571,-47.117,-.55,()=>{
     for(let s of duo)B(3.67*s,0,.041,.617,.674,2.559,slate)
     B(0,0,2.368,11.854,.68,6.682,0x303843)
     B(0,.327,2.651,11.391,.121,6.136,0x203d50)
@@ -449,9 +452,7 @@ function riversideTrack(x,z,w,d,wujiang){
      B((.5-j%2)*5.175,.413,2.733+1.353*j,4.73,.061,1.129,tint(0x244c73,.812+j*.085),0)
     }
    })
-   for(let j=0;j<3;j++)B(0,-55.377,.238*j,8.32-1.18*j,3.961-.57*j,.238,0xeae6d8,stone)
-   pole(0,-55.477,.714,16.892,.834)
-   for(let s of duo)B(s*2.656,-55.428,.714,.124,.124,11.626,0xcccfd0,cornice)
+   wujiangFlagDais()
    for(let j of [-1,1]){
     at(j*9.841,33.221,0,()=>{
      for(let u of [-2,0,2])B(u,0,0,.141,.147,2.261,0x315778)
@@ -491,8 +492,8 @@ playArea(-207.971,151.419,0,28.83,80.934,()=>{
 function wujiangWestCourts(){
  // The centre gate of each pair of courts opens onto a residence passage.
  for(let z of [205,273])playArea(198.739,z,0,16.767,49.884,()=>{
-  rect(0,0,16.569,50.371,'#539f87',0,.32)
-  for(let s of duo)outdoorCourt(0,s*12.247,15.912,23.817,z>240?'westTennis':'sunny')
+  rect(0,0,16.569,50.371,'#b25b54',0,.32)
+  for(let s of duo)outdoorCourt(0,s*12.247,15.912,23.817,z>240?'wuTennis':'wuBasket')
   pitchBorder(16.538,50.21,4.029,4.144)
  })
 }

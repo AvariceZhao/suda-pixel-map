@@ -6,6 +6,18 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从清荫路进院
+
+[看 46 秒步行预览](https://avaricezhao.github.io/suda-pixel-map/qingyin.mp4) · [走进苏大幼儿园](https://avaricezhao.github.io/suda-pixel-map/#tcz/kindergarten/walk) · [沿本 14 宿舍看铁门](https://avaricezhao.github.io/suda-pixel-map/#tcz/b14/third) · [到本研宿舍西门](https://avaricezhao.github.io/suda-pixel-map/#tcz/grad0/walk)
+
+[图册里的步行对比](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street)将两次建模的画面放在同一机位。拖动白线能看到院墙、门房、晾衣架和楼间巷的变化。苏大幼儿园可以在北门、清荫路、种植区、蓝色圆场和南门之间切换。点击「全部资料」中的「步行对比」，可以找到其他地点。
+
+| [清荫路两边的围栏](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street/2) | [本 14 门房和院门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b14/street) |
+| --- | --- |
+| ![苏大幼儿园临街围栏和宿舍的院门](docs/atlas/kindergarten_v2.webp) | ![本14围墙门柱和铁栏](docs/atlas/b14_v1.webp) |
+
+幼儿园院内参考[园方的教育设施照片](https://yey.suda.edu.cn/jyss/list.htm)，沿街院墙参考校方航拍与清荫路全景。树下和背街的部分墙段、门柱间距与小院进深是估计值。步行范围是地图中的游览设定，实际出入请遵守校园管理要求。
+
 ## 从鸿远楼看起
 
 [查看改造前后](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [看看楼下](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/walk) · [到地图里走一走](https://avaricezhao.github.io/suda-pixel-map/#tcz/hongyuan/walk) · [从致远楼走向鸿远楼，34 秒视频](https://avaricezhao.github.io/suda-pixel-map/hongyuan.mp4)

@@ -323,7 +323,7 @@ void main(){
    float slot=1.-smoothstep(.213,.353,max(q.x,.814*q.y));
    c*=.984+fade*(.016-.302*open*slot-.064*joint(p.y,.018));
    sn=top*.72*ice;
- }else if(k==51.){
+ }else if(k==51.||k==54.){
    // Fangta residences. Aluminium sliding windows with transoms. Ground
    // floor bars fade below pixel size, keeping the far wall quiet on turns.
    float seed=abs(v),u=st.x,y=st.y;
@@ -337,7 +337,8 @@ void main(){
    vec3 linen=mix(vec3(.486,.578,.611),vec3(.861,.799,.713),fract(seed*5.12));
    c*=.874+.21*y+.15*step(.72,y);
    c=mix(c,linen*(1.-.169*joint(fringe*16.,.16)),blind*.89);
-   c=mix(c,vec3(.74,.764,.746),.932*frame);
+   vec3 metal=k==54.?vec3(.361,.201,.182):vec3(.74,.764,.746);
+   c=mix(c,metal,.932*frame);
    float bars=step(v,-.001)*max(joint(u*floor(panelSize.x*5.7+.5),.066),max(joint(y-.277,.011),joint(y-.656,.011)));
    c=mix(c,vec3(.228,.205,.179),bars*.91);
    win=(1.-max(bars,frame))*step(.481,seed)*(.853-.243*blind);
@@ -544,6 +545,30 @@ void main(){
    float farFade=1.-smoothstep(.089,.245,max(w.x,w.y));
    float edge=min(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
    if(top>.1||panelSize.x<.05||edge>=.047*farFade)discard;
+ }else if(k==53.){
+   // Playground markings are painted onto a single surface. Filter the circles and
+   // the dots separately so they stay still at a shallow pedestrian camera angle.
+   vec2 q=(st-.5)*12.72;
+   float r=length(q);
+   float dr=max(.012,.53*fwidth(r));
+   vec3 blue=vec3(.115,.245,.58);
+   float lightRing=1.-smoothstep(1.17-dr,1.17+dr,r)
+     +smoothstep(2.68-dr,2.68+dr,r)-smoothstep(4.13-dr,4.13+dr,r);
+   vec3 paint=mix(blue,vec3(.119,.473,.86),lightRing);
+   float a=atan(q.y,q.x+.0001);
+   vec2 p=vec2((fract(a*3.8197186+.5)-.5)*1.239,r-4.711);
+   float dots=1.-smoothstep(.082-dr,.082+dr,length(p));
+   paint=mix(paint,vec3(.939,.943,.912),dots*(1.-smoothstep(.11,.33,dr)));
+   c=mix(c,paint,(1.-smoothstep(5.587-dr,5.587+dr,r))*top);
+   c+=.022*(hash(floor(wp.xz*6.))-.5);
+   if(wet>0.)c*=1.-.135*wet;
+   sn=top*.62*ice;
+ }else if(k==52.){
+   // Uprights between the brick piers. Reject edge faces and subpixel pickets.
+   float px=st.x*max(2.,floor(panelSize.x*mix(4.06,5.13,v)+.5));
+   float bar=1.-smoothstep(.149,.473,fwidth(px));
+   if(abs(n.y)>.48||panelSize.x<.1||abs(fract(px)-.5)>.127*bar)discard;
+   c*=.81+.23*st.y;
  }else if(k==25.){
    // Open balustrade. At map scale the handrail alone defines its edge.
    float x=st.x*max(1.,floor(panelSize.x*4.35));
