@@ -6,6 +6,12 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从十梓街走到本 17
+
+[看 91 秒实机步行](https://avaricezhao.github.io/suda-pixel-map/shizi-street.mp4) · [博习楼南院](https://avaricezhao.github.io/suda-pixel-map/atlas.html#boxi/street) · [西门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#west/street) · [本 16 入口](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b16/street) · [本 17 与网球场](https://avaricezhao.github.io/suda-pixel-map/#tcz/b17/walk)
+
+沿十梓街的行道树和灰砖墙向东，经过站棚和圣约翰堂，在西门转进校内。宿舍背后是一条夹在院墙与楼身之间的窄路，朝球场的一面有红色铺地、树池和深绿色围网。街区参考[西门老照片和近景](https://m.thepaper.cn/newsDetail_forward_32424568)、[教堂外立面](https://abcdcity.com/%E8%98%87%E5%B7%9E%E8%81%96%E7%B4%84%E7%BF%B0%E5%A0%82/)和[校园航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)。墙高、球场灯位与背街房屋间距按影像估计。
+
 ## 从清荫路进院
 
 [看 46 秒步行预览](https://avaricezhao.github.io/suda-pixel-map/qingyin.mp4) · [走进苏大幼儿园](https://avaricezhao.github.io/suda-pixel-map/#tcz/kindergarten/walk) · [沿本 14 宿舍看铁门](https://avaricezhao.github.io/suda-pixel-map/#tcz/b14/third) · [到本研宿舍西门](https://avaricezhao.github.io/suda-pixel-map/#tcz/grad0/walk)

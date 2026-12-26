@@ -507,81 +507,88 @@ function fTower(){
   if(capCol)B(x,0.14,y+wh,ww+0.18,0.28,0.22,capCol,cornice)
  }
 
- // 1. 两侧翼楼（宽47 深19 原点0,0）
- cover(0,0,47.6,19.6)
- // 赭红基脚、青灰砖主体与通长腰带/檐带
- B(0,0,0,47.40,19.40,1.05,cRed,fired)
- B(0,0,1.05,47.56,19.56,0.20,cSand,cornice)
- B(0,0,1.25,47.00,19.00,11.40,cGrey,fired)
- B(0,0,1.72,47.26,19.26,0.22,cSand,cornice)
- B(0,0,4.96,47.28,19.28,0.36,cAmber,cornice)
- B(0,0,5.84,47.22,19.22,1.50,cRed,fired)
- B(0,0,7.34,47.32,19.32,0.22,cSand,cornice)
- B(0,0,11.16,47.22,19.22,1.32,cRed,fired)
- B(0,0,11.88,47.34,19.34,0.14,cRedDk,cornice)
- B(0,0,12.48,47.62,19.62,0.22,cGreyDk,cornice)
- // 深灰平檐口、檐缘灰瓦带与平屋面（无红坡屋顶）
- B(0,0,12.70,47.90,19.90,0.32,cEave,roof)
- B(0,0,13.02,47.28,19.28,0.36,cTile,pantile)
- B(0,0,13.38,45.40,17.40,0.14,cDeck,roof)
- edges(46.6,18.6,(l,i)=>B(0,-0.26,13.38,i%2?l-1.06:l,0.52,0.36,cEave,roof))
-
- // 四角及立面竖向青灰壁柱
- for(let sx of duo)for(let sz of duo)B(sx*23.24,sz*9.24,1.25,1.06,1.06,11.24,cGreyHi,fired)
- for(let sz of duo)for(let px of [-17.3,-11.5,-5.7,5.7,11.5,17.3]){
-  B(px,sz*9.54,1.25,0.68,0.44,11.24,cGreyHi,fired)
- }
- for(let sx of duo)for(let pz of [-3.1,3.1]){
-  B(sx*23.54,pz,1.25,0.44,0.68,11.24,cGreyHi,fired)
- }
-
- // 翼楼四面木窗、细小檐托与背立面次入口
- edges(47,19,(l,i)=>{
-  if(i===0||i===2){
-   let bays=[-20.2,-14.4,-8.6,8.6,14.4,20.2]
-   for(let b=0;b<bays.length;b++){
-    let bx=bays[b],l1=litSeq[(i*5+b*3)%7],l2=litSeq[(i*5+b*3+2)%7]
-    win(bx,1.94,2.50,3.02,l1,i===0,0)
-    win(bx,7.56,2.50,2.88,l2,i===0,i===0?cSand:0)
-    // 檐下细小红砖檐托
-    let nc=i===0?4:2,sp=i===0?1.12:2.20
-    for(let m=0;m<nc;m++)B(bx+(m-(nc-1)*0.5)*sp,0.16,12.02,0.36,0.18,0.38,cRedDk,cornice)
+ // 钟楼两边各三窗，背后的两层翼楼比此前短，留出向南北伸展的红砖拱廊。
+ const wing=34.321,span=wing*.5,depth=12.584,rise=13.331
+ at(0,9.5-depth*.5,0,()=>{
+  cover(0,0,wing+.382,depth+.464)
+  B(0,0,0,wing+.276,depth+.263,.775,cRed,fired)
+  B(0,0,.772,wing+.324,depth+.325,.198,cSand,stone)
+  B(0,0,.969,wing,depth,11.831,cGrey,fired)
+  for(let [y,h,col,m] of [[5.414,.351,cAmber,.227],[7.026,1.226,cRedHi,.155],[11.817,.734,cRed,.172],[12.477,.243,cRedDk,.249]]){
+   B(0,0,y,wing+m,depth+m,h,col,fired)
+  }
+  B(0,0,12.691,wing+.467,depth+.488,.237,cGreyDk,cornice)
+  B(0,0,12.912,wing+.749,depth+.721,.243,cEave,cornice)
+  B(0,0,13.145,wing+.254,depth+.257,.192,cTile,pantile)
+  B(0,0,rise,wing-.259,depth-.259,.136,cDeck,roof)
+  edges(wing,depth,(w,i)=>{
+   B(0,-.182,rise+.079,w-(i%2?.743:0),.379,.243,cEave,roof)
+   const n=i%2?3:8,q=i%2?w/3:4.038
+   for(let k=0;k<=n;k++){
+    let x=(k-n*.5)*q
+    if(i%2===0&&k===n/2)continue
+    B(x,.036,.929,.437,.384,11.768,cGreyHi,fired)
+    B(x,.146,.714,.58,.285,.266,cSand,stone)
    }
-   // 背立面中央开间：一层木门、二层中窗与檐托
+   for(let k=0;k<n;k++){
+    let x=(k-(n-1)*.5)*q
+    if(i%2===0&&abs(x)<3.077)continue
+    win(x,2.265,1.916,2.937,litSeq[(k*3+i+1)%7],true,0)
+    win(x,8.512,1.944,2.776,litSeq[(k*3+i+4)%7],true,cSand)
+    B(x,.142,2.198,1.948,.273,.119,cSand,6)
+    for(let j=-1;j<=1;j++)B(x+j*.761,.137,12.078,.409,.179,.224,cRedDk,fired)
+   }
    if(i===2){
-    B(0,0.04,1.25,3.10,0.08,3.62,cGlass,pane,0.52)
-    for(let s of duo)B(s*1.58,0.12,1.25,0.28,0.28,3.72,cWood,cornice)
-    B(0,0.12,4.72,3.44,0.28,0.26,cWood,cornice)
-    B(0,0.10,1.25,0.18,0.16,3.48,cWoodHi,cornice)
-    win(0,7.56,2.80,2.88,0.64,false,0)
-    for(let m=0;m<4;m++)B((m-1.5)*2.10,0.16,12.02,0.38,0.18,0.38,cRedDk,cornice)
+    win(0,8.473,2.431,2.746,.493,true,cSand)
+    B(0,.049,.037,2.822,.197,3.959,cGlass,pane,.578)
+    B(0,.128,3.991,3.485,.397,.322,cSand,cornice)
+    for(let x of [-1.387,0,1.387])B(x,.159,.034,.129,.131,3.952,cWood,6)
    }
-  }else{
-   let sbays=[-6.15,0,6.15]
-   for(let b=0;b<3;b++){
-    let bx=sbays[b]
-    win(bx,1.94,2.45,3.02,litSeq[(i*4+b*2)%7],false,0)
-    win(bx,7.56,2.45,2.88,litSeq[(i*4+b*2+3)%7],false,0)
-    for(let m=0;m<3;m++)B(bx+(m-1)*1.45,0.16,12.02,0.36,0.18,0.38,cRedDk,cornice)
+  })
+  for(let [x,z,w,d,h] of [[-9.328,-1.57,12.738,6.343,1.649],[11.616,-1.879,6.411,5.632,1.424]]){
+   B(x,z,13.459,w,d,h,cPlant,stone)
+   B(x,z,13.454+h,w+.16,d+.171,.186,cPlantTop,roof)
+   B(x,z+d*.5+.018,13.794,w-.773,.126,h-.612,0x777874,screenWall)
+   for(let j of [-1,0,1])B(x+w*j*.309,z+d*.5+.101,13.428,.187,.14,h,cPlantTop,6)
+  }
+  for(let j of duo)B(j*1.79,-3.837,13.463,2.254,1.91,.783,cPlant,6)
+ })
+ // 两面各两个砖拱，靠楼一跨的矮栏留三枚菱形花孔，外侧跨可穿行。
+ const bay=3.534,th=.551,spring=3.03,arc=1.514
+ for(let s of duo)at(s*(span+bay),5.752,0,()=>{
+  cover(0,0,2*bay+.571,3.757)
+  B(0,0,0,2*bay+.513,3.674,.116,0xd3cabe,stone)
+  B(0,0,spring+arc-.053,2*bay+.577,3.729,.592,cRed,fired)
+  B(0,0,spring+arc+.534,2*bay+.676,3.819,.143,cSand,stone)
+  B(0,0,spring+arc+.676,2*bay+.82,3.988,.216,cEave,roof)
+  for(let j of [-1,0,1])B(j*bay,0,spring+arc+.215,.53,3.866,.358,cRedDk,fired)
+  for(let v of duo){
+   let z=v*1.513
+   for(let j of [-1,0,1]){
+    const x=j*bay
+    B(x,z,.088,th,.61,spring-.079,cRed,fired)
+    B(x,z,.088,th+.134,.759,.808,cGreyHi,fired)
+    B(x,z,.896,th+.19,.774,.143,cSand,stone)
+    B(x,z,spring-.196,th+.094,.678,.192,cRedDk,fired)
+   }
+   for(let u of duo){
+    let x=u*bay*.5
+    at(x,z,0,()=>vault(bay-th,arc,.608,cRed,fired,9),spring)
+    at(x,z+.313*v,0,()=>archTrim(bay-th,arc,.166,.148,cRedDk,fired,9),spring)
+   }
+  }
+  const x=-s*bay*.5,z=1.517,pale=0xcbb899
+  B(x,z,.064,bay-.509,.534,.477,cRedDk,fired)
+  B(x,z,.534,bay-.477,.547,.146,pale,stone)
+  B(x,z,1.251,bay-.451,.551,.133,pale,stone)
+  for(let j of [-1,0,1]){
+   let xc=x+j*.989
+   for(let u of duo){
+    B(xc+u*.404,z,.673,.224,.412,.595,pale,stone)
+    for(let k of duo)B(xc+u*.255,z,k<0?.673:1.101,.226,.412,.164,pale,stone)
    }
   }
  })
-
- // 藏于檐后的东西浅灰屋顶机房（对照照片退台露顶）
- at(-13.4,-1.8,0,()=>{
-  B(0,0,13.52,15.6,8.2,2.10,cPlant,stone)
-  B(0,0,15.62,16.0,8.6,0.26,cPlantTop,roof)
-  B(0,4.12,14.18,13.6,0.12,1.02,0x7d8084,screenWall)
-  for(let rx of [-4.6,0,4.6])B(rx,4.14,13.52,0.36,0.18,2.10,cPlantTop,stone)
- })
- at(14.8,-2.2,0,()=>{
-  B(0,0,13.52,9.2,7.2,1.90,cPlant,stone)
-  B(0,0,15.42,9.6,7.6,0.26,cPlantTop,roof)
-  B(0,3.62,14.08,7.4,0.12,0.92,0x7d8084,screenWall)
-  for(let rx of [-2.4,2.4])B(rx,3.64,13.52,0.34,0.18,1.90,cPlantTop,stone)
- })
- // 屋面辅助设备箱
- for(let sx of [-2.8,5.6])B(sx,-4.6,13.52,2.6,2.2,1.15,cPlant,stone)
 
  // 2. 纤细八角切角塔身（中心0,10 总高45.25）
  cover(0,10,9.8,11.6)
@@ -1490,6 +1497,8 @@ function wuResidenceShelters(){
   })
  }
  for(let dz of duo)coverWalk(146.716,231.168+dz*1.731,0,17.287,2.925,true)
+ // 西北的白棚与一号公寓东侧灰棚分开。留出通向架空层的横向支路。
+ for(let x of [52.083,56.281])coverWalk(x,259.672,H,25.636,3.777,true)
  coverWalk(115.52,287.495,H,16.86,4.149,false)
  for(let x of [102.844,142.19])coverWalk(x,-206.006,H,10.116,3.456,false)
  coverWalk(193.732,-115.924,0,11.816,3.186,false)
@@ -3287,17 +3296,144 @@ function westRotunda(){
  })
 }
 
-// 未来校区南侧服务组团：校医院（新医务楼）与教师公寓
-// 参考效果图 苏大新闻 2023 年医务楼捐赠报道中的效果图和校区总平面图
-function futureSouthServices(clinic){
- // 局部辅助：确定性夜窗亮灯权重（0..1），杜绝随机闪烁
- function winLit(a,b,seed){
-  return ((a*7+b*13+seed*5+11)%17)/17
+// 教师公寓。2025 年 5 月 16 日苏报近景和 5 月 28 日校区照片，
+// 两面实墙的底色都是银灰，每个大格的两扇窗分居左右，上面是一道横百叶。
+// 四段屋盖按卫星图相互错开。朝院子的外廊和两处架空通道保留手绘图的可达性。
+function wuStaffCourt(){
+ const panel=0xadb1b7,light=0xc4c8ca,tower=0x8f9093,vent=0x656970,alum=0xe0e0d9
+ const sill=0x3e4247,shade=0x283844,glass=0x385260,deck=0x626b75
+ const F=3.325,base=3.987,top=base+5*F
+ const saved=seed
+ cover(0,0,46.682,40.971,0,0)
+ function wing(x,z,a,w,d,id,opening=null){
+  at(x,z,a,()=>{
+   const dr=d*.5,edge=dr-.292,pitch=w/6
+   cover(0,0,w,d)
+   // 南北两座门洞可贯通。玻璃只放在两边和侧向门厅。
+   const ground=(left,right)=>{
+    if(right-left<.01)return
+    const width=right-left,m=(left+right)*.5
+    B(m,0,.023,width,d-.382,.275,0x72787d,stone)
+    B(m,0,.298,width,d-.537,base-.296,0x9a9ea1,6)
+    for(let u of duo){
+     B(m,u*(dr-.221),.418,width-.48,.131,3.149,glass,curtain,.37+id*.067)
+     B(m,u*(dr-.126),3.013,width-.206,.094,.114,sill,6)
+     let n=ceil(width/2.734)
+     for(let j=1;j<n;j++)B(left+j*width/n,u*(dr-.136),.334,.097,.116,3.235,0x747b7d,6)
+    }
+   }
+   if(opening===null)ground(-w/2,w/2)
+   else{
+    const r=2.624
+    ground(-w/2,opening-r);ground(opening+r,w/2)
+    for(let u of duo){
+     B(opening+u*r,0,.14,.107,d-.718,3.515,0x284554,curtain,.72)
+     for(let s of duo)B(opening+u*r,s*(dr-.213),.032,.375,.356,base-.016,sill,6)
+     B(opening+u*r,0,3.573,.323,d-.133,.373,tower,6)
+     B(opening,2.104*u,3.823,1.283,.274,.097,0xfff2d3,bulb,.78)
+    }
+    B(opening,0,3.92,r*2,d-.177,.111,0x4d565a,6)
+    B(opening,dr+.318,3.684,r*2+.774,1.423,.199,0x7a8285,6)
+    B(opening,dr+.324,3.883,r*2+.891,1.441,.087,alum,roof)
+   }
+   B(0,-.113,base,w,d-.518,top-base,panel,6)
+   for(let i=0;i<6;i++){
+    const m=(i-2.5)*pitch
+    for(let j=0;j<5;j++){
+     const y=base+j*F,v=((6*i+j*3+id*2)%13)/13
+     // 两扇开口贴着竖框，中间是完整浅色板。框外的百叶遮住层间梁。
+     const rail=id===2&&j===0&&i>=2
+     B(m,edge+.042,y,pitch-.102,.119,2.167,rail?0x687e89:v<.34?light:0xbec2c6,rail?curtain:6,.31)
+     B(m,edge+.153,y+2.18,pitch-.073,.165,1.065,vent,screenWall)
+     B(m,edge+.228,y+2.126,pitch-.037,.143,.086,0x44494e,6)
+     if(!rail)for(let u of duo){
+      const x0=m+u*pitch*.3681
+      B(x0,edge+.167,y+1.092,pitch*.182,.111,1.041,shade,curtain,v*.76)
+      B(x0,edge+.237,y+1.038,pitch*.198,.112,.074,sill,6)
+     }
+     B(m,edge+.151,y+.107,.042,.088,1.978,0x92989c,6)
+     // 内庭退一道窄走廊，面向天井的短窗与浅色栏板。
+     B(m,-dr+.071,y+.528,pitch-.221,.203,2.291,glass,curtain,.28+v*.59)
+     B(m,-dr-.037,y+.133,pitch-.181,.139,.978,0x84979d,6)
+     B(m,-dr-.114,y+1.131,pitch-.082,.145,.076,sill,6)
+    }
+   }
+   for(let i=0;i<=6;i++){
+    let dx=(i-3)*pitch
+    B(dx,edge+.308,base-.31,.187,.291,top-base+.699,0xa0a1a0,6)
+    B(dx,-dr-.036,base-.268,.175,.397,top-base+.375,alum,6)
+   }
+   for(let j=0;j<=5;j++){
+    const y=base+j*F
+    B(0,edge+.182,y-.099,w+.117,.263,.109,sill,6)
+    B(0,-dr+.024,y-.196,w+.107,.559,.208,light,cornice)
+   }
+   // 端墙的长窄亮条并不连成整列，上下错一到两块护板。
+   for(let u of duo)at(u*w*.5,0,u*H,()=>{
+    B(0,.019,.095,d-.157,.134,top+.096,tower,6)
+    for(let j=0;j<6;j++){
+     let y=j?base+(j-1)*F:.24,h=j?F-.052:base-.273
+     let off=[.15,-.23,.16,-.205,.183,.197][j]*d
+     B(off,.104,y,.23,.059,h,j===0?0x9c9ca0:alum,6)
+     B(0,.093,y-.033,d-.228,.087,.042,0x6b7074,6)
+    }
+   })
+   // 浅色内平台衔接向中庭落下的深色单坡，不使用两道高折脊。
+   B(0,0,top,w+.14,d+.18,.182,0xd8d8d3,roof)
+   for(let j=0;j<6;j++){
+    let dz=d*.117
+    B(0,dr-(j+.5)*dz,top+.173,w+.18,dz+.026,1.068-j*.157,j%2?0x646d78:deck,roof)
+   }
+   B(0,dr+.047,top+1.115,w+.307,.261,.194,0xa3a7ab,cornice)
+   B(0,-dr-.026,top+.156,w+.245,.176,.351,light,cornice)
+   for(let u of duo)B(u*w*.5,-dr*.17,top+.146,.178,d*.865,.182,light,cornice)
+  })
  }
+ // 西南角左侧楼翼与南楼并不相碰。南侧是 6 跨，朝河的北段略长。
+ wing(-8.94,15.364,0,26.124,7.886,0,8.998)
+ wing(-18.201,-6.331,-H,25.655,7.671,1)
+ wing(5.264,-15.482,PI,33.357,7.513,2,5.222)
+ wing(18.124,6.853,H,24.918,7.604,3)
+ // 两个灰色楼梯端头带一列窄窗。短玻璃廊缩在端墙与楼翼的缝里，底下可穿行。
+ function shaft(x,z,a,w,d){
+  at(x,z,a,()=>{
+   B(0,0,.013,w,d,top+.024,tower,6)
+   for(let i=0;i<6;i++){
+    let y=i?base+(i-1)*F:.291,h=i?F-.117:base-.38
+    B(-w*.267,d/2+.071,y+.053,.612,.16,h-.233,shade,curtain,.166+i*.091)
+    B(w*.094,d/2+.069,y,.213,.156,h,i%2?0xbbbcbc:0xadadaf,6)
+    B(0,d/2+.087,y+h,w+.12,.143,.106,0x72757b,6)
+   }
+   B(0,0,top+.013,w+.112,d+.114,.183,0xd4d5cf,roof)
+  })
+ }
+ shaft(10.651,15.356,0,6.983,7.852)
+ shaft(18.14,-10.163,H,2.872,7.427)
+ for(let [x,z,a,w,d] of [[-16.794,8.972,H,4.992,4.371],[-12.874,-15.404,0,2.982,3.894],[5.603,15.343,0,3.201,4.354],[17.832,-7.142,H,3.259,4.363]]){
+  at(x,z,a,()=>{
+   B(0,0,base,w,d,top-base-.617,0x364a53,curtain,.42)
+   B(0,0,top-.617,w+.08,d+.108,.174,0xb8b9b5,roof)
+   B(0,0,base-.096,.654,.478,.106,0xfff4da,bulb,.841)
+   for(let j=0;j<5;j++)B(0,0,base+j*F,w+.082,d+.172,.229,0x828787,6)
+  })
+ }
+ B(0,0,0,28.919,23.271,.064,0xcfc9bb,stone)
+ for(let u of duo){
+  B(0,u*15.521,.013,5.143,8.86,.073,0xd8d2c6,stone)
+  B(u*1.149,u*15.519,.092,.087,8.884,.013,0xaca691)
+  for(let v of duo){
+   let x=u*8.118,z=v*4.715
+   B(x,z,.066,8.585,5.713,.163,0x91ae58,10)
+   B(x+u*1.4,z,.228,4.181,1.713,.464,0x547740,2)
+   B(x-u*3.257,z-v*1.721,.139,1.866,.554,.38,0xcecbc1,stone)
+  }
+ }
+ seed=saved
+}
 
- // 局部辅助：台阶状像素不对称折面金属坡顶（仅沿 y 轴旋转，分段零重叠无共面闪烁）
- // axis: 'x' 脊线沿 X 轴（南北坡），'z' 脊线沿 Z 轴（东西坡）
- // bias: 屋脊相对中心偏移比例；gNeg/gPos 控制两端是否悬挑并补齐内收山墙
+// 南门旁的新医务楼。西翼长屋脊向南，南翼短屋脊向东，北侧面向教师公寓。
+// 迎街的一面参照苏报二期现场影像末段。背面的开窗和内院仍按学校公布的设计。
+function wuClinic(){
  function foldedRoof(cx,cz,w,d,y0,rh,steps,axis,bias,colA,colB,fasciaCol,gableCol,gNeg,gPos){
   let dh=rh/steps
   let extN=gNeg?.36:0,extP=gPos?.36:0
@@ -3341,397 +3477,153 @@ function futureSouthServices(clinic){
    B(cx+bias*w,zc,y0+rh,.92,span+.04,.18,tint(colA,1.12),roof)
   }
  }
-
- // 局部辅助：层层外挑阳台立面（局部坐标系朝 +z，墙面 z=0，阳台板挑至 z=+1.64）
- function balconyWall(span,floors,yStart,fH,bays,seed,wallCol,slabCol,glassCol,railCol,aluCol){
-  let bw=span/bays
-  for(let j=0;j<=floors;j++){
-   B(0,.82,yStart+j*fH-.14,span+.16,1.64,.26,slabCol,cornice)
+ const wLight=0xecebe5,plate=0xd2d2ce,trim=0xedece9,shade=0x69767d
+ const metal=0x626e7a,deep=0x24343c,cool=0x617c8b
+ cover(0,0,42.363,29.817)
+ // 俯视两片深色折板呈 L 形，北侧留入口，东面平屋顶分两级。
+ B(-15.568,-.219,.042,9.427,27.066,8.617,wLight,6)
+ B(-15.568,-.219,0,9.629,27.179,.331,0x9c9e99,stone)
+ foldedRoof(-15.568,-.219,9.427,27.066,8.659,3.047,8,'z',.099,metal,0x57636d,shade,wLight,true,true)
+ B(2.397,9.992,.028,26.506,8.672,8.271,plate,6)
+ B(2.397,9.992,0,26.654,8.739,.358,0x969998,stone)
+ foldedRoof(2.397,9.992,26.506,8.672,8.299,2.858,7,'x',-.132,0x646c74,0x57636b,shade,wLight,false,true)
+ // 低翼的北端是玻璃栏幕，靠近入口留两层通高的玻璃前厅。
+ B(4.773,-1.977,.067,31.263,15.271,4.762,plate,6)
+ B(11.397,-11.118,.067,17.967,3.051,4.775,plate,6)
+ B(-6.642,-11.108,.042,8.429,3.035,8.979,cool,curtain,.515)
+ B(-6.642,-1.964,4.823,8.429,15.237,4.184,cool,curtain,.424)
+ B(-6.642,-3.544,9.007,8.634,18.366,.193,0x879398,roof)
+ B(-6.642,-3.544,9.201,8.521,18.298,.087,0xabafb0,roof)
+ B(8.983,-1.888,4.827,22.866,15.138,.212,0xa4a9a8,roof)
+ B(11.397,-11.064,4.834,17.981,3.168,.218,0xa4a9a8,roof)
+ B(20.344,-3.523,4.989,.206,18.381,.405,wLight,cornice)
+ B(9.103,5.539,4.967,22.503,.191,.337,wLight,cornice)
+ for(let j=0;j<2;j++){
+  B(8.386,-6.074+j*5.775,5.021,13.167,4.953,.176,0x8b9d61,10)
+  B(3.306,-6.25+j*5.721,5.166,1.724,3.715,.548,0x647d45,leaf,.375)
+ }
+ // 设备间只占东侧一小段，外侧低女儿墙和北侧玻璃围屏相连。
+ B(17.798,.381,5.023,3.88,7.825,1.653,0x838e93,screenWall)
+ B(17.798,.381,6.677,4.043,8.012,.169,0xb8bcb8,roof)
+ // 北入口。白色深挑檐下面是四联玻璃门。两侧白色面板间的暗缝高低错开。
+ at(0,-12.612,PI,()=>{
+  B(0,-2.888,.116,4.984,.211,4.654,deep,curtain,.548)
+  for(let x of [-2.36,-1.186,0,1.186,2.36])B(x,-2.738,.07,.083,.121,4.63,deep,6)
+  for(let u of duo){
+   B(0,-2.719,u>0?2.731:3.624,4.887,.126,.101,deep,6)
+   B(u*.163,-2.625,1.037,.057,.071,.695,0x919b9e,6)
+   B(u*2.372,-1.416,.069,.163,2.935,4.738,0x2a404e,curtain,.534)
   }
-  // 竖向结构隔板微突 0.06m，避免与阳台板前缘共面并拉出清晰阴影
-  for(let i=0;i<=bays;i++){
-   let px=(i-bays*.5)*bw
-   B(px,.86,yStart+.13,.30,1.68,floors*fH-.26,wallCol,stone)
-  }
-  for(let j=0;j<floors;j++){
-   let yb=yStart+j*fH
-   for(let i=0;i<bays;i++){
-    let bx=(i+.5-bays*.5)*bw
-    let v=winLit(i,j,seed)
-    B(bx,.11,yb+.24,bw-.52,.18,fH-.52,tint(glassCol,.92+v*.16),sash,v)
+  B(0,-.432,4.629,7.302,5.956,.104,0x3a3f40,6)
+  B(0,-.432,4.733,7.334,5.993,.657,wLight,cornice)
+  B(0,-.426,5.392,7.338,5.999,.087,0xe4e4de,roof)
+  for(let v of [-1.929,.386,1.797])B(0,v,4.612,.259,.262,.069,0xfff0cb,bulb,.835)
+  // 入口右侧六格高窗，窗内框高度不齐，左侧是一条较低的连续窗。
+  for(let [u,v,h,n] of [[2.49,10.862,8.987,6],[-20.246,-2.423,5.968,12]]){
+   const w=(v-u)/n,x=(u+v)/2
+   B(x,.035,3.631,v-u,.227,h-3.631,u<0?0x425b6b:0x658092,curtain,u<0?.355:.51)
+   for(let i=0;i<=n;i++)B(u+i*w,.159,3.559,.064,.093,h-3.477,0x3c4a52,6)
+   for(let y of [4.392,h-.991,h-.081])B(x,.171,y,v-u,.112,.079,0x465358,6)
+   if(u>0)for(let i of [1,4])for(let y of [5.493,6.798]){
+    B(u+(i+.5)*w,.197,y,w-.035,.121,.083,0x47525a,6)
    }
-   B(0,1.48,yb+.13,span-.16,.08,1.02,railCol,25,.22)
-   B(0,1.48,yb+1.16,span-.12,.14,.08,aluCol,cornice)
   }
-  for(let i=1;i<bays;i+=2){
-   let gx=(i+.28-bays*.5)*bw
-   B(gx,1.38,yStart+.13,.56,.12,floors*fH-.26,0x78848c,screenWall)
-  }
- }
-
- // 局部辅助：带竖向铝格栅与横窗带的现代立面（局部坐标系朝 +z，墙面 z=0）
- function modernStripWall(span,floors,yStart,fH,bays,finCount,seed,slabCol,glassCol,aluCol,kindWin){
-  let bw=span/bays
-  for(let j=0;j<floors;j++){
-   let yb=yStart+j*fH
-   B(0,.19,yb-.06,span+.20,.36,.20,slabCol,cornice)
-   for(let i=0;i<bays;i++){
-    let bx=(i+.5-bays*.5)*bw
-    let v=winLit(i,j,seed)
-    B(bx,.09,yb+.62,bw-.74,.16,fH-1.08,tint(glassCol,.93+v*.14),kindWin,v)
+  function fins(x0,x1,n){
+   const w=(x1-x0)/n
+   B((x0+x1)/2,.264,.099,x1-x0,.211,3.594,0x323a40,6)
+   for(let j=0;j<n;j++){
+    const x=x0+(j+.5)*w,r=(3*j+n)%5
+    B(x-.132,.404,.047,w-.26,.309,3.713,j%3?0xd3d3cf:0xe2e1dc,6)
+    if(r===0)continue
+    const y=.852+r*.351
+    B(x+w/2-.128,.449,.08,.229,.228,y-.08,trim,6)
+    if(y<2.281)B(x+w/2-.128,.449,y+1.291,.229,.228,2.469-y,trim,6)
    }
   }
-  B(0,.19,yStart+floors*fH-.06,span+.20,.36,.22,slabCol,cornice)
-  for(let k=0;k<finCount;k++){
-   let fx=(k/(finCount-1)-.5)*(span-.6)
-   B(fx,.26,yStart+.14,.14,.32,floors*fH-.22,aluCol,stone)
+  fins(-20.248,-2.463,12);fins(2.466,10.791,6)
+  // 留出退进门口的方砖前坪。靠道路的两条低绿带在门前断开。
+  for(let [x,w]of [[-11.454,17.686],[11.303,17.479]]){
+   B(x,1.139,.015,w,1.134,.167,0xb5bab3,stone)
+   B(x,1.151,.182,w-.255,.867,.183,0x68804b,leaf,.467)
   }
- }
-
- // 一、校医院 / 新医务楼（clinic === true）
- // 占地 x±21, z±13.2，严格控高 10~13.5m（最高屋脊 13.10m）
- // +z 南侧主入口，-z 北侧临路入口，西/北与南侧双叠不对称折面坡顶，东侧绿植屋面
-
- if(clinic){
-  const wMain=0xe5e6e0,wLight=0xf0f0ea,wShade=0xc8ccc9,plinthCol=0x969ca0
-  const metalSilver=0xa8b2b9,metalMid=0x7c8892,metalDark=0x4a555f,fasciaDark=0x39434c
-  const aluLight=0xd2d8dc,glCool=0x3a5b6c,glDeep=0x263f4d,signSilver=0xe5e8ea
-  const turfA=0x78aa54,turfB=0x659646,shrubCol=0x4d7c3b
-
-  // 地面树障覆盖（南北出入口外道路留空）
-  cover(-6.8,0,27.8,25.6)
-  cover(13.6,-.8,14.2,22.4)
-
-  // 1. 北西主叠体（x: -20.4..+6.6, z: -12.6..-1.0，2层 + 银灰不对称折面金属坡顶）
-  B(-6.9,-6.8,0,27.14,11.74,.46,plinthCol,stone)
-  B(-6.9,-6.8,.46,27.0,11.6,4.04,wMain,stone)
-  B(-6.9,-6.8,4.50,27.18,11.78,.36,wShade,cornice)
-  B(-6.9,-6.8,4.86,27.0,11.6,4.16,wLight,stone)
-  // 西段主高折顶（峰高 13.10m）与东段微降折顶（峰高 11.92m），于 x=-4.4 零重叠衔接
-  foldedRoof(-12.4,-6.8,16.0,11.6,9.02,4.08,7,'x',-.24,metalSilver,metalMid,fasciaDark,wLight,true,false)
-  foldedRoof(1.1,-6.8,11.0,11.6,9.02,2.90,6,'x',-.22,tint(metalSilver,.94),tint(metalMid,.95),fasciaDark,wLight,false,true)
-  // 两段折顶错阶处的暗色收口立面条
-  B(-4.4,-8.2,11.82,.22,3.8,1.22,fasciaDark,cornice)
-
-  // 2. 南侧前叠体（x: -13.6..+6.6, z: +1.2..+12.6，2层 + 深灰金属坡顶，峰高 11.55m）
-  // 勒脚与一层主体沿南主入口凹槽（x: -8.4..-1.8, z: +11.2..+12.6）清晰分块，无穿插
-  B(-11.0,6.9,0,5.26,11.50,.42,plinthCol,stone)
-  B(2.4,6.9,0,8.46,11.50,.42,plinthCol,stone)
-  B(-5.1,6.2,0,6.60,10.06,.42,plinthCol,stone)
-  B(-11.0,6.9,.42,5.2,11.4,3.96,wMain,stone)
-  B(2.4,6.9,.42,8.4,11.4,3.96,wMain,stone)
-  B(-5.1,6.2,.42,6.6,10.0,3.96,wMain,stone)
-  // 层间退凹阴影线与二层体量
-  B(-3.5,6.9,4.38,20.34,11.54,.32,wShade,cornice)
-  B(-3.5,6.9,4.70,20.2,11.4,3.55,wLight,stone)
-  // 深蓝灰不对称陡坡金属屋顶（脊偏北侧，陡坡朝南）
-  foldedRoof(-3.5,6.9,20.2,11.4,8.25,3.30,7,'x',-.26,metalDark,tint(metalDark,1.10),fasciaDark,wLight,true,true)
-
-  // 3. 中央玻璃采光中脊（衔接北西与南前双叠体，x: -13.6..+6.6, z: -1.0..+1.2）
-  B(-3.5,.1,0,20.2,2.2,8.05,wShade,stone)
-  B(-3.5,.1,8.05,19.4,2.0,.28,fasciaDark,cornice)
-  B(-3.5,.1,8.33,17.2,1.5,.22,glCool,curtain,.45)
-  B(-13.66,.1,.46,.14,2.1,7.4,glCool,curtain,.52)
-  B(6.66,.1,.46,.14,2.1,7.4,glCool,curtain,.48)
-
-  // 4. 西南 L 形低体量衔接段与入口前坪（x: -20.0..-13.6, z: -1.0..+5.8）
-  B(-16.8,2.4,0,6.4,6.8,.42,plinthCol,stone)
-  B(-16.8,2.4,.42,6.4,6.8,4.36,wMain,stone)
-  B(-16.8,2.4,4.78,6.56,6.96,.48,wLight,cornice)
-  B(-16.8,2.4,5.26,6.1,6.4,.12,metalMid,roof)
-  B(-16.8,5.88,1.10,4.8,.16,3.15,glDeep,curtain,.62)
-  B(-20.08,2.4,1.10,.16,5.2,3.15,glCool,curtain,.55)
-  B(-16.8,6.12,4.28,5.4,.62,.16,fasciaDark,cornice)
-  // 西南退凹前坪低矮铺地与花池（贴地不挡通行）
-  B(-17.0,9.2,0,6.6,6.4,.10,0xd5d2c9,stone)
-  B(-19.2,9.8,.10,1.6,4.2,.30,plinthCol,stone)
-  B(-19.2,9.8,.40,1.3,3.9,.22,shrubCol,pine)
-
-  // 5. 东侧低矮退台与室外绿植屋面（x: +6.6..+20.6, z: -11.8..+10.2）
-  B(13.6,-.8,0,14.12,22.12,.42,plinthCol,stone)
-  B(13.6,-.8,.42,14.0,22.0,4.48,wMain,stone)
-  // 东侧屋面女儿墙围框（高 5.64m，内凹形成室外屋顶花园槽）
-  B(13.6,10.02,4.90,14.14,.44,.64,wLight,cornice)
-  B(13.6,-11.62,4.90,14.14,.44,.64,wLight,cornice)
-  B(20.42,-.8,4.90,.44,21.16,.64,wLight,cornice)
-  B(13.6,10.02,5.54,14.22,.50,.10,aluLight,roof)
-  B(13.6,-11.62,5.54,14.22,.50,.10,aluLight,roof)
-  B(20.42,-.8,5.54,.50,22.06,.10,aluLight,roof)
-  // 东侧屋面浅石铺装底板、两块大面室外绿植草坪与矮灌木景带
-  B(13.5,-.8,4.90,13.2,21.0,.14,0xd6d4cc,stone)
-  B(14.8,3.6,5.04,9.2,10.2,.22,turfA,10)
-  B(15.6,-6.2,5.04,7.6,7.4,.22,turfB,10)
-  B(18.6,3.6,5.26,1.4,8.6,.44,shrubCol,pine)
-  B(11.6,6.8,5.26,2.2,2.4,.38,shrubCol,pine)
-  B(18.6,-6.2,5.26,1.3,5.8,.42,shrubCol,pine)
-  B(13.8,-1.6,5.04,9.8,1.5,.10,0xc5c1b6,stone)
-  B(10.0,3.6,5.04,.46,8.8,.32,wShade,cornice)
-  // 东侧屋顶花园内角楼梯间小体量（衔接二层与屋顶花园，高 7.57m）
-  B(9.2,-8.6,4.90,4.8,5.4,2.45,wLight,stone)
-  B(9.2,-8.6,7.35,5.2,5.8,.22,fasciaDark,roof)
-  B(11.66,-8.6,5.04,.14,2.8,2.15,glDeep,curtain,.45)
-
-  // 6. 南侧主入口（+z=12.6, x=-5.1，退凹玻璃门厅、悬挑雨棚与精致金属「医务楼」字）
-  B(-5.1,11.94,0,6.56,1.42,.24,0xd4d0c8,stone)
-  B(-5.1,12.88,0,6.90,.50,.12,0xc8c4bc,stone)
-  B(-5.1,11.35,.24,6.4,.22,3.64,glDeep,curtain,.82)
-  B(-5.1,11.50,2.76,6.44,.14,.12,aluLight)
-  for(let i=0;i<=4;i++)B(-8.3+i*1.6,11.50,.24,.12,.14,3.64,aluLight)
-  // 悬挑深灰金属雨棚（前端止于 z=13.14，严格位于 z±13.2 内）
-  B(-5.1,12.20,3.84,8.2,1.88,.58,fasciaDark,cornice)
-  B(-5.1,12.20,4.42,8.28,1.92,.08,metalMid,roof)
-  for(let lx of [-7.1,-5.1,-3.1])B(lx,12.50,3.78,.36,.36,.06,0xfff1cc,bulb,.92)
-  // 精致低调金属汉字「医务楼」（无红十字或符号）
-  lettering(-5.1,13.18,4.13,'医务楼',2.9,.56,signSilver,false,true,false)
-
-  // 7. 南侧前叠体立面：连续二层玻璃幕墙、铝格栅竖翼与双转角条玻璃高窗
-  for(let i=0;i<3;i++){
-   let gx=-9.6+i*6.1,v=winLit(i,2,3)
-   B(gx,12.68,5.08,5.4,.16,2.82,tint(glCool,.93+v*.15),curtain,v)
-  }
-  B(-3.5,12.76,4.96,19.2,.24,.14,aluLight,cornice)
-  for(let i=0;i<11;i++)B(-12.5+i*1.80,12.84,4.98,.13,.32,3.02,aluLight,stone)
-  // 一层入口右侧横窗带与遮阳铝片
-  B(2.4,12.68,1.25,6.8,.16,2.45,glCool,sash,.54)
-  B(2.4,12.80,1.12,7.1,.34,.14,wShade,cornice)
-  for(let i=0;i<4;i++)B(-.4+i*1.85,12.82,1.22,.13,.28,2.52,aluLight,stone)
-  // 转角条玻璃高窗（西南转角 x=-13.6, z=+12.6 与 东南转角 x=+6.6, z=+12.6）
-  for(let [cxC,sX] of [[-13.6,-1],[6.6,1]]){
-   B(cxC-sX*.95,12.69,.88,1.65,.18,6.95,glDeep,curtain,.68)
-   B(cxC+sX*.09,11.65,.88,.18,1.65,6.95,glDeep,curtain,.64)
-   B(cxC+sX*.08,12.68,.84,.24,.24,7.08,fasciaDark,stone)
-   B(cxC-sX*.95,12.79,4.38,1.76,.14,.28,fasciaDark,cornice)
-   B(cxC+sX*.19,11.65,4.38,.14,1.76,.28,fasciaDark,cornice)
-  }
-  // 南前叠体西侧与东侧山墙窗带（避开转角高窗无穿插）
-  at(-13.6,8.2,-H,()=>{
-   B(0,.09,5.12,4.2,.16,2.72,glCool,sash,.42)
-   B(0,.09,1.25,3.8,.16,2.40,glCool,sash,.50)
-   B(0,.22,4.98,4.6,.32,.14,wShade,cornice)
-  })
-  at(6.6,6.6,H,()=>{
-   B(0,.09,5.12,7.2,.16,2.76,glCool,curtain,.46)
-   B(0,.22,4.98,7.6,.32,.14,aluLight,cornice)
-   for(let i=0;i<4;i++)B(-2.7+i*1.8,.24,5.02,.12,.26,2.88,aluLight,stone)
-  })
-
-  // 8. 北侧临路立面（-z=-12.6）：次入口、通长窗带与竖向铝格栅（外沿严格在 z>=-13.19）
-  at(0,-12.6,PI,()=>{
-   // 北侧临路入口（局部 x=+3.0 即世界 x=-3.0，面向校内道路）
-   B(3.0,.10,.20,5.6,.20,3.44,glDeep,curtain,.76)
-   for(let i=0;i<=3;i++)B(.2+i*1.86,.22,.20,.12,.14,3.44,aluLight)
-   B(3.0,.34,0,6.0,.48,.16,0xd4d0c8,stone)
-   B(3.0,.28,3.64,6.8,.56,.48,fasciaDark,cornice)
-   B(3.0,.28,4.12,6.88,.58,.08,metalMid,roof)
-   for(let lx of [1.4,4.6])B(lx,.42,3.58,.30,.28,.06,0xfff0c8,bulb,.85)
-   // 北入口精致金属字「医务楼」
-   lettering(3.0,.59,3.88,'医务楼',2.4,.50,signSilver,false,false,false)
-   // 北立面一二层横窗带、石材柱间与铝格栅
-   for(let i=0;i<4;i++){
-    let rx=-3.6+i*6.4
-    let v1=winLit(i,1,7),v2=winLit(i,2,7)
-    B(rx,.09,5.32,4.9,.16,2.88,tint(glCool,.92+v2*.16),sash,v2)
-    if(i!==1)B(rx,.09,1.25,4.7,.16,2.45,tint(glCool,.92+v1*.16),sash,v1)
-   }
-   B(6.9,.22,5.18,26.0,.32,.16,wShade,cornice)
-   for(let px of [-6.0,.0,6.2,12.4,18.8])B(px,.18,.48,.46,.28,8.20,wLight,stone)
-   for(let i=0;i<6;i++)B(7.4+i*2.1,.24,5.24,.12,.26,2.96,aluLight,stone)
-  })
-
-  // 9. 西侧大道立面（-x=-20.4）：西北转角条玻璃高窗与双层遮阳窗带
-  at(-20.4,-6.8,-H,()=>{
-   B(-4.8,.09,.88,1.5,.18,7.35,glDeep,curtain,.60)
-   B(-5.72,.08,.84,.24,.24,7.45,fasciaDark,stone)
-   B(1.0,.09,5.32,8.2,.16,2.92,glCool,curtain,.48)
-   B(1.0,.09,1.25,8.2,.16,2.50,glCool,sash,.52)
-   B(1.0,.24,5.18,8.8,.36,.16,wShade,cornice)
-   B(1.0,.24,1.12,8.8,.34,.14,wShade,cornice)
-   for(let i=0;i<5;i++)B(-2.6+i*1.8,.26,5.24,.13,.28,3.02,aluLight,stone)
-  })
-
-  // 10. 东侧绿植屋面裙房首层外立面（+x=20.6, +z=10.2, -z=-11.8）
-  at(20.6,-.8,H,()=>{
-   for(let i=0;i<3;i++)B(-6.8+i*6.8,.09,1.18,5.2,.16,2.72,glCool,sash,winLit(i,1,5))
-   B(0,.22,3.96,21.2,.36,.16,wShade,cornice)
-   for(let i=0;i<6;i++)B(-8.5+i*3.4,.22,1.10,.14,.28,2.85,aluLight,stone)
-   for(let px of [-10.2,-3.4,3.4,10.2])B(px,.16,.44,.46,.28,4.42,wLight,stone)
-  })
-  B(13.6,10.28,1.18,10.8,.16,2.68,glCool,sash,.44)
-  B(13.6,10.36,3.92,13.4,.30,.14,wShade,cornice)
-  for(let px of [7.6,13.6,19.6])B(px,10.30,.44,.42,.24,4.42,wLight,stone)
-  B(11.4,-11.88,1.18,6.6,.16,2.68,glCool,sash,.38)
-  B(17.6,-11.88,1.18,4.0,.16,2.68,0x58626b,screenWall)
-  B(13.6,-11.96,3.92,13.4,.30,.14,wShade,cornice)
-  return
- }
-
- // 二、教师公寓（clinic === false）
- // 占地 x±23.5, z±17, 总高 25.0m，北临河道、西靠钟楼
- // 四段嵌合架空板楼 + 层层南向阳台 + 深色梯核折角部 + 双联廊 + 独特不对称金属折顶 + 可穿行中庭
-
- const aWhite=0xefeee8,aWarm=0xe2e0d7,aPlinth=0x90969b
- const aCore=0x4a515a,aCoreDeep=0x394048
- const aRoofA=0x8f9ca8,aRoofB=0x707e8b,aRoofEdge=0x4f5a64
- const aGlass=0x375567,aCurtain=0x2d4a5c,aRail=0x4c6b7d,aAlu=0xcfd6da
- const aPave=0xd7d3c8,aLawn=0x78ab54,aShrub=0x4f7e3d
-
- // 地面树障覆盖：四段楼翼各自覆盖，中庭以 m=0 排除树木且不压黑阳光地面
- cover(-4.4,12.4,37.4,8.6)
- cover(18.7,12.4,9.2,8.6)
- cover(19.0,1.9,8.6,12.8)
- cover(4.4,-12.4,37.4,8.6)
- cover(-18.7,-6.1,9.2,21.2)
- cover(0,0,28.4,16.4,0,0)
-
- // 1. 南楼板（x: -23.0..+14.2, z: +8.2..+16.6，6层；x=0 处底层架空主入口）
- B(-13.6,12.0,0,18.8,7.6,.44,aPlinth,stone)
- B(-13.6,12.0,.44,18.8,7.6,3.56,aWarm,stone)
- B(9.2,12.0,0,10.0,7.6,.44,aPlinth,stone)
- B(9.2,12.0,.44,10.0,7.6,3.56,aWarm,stone)
- B(-13.6,15.88,1.08,16.4,.16,2.35,aGlass,sash,.48)
- B(9.2,15.88,1.08,7.8,.16,2.35,aGlass,sash,.55)
- for(let px of [-20.4,-14.8,-9.2,6.4,12.0])B(px,15.92,.44,.42,.26,3.48,aWhite,stone)
-
- // 南侧 x=0 主入口架空门廊（x: -4.2..+4.2, y: 0..4.0 净空穿行入中庭）
- for(let s of duo){
-  B(s*4.02,16.10,0,.56,.88,4.0,aCoreDeep,stone)
-  B(s*4.02,8.62,0,.56,.88,4.0,aCoreDeep,stone)
-  B(s*4.08,12.35,.22,.16,5.2,3.45,aCurtain,curtain,.82)
-  B(s*4.08,12.35,3.68,.24,5.4,.28,aAlu,cornice)
- }
- B(0,16.22,3.88,10.2,1.42,.44,aCoreDeep,cornice)
- B(0,16.22,4.32,10.28,1.48,.08,aRoofB,roof)
- B(0,12.40,3.84,8.0,7.8,.16,0x586068,cornice)
- for(let lz of [10.0,12.6,15.2])B(0,lz,3.78,.86,.42,.06,0xfff2cf,bulb,.92)
- B(0,12.4,0,8.2,9.0,.08,aPave,stone)
-
- // 南楼板二至六层主体（z: +8.2..+15.0，前留 1.6m 阳台深槽，背面齐平接西南联廊）
- B(-4.4,11.6,4.0,37.2,6.8,16.0,aWhite,stone)
- // 南向层层阳台（8跨 × 5层，y=4.0..20.0）
- at(-4.4,15.0,0,()=>balconyWall(36.8,5,4.0,3.2,8,1,aWhite,aWhite,aGlass,aRail,aAlu))
- // 南楼板北侧（朝向中庭开敞段 x: -14.0..+13.8）廊窗立面
- at(-.1,8.2,PI,()=>modernStripWall(27.6,5,4.0,3.2,5,8,2,aWhite,aGlass,aAlu,sash))
- // 南楼板西山墙细部
- at(-23.0,11.6,-H,()=>{
-  B(0,.10,4.5,1.8,.16,14.6,aCurtain,curtain,.36)
-  for(let j=1;j<=5;j++)B(0,.18,4.0+j*3.2-.08,6.7,.28,.18,aWarm,cornice)
  })
- // 南楼板不对称折面金属斜顶（西段高 23.8m、东段折降 22.9m，零重叠无缝衔接）
- foldedRoof(-13.6,12.4,18.8,8.4,20.0,3.8,6,'x',-.20,aRoofA,aRoofB,aRoofEdge,aWhite,true,false)
- foldedRoof(5.0,12.4,18.4,8.4,20.0,2.9,5,'x',-.18,tint(aRoofA,.95),tint(aRoofB,.96),aRoofEdge,aWhite,false,false)
-
- // 2. 东南深色梯核折角部（x: +14.2..+23.2, z: +8.2..+16.6，标志性深灰竖向折角体）
- B(18.7,12.4,0,9.08,8.48,.48,aCoreDeep,stone)
- B(18.7,12.4,.48,9.0,8.4,20.72,aCore,stone)
- B(18.7,12.4,21.20,9.16,8.56,.44,aCoreDeep,cornice)
- B(18.7,12.4,21.64,8.6,8.0,.24,aRoofEdge,roof)
- B(17.8,16.68,1.2,2.2,.16,19.1,aCurtain,curtain,.74)
- B(23.28,12.6,1.2,.16,2.4,19.1,aCurtain,curtain,.70)
- for(let j=0;j<6;j++){
-  let ty=3.9+j*3.2
-  B(17.8,16.76,ty,2.34,.14,.18,aAlu,cornice)
-  B(23.36,12.6,ty,.14,2.54,.18,aAlu,cornice)
- }
- B(23.26,16.66,.48,.42,.42,20.72,aCoreDeep,stone)
- B(21.2,16.68,.12,1.9,.16,3.10,aCurtain,curtain,.65)
- B(21.2,16.92,3.26,2.6,.68,.24,aCoreDeep,cornice)
-
- // 3. 东楼板（x: +14.8..+23.2, z: -4.4..+8.2，6层，东向阳台 + 中庭窗带 + 金属斜顶）
- B(18.2,1.9,0,6.8,12.6,.44,aPlinth,stone)
- B(18.2,1.9,.44,6.8,12.6,19.76,aWhite,stone)
- at(21.6,1.9,H,()=>{
-  B(0,.09,1.08,10.8,.16,2.35,aGlass,sash,.46)
-  for(let px of [-4.2,0,4.2])B(px,.14,.44,.42,.24,3.48,aWarm,stone)
+ // 两条山墙与沿街后窗按校方方案，南侧收进的次门保留连通前坪。
+ for(let u of duo)at(-15.568,-.219+u*13.541,u<0?PI:0,()=>{
+  for(let j of [-1,0,1]){
+   B(j*2.28,.071,.923,.39,.184,6.921,deep,curtain,.311)
+   B(j*2.28,.167,4.577,.441,.11,.266,trim,6)
+  }
  })
- at(21.6,1.9,H,()=>balconyWall(12.2,5,4.0,3.2,4,4,aWhite,aWhite,aGlass,aRail,aAlu))
- at(14.8,1.9,-H,()=>modernStripWall(11.6,5,4.0,3.2,3,5,5,aWhite,aGlass,aAlu,sash))
- foldedRoof(19.0,1.9,8.4,12.6,20.2,4.1,6,'z',-.18,aRoofA,aRoofB,aRoofEdge,aWhite,true,false)
-
- // 4. 北楼板（x: -14.2..+23.0, z: -16.6..-8.2，临河 6 层；x=0 底层架空直通河岸）
- B(-8.9,-12.4,0,10.6,8.4,.44,aPlinth,stone)
- B(-8.9,-12.4,.44,10.6,8.4,3.56,aWarm,stone)
- B(11.6,-12.4,0,16.0,8.4,.44,aPlinth,stone)
- B(11.6,-12.4,.44,16.0,8.4,3.56,aWarm,stone)
- // 北侧架空河岸门廊（x: -3.6..+3.6 净空穿行）
- for(let s of duo){
-  B(s*3.42,-8.60,0,.52,.80,4.0,aCoreDeep,stone)
-  B(s*3.42,-16.20,0,.52,.80,4.0,aCoreDeep,stone)
-  B(s*3.52,-12.40,.22,.16,4.8,3.40,aCurtain,curtain,.72)
- }
- B(0,-12.40,3.84,6.8,8.0,.16,0x586068,cornice)
- for(let lz of [-10.2,-14.6])B(0,lz,3.78,.78,.38,.06,0xfff2cf,bulb,.88)
- B(0,-12.4,0,7.0,8.8,.08,aPave,stone)
-
- // 东北端深色梯核收口段（x: +19.6..+23.2, z: -16.6..-8.2）
- B(21.4,-12.4,0,3.68,8.48,.46,aCoreDeep,stone)
- B(21.4,-12.4,.46,3.6,8.4,20.84,aCore,stone)
- B(21.4,-12.4,21.30,3.74,8.56,.34,aCoreDeep,cornice)
- B(23.28,-12.4,1.6,.16,2.2,18.4,aCurtain,curtain,.66)
- for(let j=0;j<5;j++)B(23.36,-12.4,4.2+j*3.2,.14,2.32,.16,aAlu,cornice)
-
- // 北楼板二至六层主核（中庭开敞段 x:-14.2..+15.8 退留阳台槽，东段 x:+15.8..+19.6 实壁接东北联廊）
- B(.8,-13.2,4.0,30.0,6.8,16.2,aWhite,stone)
- B(17.7,-12.4,4.0,3.8,8.4,16.2,aWarm,stone)
- // 北楼板朝南（中庭侧）层层阳台（6跨 × 5层）
- at(.8,-9.8,0,()=>balconyWall(29.6,5,4.0,3.2,6,6,aWhite,aWhite,aGlass,aRail,aAlu))
- // 北楼板朝北（临河面）现代横窗带与浅铝竖向格栅
- at(2.7,-16.6,PI,()=>modernStripWall(32.8,6,.75,3.22,6,11,7,aWhite,aGlass,aAlu,sash))
- // 北楼板不对称金属折顶（起点避开西楼檐口零重叠，西高 24.7m 接西北主脊，东折 23.6m）
- foldedRoof(-4.95,-12.4,17.9,8.4,20.2,4.5,7,'x',.18,aRoofA,aRoofB,aRoofEdge,aWhite,false,false)
- foldedRoof(13.5,-12.4,19.0,8.4,20.2,3.4,6,'x',.16,tint(aRoofA,.95),tint(aRoofB,.96),aRoofEdge,aCore,false,true)
-
- // 5. 西楼板与西北标志性高耸金属折顶（x: -23.2..-14.2, z: -16.6..+4.4，峰高 25.0m）
- B(-18.7,-6.1,0,9.08,21.08,.44,aPlinth,stone)
- B(-18.7,-6.1,.44,9.0,21.0,19.76,aWhite,stone)
- // 西北转角深色梯核包边（与东南深色梯核对角呼应，高度收于檐口下方）
- B(-21.4,-14.6,.44,3.72,4.12,19.50,aCore,stone)
- B(-23.32,-14.6,1.6,.16,1.9,17.8,aCurtain,curtain,.68)
- B(-21.4,-16.72,1.6,1.8,.16,17.8,aCurtain,curtain,.62)
- for(let j=0;j<5;j++){
-  B(-23.40,-14.6,4.2+j*3.2,.14,2.04,.16,aAlu,cornice)
-  B(-21.4,-16.80,4.2+j*3.2,1.94,.14,.16,aAlu,cornice)
- }
- at(-23.2,-3.8,-H,()=>modernStripWall(15.6,6,.75,3.22,4,8,8,aWhite,aGlass,aAlu,sash))
- at(-14.2,-1.9,H,()=>modernStripWall(11.8,5,4.0,3.2,4,6,9,aWhite,aGlass,aAlu,sash))
- B(-14.12,-1.9,1.08,.16,9.2,2.45,aGlass,sash,.44)
- B(-18.7,4.48,17.2,6.4,.14,2.4,aWarm,stone)
- // 西楼板标志性高耸不对称折面金属坡顶（西北主峰 25.0m，南半段折降至 23.8m）
- foldedRoof(-18.7,-10.5,9.0,12.2,20.2,4.8,8,'z',.20,aRoofA,aRoofB,aRoofEdge,aWhite,true,false)
- foldedRoof(-18.7,0.0,9.0,8.8,20.2,3.6,6,'z',.18,tint(aRoofA,.95),tint(aRoofB,.96),aRoofEdge,aWhite,false,true)
-
- // 6. 两座架空玻璃联廊（底层 y=0..4.0 净空穿行，二至五层 y=4.0..17.0 幕墙联廊）
- for(let [bx,bz,bw,bd] of [[18.6,-6.3,5.2,3.8],[-18.8,6.3,5.2,3.8]]){
-  B(bx,bz,3.96,bw,bd,.30,aCoreDeep,cornice)
-  B(bx,bz,16.88,bw+.16,bd+.06,.36,aCoreDeep,cornice)
-  B(bx,bz,17.24,bw-.2,bd-.1,.12,aRoofB,roof)
-  B(bx,bz,3.90,.72,.72,.06,0xfff2cf,bulb,.86)
-  for(let s of duo){
-   B(bx+s*(bw*.5-.10),bz,4.28,.16,bd-.12,12.56,aCurtain,curtain,.66)
-   for(let j=1;j<4;j++)B(bx+s*(bw*.5+.02),bz,4.0+j*3.2-.08,.14,bd-.04,.22,aAlu,cornice)
-   for(let k of [-1,0,1])B(bx+s*(bw*.5+.06),bz+k*1.05,4.34,.12,.14,12.46,aAlu,stone)
+ at(-20.329,-.226,-H,()=>{
+  for(let j=0;j<9;j++){
+   const x=2.917*(j-4)
+   for(let k=0;k<2;k++)B(x,.074,1.192+4.168*k,1.586,.159,2.341,cool,sash,.23+.114*((j+3*k)%5))
+   B(x+1.019,.144,.467,.206,.326,7.929,trim,6)
   }
-  B(bx,bz,0,bw+2.4,bd+.2,.08,aPave,stone)
- }
-
- // 7. 可从地面穿行的围合中庭（x: -14.2..+14.2, z: -8.2..+8.2）
- // 十字畅通无障碍步行主轴（低平贴地，南北贯通 x=0、东西贯通 z=0）
- B(0,0,0,28.4,16.4,.08,aPave,stone)
- B(0,0,.08,5.8,16.2,.04,0xe2ded3,stone)
- B(0,0,.085,28.0,4.2,.04,0xe2ded3,stone)
- // 中庭四角低矮绿化草坪池、修剪绿篱与石材坐凳边沿（避开全部人行通道）
- for(let sx of duo){
-  for(let sz of duo){
-   let lx=sx*8.6,lz=sz*4.8
-   B(lx,lz,.08,8.8,4.6,.14,aLawn,10)
-   B(lx+sx*1.4,lz+sz*.8,.22,4.4,1.6,.42,aShrub,2)
-   B(lx-sx*3.2,lz-sz*1.6,.08,2.2,.56,.34,aWarm,stone)
+  B(0,.126,4.407,26.974,.296,.174,plate,6)
+ })
+ at(2.397,14.348,0,()=>{
+  for(let j=0;j<8;j++){
+   let x=(j-3.5)*3.157
+   B(x,.062,4.891,2.822,.153,2.647,cool,curtain,.27+.089*(j%5))
+   if(j!==2&&j!==3)B(x,.063,1.14,2.337,.171,2.535,cool,sash,.438)
+   B(x+1.577,.151,.38,.155,.169,7.724,trim,6)
   }
- }
- for(let s of duo){
-  B(s*4.4,s*2.6,.08,.26,.26,.82,aCoreDeep,stone)
-  B(s*4.4,s*2.6,.90,.24,.24,.22,0xfff0c4,bulb,.85)
- }
+  B(-3.17,.137,.132,5.134,.148,3.509,deep,curtain,.587)
+  B(-3.17,.646,3.631,5.986,1.552,.257,wLight,cornice)
+  B(-3.17,.646,3.889,6.02,1.591,.096,0x88959c,roof)
+  B(0,.138,4.123,26.676,.241,.138,shade,6)
+ })
+ at(20.423,-3.431,H,()=>{
+  for(let i of [-2,-1,0,1,2])B(3.423*i,.051,1.138,2.406,.12,2.555,cool,sash,.396+i*.103)
+  B(0,.18,4.082,18.122,.407,.203,wLight,6)
+ })
 }
+
+// 教工区南面横路，白檐下的方砖、车行道和两片横向的红绿小球场。
+function wuStaffLane(){
+ const saved=seed
+ reserve(-3,255.6,52.203,11.83)
+ reserve(-17,268.17,41.077,6.42)
+ reserve(18.74,283.33,26.183,36.184)
+ reserve(-3,211.293,45.14,4)
+ reserve(25.21,233,12.7,43)
+ rect(-3,255.437,4.854,10.527,'#d6d4cb')
+ rect(-3,211.43,5.169,3.238,'#d6d4cb')
+ rect(-17,268.574,5.023,6.563,'#c3c2b8')
+ for(let i=0;i<=8;i++){
+  rect(-19.462+i*.615,268.54,.072,6.551,'#acaba3')
+  rect(-17,265.352+i*.69,4.921,.067,'#acaba3')
+ }
+ rect(-12,258.791,86.41,2.674,'#c1bfb4',0,.577)
+ rect(-12,263,87.16,5.151,'#55595e',0,.621)
+ for(let u of duo){
+  for(let [x0,x1] of (u<0?[[-55.22,-6.393],[.32,31.725]]:[[-55.22,-20.128],[-13.876,31.725]])){
+   const x=(x0+x1)*.5
+   rect(x,263+u*2.339,x1-x0,.149,'#edefe7')
+   B(x,263+u*2.644,0,x1-x0,.246,.138,0xbfbeb7,stone)
+  }
+ }
+ track([[-53.39,263],[31.112,263]],.116,'#e5cf78',[2.394,4.165],true)
+ track([[27.61,260.66],[30.847,260.66],[31.96,260.13],[32.485,259.036],[32.485,256.484]],.144,'#eeefe9')
+ for(let x of [-22.299,-14.916,-9.332,5.338,12.428,17.378]){
+  wuBracedTree(x,254.113,x<0?6.32:7.05,.238)
+  rect(x,254.113,1.755,1.732,'#77654a',0,.342)
+ }
+ rect(17.942,281.146,28.314,30.742,'#c7c7bd',0,.42)
+ playArea(17.969,281.147,H,29.18,25.59,()=>{
+  for(let u of duo)outdoorCourt(u*7.071,0,13.751,24.776,'wuBasket')
+  pitchBorder(28.5,25.15,3.443,3.68)
+ })
+ rect(31.778,281.148,2.786,4.265,'#d6d0bd')
+ rect(18.022,297.37,3.847,4.187,'#d6d0bd')
+ for(let x of [8.263,27.724]){
+  B(x,296.311,0,3.186,.166,.379,0xaeaead,stone)
+  B(x,296.343,.376,3.281,.62,.137,0xd2cdbf,stone)
+ }
+ seed=saved
+}
+
 
 // 未来校区东门白色山石与校名地标：曲线压顶草坪岛、斜肩花岗岩校名石、矮灌木、双扁松与左右低灯
 function wuEastStone(){
@@ -4499,9 +4391,9 @@ function wuEastRoadside(){
  }
  for(let [a,b] of [[-220.18,-173.448],[-164.567,-148.189],[-131.773,-114.642],[-102.363,-60.746],[-52.075,-19.584],[19.584,52.075],[60.846,110.739]])edge(278.706,a,b,false)
  // 沿河的浅色围墙在道路和树列的外侧，体育场向道路敞开。
- edge(308.637,123.627,171.038,true)
- edge(309.337,179.056,232.441,true)
- edge(310.362,241.544,296.298,true)
+ edge(307.119,123.627,171.038,true)
+ edge(308.684,179.056,232.441,true)
+ edge(309.548,241.544,296.298,true)
  for(let s of duo){
   // 绿篱在两边的门房前向内收，形成敞开的入口。
   hedge(278.613,s*19.981,277.457,s*18.599,1.093,1.027)
@@ -4517,6 +4409,17 @@ function wuEastRoadside(){
 }
 
 // 照片中东吴门和双塔间的留白远比本部宽。未来校区这一座有素白檐口、窄柱脚和浅灰字。
+// 未来校区新栽的行道树有斜撑和深色抱箍。撑杆沿树穴内侧落地，留出两边步道。
+function wuBracedTree(x,z,h,t=.253,strong=false){
+ const before=treeCount
+ tree(x,z,h,t,{trunk:strong?.743:.643,crown:strong?.938:.813})
+ if(treeCount===before)return
+ B(x,z,1.789,.542,.543,.206,0x4b695d,6)
+ for(let i of duo)for(let j of duo){
+  overheadBar(x+.873*i,z+.683*j,.046,x+.122*i,z+.149*j,1.87,.088,strong?0x95795d:0x718080)
+ }
+}
+
 function wuArch(){
  const face=0xfffdf5,shade=0xebe6dc,cap=0xf8f5eb
  const p=3.191,out=7.081,mid=5.27
@@ -4545,14 +4448,55 @@ function wuArch(){
  B(0,0,9.558,8.29,2.157,.151,face,34)
  B(0,0,9.701,8.531,2.264,.149,shade,34)
  B(0,0,9.835,8.716,2.338,.18,face,34)
- for(let s of duo)at(0,0,s<0?PI:0,()=>{
-  B(0,.892,7.572,5.411,.118,1.56,face,34)
-  B(0,.951,7.531,5.069,.126,.056,shade,34)
-  B(0,.979,9.043,5.316,.131,.091,shade,34)
-  raisedLine(0,.986,8.348,'學大吳東',3.499,.796,0x494344,0,.058)
+ // 面东看见横匾。穿过东吴门，从双塔前的草地回望，只有两道竖联。
+ B(0,.892,7.572,5.411,.118,1.56,face,34)
+ B(0,.951,7.531,5.069,.126,.056,shade,34)
+ B(0,.979,9.043,5.316,.131,.091,shade,34)
+ raisedLine(0,.986,8.348,'學大吳東',3.499,.796,0x494344,0,.058)
+ at(0,0,PI,()=>{
+  for(let s of duo)lettering(s*p,.946,4.034,s>0?'養天地正氣':'法古今完人',4.615,.928,0x26292d,true,false,true)
  })
  soft(0,0,15.905,2.316)
 }
+// 校方 2023 年前广场照片中的迎新字牌。圆形校徽仅表现轮廓与中间的图案。
+function wuArrivalSign(){
+ const red=0xa8162f,white=0xfffdfa,ink=0x973947
+ const a=[0xc82835,0xbb2739,0xb12e46,0xaa3048,0x9b3251,0x92345c,0x873661,0x763965,0x643a73,0x503e7a,0x364783,0x2c5792,0x205a93,0x20599d,0x215fa8,0x245ea2]
+ cover(0,0,9.435,1.043,0,.31)
+ for(let i=0;i<a.length;i++){
+  const r=min(i,a.length-1-i)
+  for(let j=0;j<(r<2?4:1);j++){
+   let t=r+(i<a.length/2?j:3-j)*.25
+   B((i-7.5)*.583+(r<2?j-1.5:0)*.14575,0,.007,r<2?.14575:.583,.813,r<2?.146+.588*sqrt(1-(1-(t+.116)*.5)**2):.734,a[i],6)
+  }
+ }
+ // 红框、浅色内圈和中央的蓝灰盾形，避免渲染不可辨的小字。
+ const disk=(r,z,d,c,n,x=-2.709)=>{
+  let dy=2*r/n
+  for(let i=0;i<n;i++){
+   let y=(i+.5)*dy-r
+   B(x,z,1.632+y-dy*.5,2*sqrt(r*r-y*y),d,dy+.002,c,6)
+  }
+ }
+ disk(.998,.055,.578,red,15)
+ disk(.881,.355,.043,white,15)
+ disk(.805,.389,.048,ink,15)
+ disk(.763,.416,.028,white,15)
+ disk(.538,.436,.043,ink,13)
+ disk(.492,.463,.037,white,13)
+ for(let i=0;i<18;i++){
+  let t=PI*i/9
+  B(-2.709+.644*sin(t),.462,1.587+.644*cos(t),.076,.043,.094,red,6)
+ }
+ for(let i=0;i<4;i++)B(-2.709,.492,1.229+i*.142,.186+i*.146,.046,.154,0x6f8990,6)
+ for(let x of [-.209,.209])B(-2.709+x,.529,1.61,.057,.063,.217,white,6)
+ B(-2.709,.522,1.515,.554,.043,.067,white,6)
+ B(-2.709,.507,1.797,.445,.038,.089,ink,6)
+ for(let i=0;i<5;i++)B(1.115+.898*(i-2),-.02,.733,.072,.073,1.416,0xb5b5aa,6)
+ raisedLine(1.115,.058,1.201,'圆梦新未来',4.644,.959,white,6,.141)
+ raisedLine(1.115,.058,2.049,'逐梦苏州湾',4.644,.956,white,6,.142)
+}
+
 
 // 未来校区东侧拱廊。中跨约抵三间，连接两端的四组开口比玻璃墙更通透。
 function eastArcade(){
@@ -4751,7 +4695,7 @@ function futureSouthCourt(){
   for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++)B(2.786*j+.313*(i%2),i*3.94,5.12,2.472,3.746,.534+.117*cos(i*j),j===1?0x6c8548:0x83974c,leaf,.338)
  })
  // 东侧红瓦小门房和钟楼之间留出树间步道。
- at(-58.937,257.213,.111,()=>{
+ at(-58.937,257.763,.014,()=>{
   cover(0,0,9.148,4.487)
   B(0,0,.035,9.084,4.419,3.919,brickC,fired)
   B(0,0,.122,9.327,4.583,.426,0xc3a47f,stone)
@@ -5192,4 +5136,66 @@ function silverDiningCanopy(){
  }
  for(let lz of [5.2,9.6])boxSpan(8.38,9.16,lz-.06,lz+.06,16.50,.04,seamSoft,roof)
  for(let lz of [3.8,6.8])boxSpan(11.08,11.86,lz-.06,lz+.06,17.38,.04,seamSoft,roof)
+}
+
+// 北面书院路桥，参照竣工照的白栏、细立杆和双白线。两端与校道同高。
+// 南桥在校方设计图上留浅色边条，按入校道路的斜率和河道中心校正。
+function wuCampusBridge(x,z,a,width,full){
+ const saved=seed,span=23.345,white=0xe3e4db,stoneC=0xb5b5ab
+ const q=width*.5-.081
+ reserve(x,z,width+1.785,span+1.21,a)
+ rect(x,z,width,span,full?'#6d737c':'#90918f',a)
+ at(x,z,a,()=>{
+  for(let s of duo){
+   let x=s*(q+.224)
+   B(x,0,.005,.394,span,.176,stoneC,stone)
+   B(x,0,.179,.327,span,.112,white,6)
+   B(x,0,1.228,.229,span+.204,.145,white,6)
+   for(let j=-4;j<=4;j++){
+    const end=abs(j)===4,u=j*span/8
+    B(x,u,.218,end?.337:.213,end?.358:.197,end?1.204:1.037,0xd1d4ce,6)
+    if(end)B(x,u,1.373,.411,.456,.171,white,stone)
+    if(j===4)continue
+    for(let k=1;k<5;k++)B(x,u+k*span/40,.283,.109,.108,.962,white,6)
+   }
+   rect(...dot(s*.117,0),.097,span,'#e2e0cc',A)
+   rect(...dot(s*(q-.858),0),1.328,span,'#bebfb8',A)
+   rect(...dot(s*(q-1.531),0),.146,span,'#e9e8e4',A)
+   if(full)for(let j=-2;j<=2;j++)rect(...dot(s*2.214,j*4.713),.125,2.479,'#deded7',A)
+  }
+ })
+ seed=saved
+}
+function wuNorthernQuay(){
+ const saved=seed
+ wuCampusBridge(-117.448,-322.226,.03389,12.05,true)
+ wuCampusBridge(-78.115,193.729,.134114,10,false)
+ // 河道南岸的草坡和矮篱避开下桥处，北侧短步道顺岸线延伸。
+ hedge(-219.757,-317.13,-158.42,-312.212,.874,.926,0x658c38)
+ hedge(-108.068,-310.358,10.6,-315.675,.913,.912,0x709346)
+ for(let i=0;i<7;i++)wuBracedTree(-219.31+i*8.723,-313.319+i*.528,7.932+i%3,.38+.036*i)
+ for(let i=0;i<13;i++)wuBracedTree(-103.857+i*9.365,-308.343-i*.419,8.319+i%4,.29+.031*i)
+ row(-157,-343.728,-59,-348.014,9.5,14)
+ seed=saved
+}
+
+
+function wuGrandCanalBank(){
+ const old=seed
+ const ps=[[328.704,-231.53],[330.12,-139],[335,91],[340.953,304.466]]
+ for(let i=1;i<ps.length;i++){
+  let [x,z]=ps[i-1],[u,v]=ps[i],n=round(hypot(x-u,z-v)/24.194)
+  stroke(x-23.47,z,u-23.47,v,0,.757,.34,0xbcb9a8,stone)
+  stroke(x-23.47,z,u-23.47,v,.337,.842,.087,0xe3dcca,stone)
+  // 间断的浓绿树篱。留出几处向水面敞开的间隙。
+  for(let j=0;j<n;j++){
+   const a=(j+(j%3===2?.098:.014))/n,b=(j+(j%3===1?.874:.994))/n
+   const x0=lerp(x,u,a)-24.761,z0=lerp(z,v,a),x1=lerp(x,u,b)-24.761,z1=lerp(z,v,b)
+   hedge(x0,z0,x1,z1,1.408,1.087+(j%3)*.169,j%2?0x598442:0x4e783f)
+  }
+ }
+ for(let z of [-225,117,175,302]){
+  for(let i=-3;i<=3;i++)rect(298.286+i*.656,z,.267,1.873,'#eee8d4')
+ }
+ seed=old
 }

@@ -4203,7 +4203,7 @@ function yLibraryPromenade(){
  const section=(ps,w,type,walkWidth)=>bank.push({ps,w,type,walkWidth})
  const arc=Array.from({length:25},(_,i)=>[57+47.331*sin(i*PI/24),-6-47.331*cos(i*PI/24)])
  section([[5.906,-44],[7.085,-49.91],[15.951,-52.34],...arc,[32,39]],4.16,'stone',5.382)
- section([[-40,-44],[8,-44]],3.097,'timber')
+ section([[-40,-44],[5.906,-44]],3.097,'timber')
  for(let x of [-40,-24,-8])section([[x,-28],[x,-44]],3.097,'timber')
  section([[5.906,-44],[5.906,-34],[-40,-34]],4.263,'stone')
  section([[-54,-34],[-40,-34]],4.991,'stone')
@@ -4261,7 +4261,7 @@ function yWaterside(bank){
    if(horizontal){
     for(let s of duo){
      B((x+u)/2,z+s*1.617,.02,len,.196,.284,0x6b372e,6)
-     for(let k=0;k<=12;k++)B(x+k*4,z+s*1.603,.012,.263,.272,.383,0x6d392f,6)
+     for(let k=0;k<=12;k++)B(x+k*len/12,z+s*1.603,.012,.263,.272,.383,0x6d392f,6)
     }
    }
    continue
@@ -4293,5 +4293,149 @@ function yWaterside(bank){
   B(57+49.412*sin(a),-6-49.412*cos(a),.031,6.535,.356,.328,stoneCol,stone,0,-a)
  }
  B(35.1,-54.535,.04,43.687,.433,.341,stoneCol,stone,0,.0226)
+ seed=saved
+}
+
+// 阳澄湖图书馆南侧的小桥。航拍 a184 可见中间一大孔、两侧小孔，
+// 东南的弯道接向成片苗圃，桥北有石铺地、树池和临水的垂柳。
+function ySouthPaths(){
+ const start=[81.138,60.575],end=[103.012,92.249],n=36
+ const ps=[],deck=[]
+ for(let i=0;i<=n;i++){
+  let t=i/n
+  ps.push([lerp(start[0],end[0],t),lerp(start[1],end[1],t)])
+  deck.push(.024+2.282*pow(4*t*(1-t),1.248))
+ }
+ road([[57,41.331],[72.726,51.336],start],5.712,0)
+ road(ps,6.125,0,{deck})
+ road([end,[116,112]],5.712,0)
+ // 沿林边的步道保留弧形转弯。东西两处开口为步行简化。
+ const grove=[[186.9391304348,48.54],[221,48.54],[259.174,48.54],[298.479351852,48.54]]
+ const bend=[end,[119.776,87.14],[131.48,75.244],[138.477,55.027],[144.834,50.284],[156.031,48.54],grove[0]]
+ road(bend,3.245,-1)
+ road(grove,3.114,-1)
+ return {start,end,ps,deck,bend,grove}
+}
+function yLibraryBridge(path){
+ let {start:[x,z],end:[u,v],ps,deck}=path
+ const n=ps.length-1,w=6.135,L=hypot(u-x,v-z),step=L/n
+ const line=0x898780,deckCol=0xb4b0a3
+ reserve((x+u)/2,(z+v)/2,L+4.5,w+3,atan2(z-v,u-x))
+ at((x+u)/2,(z+v)/2,atan2(z-v,u-x),()=>{
+  // 桥面与自动漫游采用同一条竖曲线。桥拱实心部分止于铺面之下。
+  for(let i=0;i<n;i++){
+   const q=(i+.5)*step-L/2,h0=deck[i],h1=deck[i+1],h=(h0+h1)*.5
+   const a=atan2(h1-h0,step),run=hypot(step,h1-h0)
+   const slab=(y,dz,b,thick,c)=>B(q+sin(a)*thick*.5,dz,h+y-thick*(1+cos(a))*.5,run+.006,b,thick,c,overheadSteel,a)
+   slab(.008,0,w,.258,i%4===0?0xadab9e:deckCol)
+   for(let s of duo){
+    slab(.215,s*(w/2-.062),.316,.458,0x76756d)
+    slab(.881,s*(w/2-.061),.245,.743,0xa29e91)
+    slab(.967,s*(w/2-.059),.287,.099,0xc6bead)
+   }
+   for(let k=0;k<3;k++){
+    const t=q+step*(k-1)/3,top=h+(h1-h0)*(k-1)/3-.203
+    const central=abs(t)<6.081,r=central?t/6.081:(abs(t)-10.821)/3.871
+    const height=central?1.573:1.001
+    const low=abs(r)<1?min(top-.256,height*sqrt(1-r*r)):0
+    if(top<.03)continue
+    B(t,0,max(0,low),step/3+.009,w+.02,top-max(0,low),0x777571,stone)
+    if(low>.001)for(let s of duo)B(t,s*(w/2+.031),low,step/3+.011,.114,.204,0x9a9992,stone)
+   }
+  }
+  // 航拍中白石柱头比矮栏略高，栏板沿坡面连续。
+  for(let j=0;j<=12;j++)for(let s of duo){
+   let t=deck[j*3],p=j*3*step-L*.5,dz=s*(w/2-.061)
+   B(p,dz,max(.012,t-.175),.314,.389,1.451,0xaaa79d,stone)
+   B(p,dz,t+1.248,.36,.444,.116,0xcac7b9,stone)
+   B(p,dz,t+1.362,.287,.356,.099,0xb5b1a4,stone)
+  }
+ })
+}
+function yStreamRim(x,z,a,l,w){
+ // 北水道上的两段短桥与路面齐平。栏板长度按两岸间距截取。
+ at(x,z,a,()=>{
+  for(let s of duo){
+   let dz=s*w*.5
+   B(0,dz,.014,l,.342,.291,0xa8a79d,stone)
+   B(0,dz,.812,l,.27,.149,0xd2cec1,stone)
+   const n=ceil(l/2.854)
+   for(let i=0;i<=n;i++){
+    const p=l*(i/n-.5)
+    B(p,dz,.023,.219,.278,1.039,0xaaa99c,stone)
+    B(p,dz,1.059,.257,.338,.102,0xc3bfb4,stone)
+    if(i<n)B(p+l/(n*2),dz,.273,l/n,.174,.57,0xbdbbad,stone)
+   }
+  }
+ })
+}
+
+function yGroveAndBridge(path){
+ const saved=seed
+ yLibraryBridge(path)
+ yStreamRim(31.897,-115.182,-.02127,27.837,7.061)
+ // 北段折弯经过水道。两边分开画，避免横栏落到行车路线上。
+ for(let s of duo){
+  const a=[20.656+s*2.245,-223.394+s*2.963],b=[32+s*1.142,-232+s*3.849],c=[50.621+s*.193,-232.984+s*3.852]
+  for(let [p,q] of [[a,b],[b,c]]){
+   stroke(...p,...q,.037,.352,.671,0xa7a79a,stone)
+   stroke(...p,...q,.705,.417,.117,0xd1d1c8,stone)
+  }
+ }
+ // 桥北铺地角上的方形树池。白色砖线指向图书馆的南门。
+ reserve(71.257,49.394,28.445,20.774,-.69)
+ rect(71.262,49.271,26.341,15.749,'#b7b3a8',-.563,.637)
+ at(71.262,49.271,-.563,()=>{
+  rect(...dot(0,0),24.917,4.996,'#cfc9b9',A)
+  for(let j=-3;j<=3;j++)rect(...dot(j*4.08,0),.148,15.715,'#e4dfd1',A)
+  for(let s of duo){
+   rect(...dot(0,s*3.608),26.223,.168,'#ece5da',A)
+   for(let j of [-1,0,1]){
+    const q=j*7.716,z=s*5.151
+    B(q,z,.013,2.668,2.668,.329,0xc4bdac,stone)
+    B(q,z,.337,2.235,2.235,.076,0x756746,stone)
+    if(j<1)tree(q,z,5.913+.619*s,.358,{trunk:.67,crown:.74})
+   }
+  }
+ })
+ // 河水向西收成荷塘，另一边是林下小路。只在岸边用间断的短石条。
+ for(let ps of [[[51.33,77.528],[51.948,83.032],[56.675,88.133],[65.119,89.886],[72.68,89.834]],[[88.916,90.547],[96.767,85.716]],[[107.891,78.334],[119.967,70.855],[126.154,63.742],[130.726,49.112]]]){
+  for(let j=1;j<ps.length;j++)stroke(...ps[j-1],...ps[j],0,.512,.293,0xb8b29f,stone,.121)
+ }
+ for(let [x,z] of [[76.174,63.483],[109.943,85.303],[60.371,92.287],[130.573,63.624]]){
+  reserve(x,z,9.182,8.915)
+  at(x,z,0,eastBankWillow)
+ }
+ track(path.bend,2.955,'#8e806f')
+ track(path.bend,2.527,'#b7ab91',[1.241,.122])
+ track(path.grove,3.997,'#98aa62')
+ track(path.grove,3.011,'#ceb990')
+ track(path.grove,.687,'#bfaf75')
+ // 手绘图斜路东侧为成行的树苗。航拍与卫星影像均能分辨长条形苗床，
+ // 沟边保留高乔木，林下留步行间隙，株距和行数按画面比例压缩。
+ function nursery(x,z,n,m,step,size){
+  const w=step*n,d=step*m
+  reserve(x,z,w+2.774,d+2.312)
+  rect(x,z,w+1.753,d+1.931,'#8daa55',0,.79)
+  for(let i=0;i<n;i++){
+   const tx=x+step*(i-(n-1)/2)
+   rect(tx,z,step*.72,d-.86,i%2?'#91ab4e':'#83a24d',0,.521)
+   rect(tx-step*.466,z,.306,d-.61,'#a8b66a')
+   for(let j=0;j<m;j++){
+    const tz=z+step*(j-(m-1)/2),h=size+.321*((i+j)%3)
+    rect(tx,tz,1.681,1.682,'#86914e',0,.427)
+    tree(tx,tz,h,.22+.074*((2*i+3*j)%5),{trunk:.62,crown:1.035})
+   }
+  }
+ }
+ nursery(237.588,-18.628,5,14,6.237,5.362)
+ nursery(273.846,-16.971,4,13,6.253,4.693)
+ nursery(230.926,23.772,5,4,6.031,4.988)
+ nursery(268.039,26.813,6,4,6.278,5.219)
+ nursery(209.677,80.311,5,7,6.457,6.033)
+ nursery(246.124,89.829,4,10,6.461,4.981)
+ nursery(275.091,103.32,3,13,6.634,5.774)
+ nursery(217.744,149.671,6,8,6.534,5.182)
+ nursery(253.014,168.774,3,8,6.211,5.374)
  seed=saved
 }

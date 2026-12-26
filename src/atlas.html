@@ -245,7 +245,22 @@ const byId=new Map(data.map(row=>[row.key,row]))
 const names={tcz:'天赐庄',dsh:'独墅湖',ych:'阳澄湖',wl:'未来'}
 const levels={F:'近景实拍',V:'航拍与远景',R:'屋面影像',P:'平面推定',D:'设计方案'}
 const thumb=t=>t.key+'_t.webp'
-const img=(t,s)=>'./atlas/'+(s==='t'?thumb(t):t.key+'_'+s+'.webp')
+function img(t,s){
+ const path='./atlas/'+(s==='t'?thumb(t):t.key+'_'+s+'.webp')
+ return retried.get(path)||path
+}
+// Retry a failed picture once. Remember the working URL when the visitor
+// returns to this view, and ignore images removed during a quick search.
+const retried=new Map()
+document.addEventListener('error',event=>{
+ const photo=event.target
+ if(!(photo instanceof HTMLImageElement)||!photo.isConnected)return
+ const path=photo.getAttribute('src')
+ if(!path||!path.endsWith('.webp')||retried.has(path)||!photo.complete||photo.naturalWidth)return
+ const alternate=path+'?retry=1'
+ retried.set(path,alternate)
+ photo.src=alternate
+},true)
 const area=t=>t.path.split('/')[0]
 const title=t=>t.zone.startsWith(names[area(t)])?t.zone:names[area(t)]+' · '+t.zone
 const simple=s=>s.normalize('NFKC').toLowerCase().replace(/[\s·号#座楼区校（）\(\)・]/g,'')
