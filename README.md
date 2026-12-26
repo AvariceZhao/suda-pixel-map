@@ -6,6 +6,20 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 鸿远楼的树下，东区的窗边
+
+| [鸿远楼的秋天](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/street) | [从东吴桥看东 15](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm15/street/2) |
+| --- | --- |
+| ![鸿远楼外的青绿窗扇、外机支架和单车](docs/atlas/hongyuan_v1.webp) | ![东 15 朝桥的横向推窗和灰百叶](docs/atlas/eDorm15_v2.webp) |
+
+[《鸿远秋色》](https://www.suda.edu.cn/home/scene/201911/6d51e8cd-689c-4bac-b318-51f86efe8b1e.jsp)里，自行车停在树荫下，树后可以看清窗框和双层外机架。模型用照片估算窗格大小，树木和车辆按构图安排。沿东区河边走到[东 17 墙脚](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm17/street/3)，还能见到校方照片里的[黑白猫](https://www.suda.edu.cn/home/scene/202202/58241267-0d23-4a60-aca6-62be7f142b6c.jsp)和[三花猫](https://www.suda.edu.cn/home/scene/202202/6a754ec7-ea5c-4305-9cd7-dcc30c72b390.jsp)。
+
+| [北区第六食堂的餐厅](https://avaricezhao.github.io/suda-pixel-map/atlas.html#nFood/street/4) | [独墅湖东吴门的春天](https://avaricezhao.github.io/suda-pixel-map/atlas.html#dArch/street) |
+| --- | --- |
+| ![食堂里的成排木桌和格架](docs/atlas/nFood_v4.webp) | ![独墅湖东吴门的英文横匾、竖联和樱花树](docs/atlas/dArch_v1.webp) |
+
+[北区第六食堂的照片](https://sdss.suda.edu.cn/60/62/c15296a680034/page.htm)拍到了门口的洗手池和餐厅的木格架。转去独墅湖，可以从门两侧分辨英文横匾和右起的中文题额，也可以站在[炳麟图书馆北面](https://avaricezhao.github.io/suda-pixel-map/atlas.html#bing/street)看两道百叶之间的浅色窗带。图册里的近景均由三维模型渲染，部分画面使用低机位或较窄视角。
+
 ## 从院子里看建筑
 
 | [苏大幼儿园的蓝色圆场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street/4) | [北区工科楼的五层回廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#gong/street/4) |

@@ -174,7 +174,7 @@ function life(t){
   let a=seg.a+(s<0?PI:0),c=cos(a),b=sin(a),u=lerp(seg.x,seg.u,f)-c*o.lane,w=lerp(seg.z,seg.v,f)+b*o.lane,h=lerp(seg.y,seg.h,f)
   let walk=o.type==='walk',flag=o.type==='flag'
   if(walk)h+=abs(sin(t*o.speed*2.78+d*.002))*.138
-  if(flag){c=1;b=0;a=0}
+  if(flag){a=-.472+.172*sin(t*.519+u*.004);c=cos(a);b=sin(a)}
   if(walkState&&!flag&&hypot(u-walkState.x,w-walkState.z)<(walk?1.55:7.14)&&abs(h-walkState.y)<3)h-=25
   for(let j=o.st;j<o.end;j+=11){
    let i=(j-o.st)/11,x=arr[j],z=arr[j+1],y=arr[j+2],sx=arr[j+3],sz=arr[j+4],sy=arr[j+5]

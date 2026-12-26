@@ -143,8 +143,9 @@ function bench(x,z,a=0){
   soft(0,0,4,1.6)
  })
 }
-function pole(x,z,y,h,size=1){
- B(x,z,y,.35,.35,h,milk);B(x,z,y+h,.57,.57,.57,gold);let [u,v]=dot(x,z)
+function pole(x,z,y,h,size=1,shaft=.35){
+ const crown=shaft*1.63
+ B(x,z,y,shaft,shaft,h,milk);B(x,z,y+h,crown,crown,crown,gold);let [u,v]=dot(x,z)
  flags.push([u,v,Y+y+h-.28,size])
 }
 function court(x,z,w,d,basket=false,a=0){

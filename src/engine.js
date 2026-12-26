@@ -109,6 +109,8 @@ void main(){
   }else if(tone.w>=11.){
    panelSize=vec2(length(abs(normal.z)>.5?instanceMatrix[0].xyz:instanceMatrix[2].xyz),length(instanceMatrix[1].xyz));
   }else panelSize=vec2(1.);
+  // 牌匾字贴只在局部正反面取字，不能把同一字挤进字贴的窄边。
+  if((tone.w==16.||tone.w==17.)&&abs(normal.z)<.5)panelSize.x=-1.;
   p=instanceMatrix*p;
   n=normalize(mat3(instanceMatrix)*n);
   #endif
@@ -238,6 +240,27 @@ void main(){
  if(k==1.||k==2.){
    if(k==1.)c=foliage(v)*c;
    if(ice>0.)sn=(top>.7?.96:.115)*ice;
+ }else if(k==56.||k==59.){
+   // Broken-up leaf sprays sit on real forked twigs. Use a fixed grid in
+   // object space so the highlights stay anchored while the viewer turns.
+   vec2 p=st*max(vec2(1.),floor(panelSize*5.7+.5));
+   float f=(1.-smoothstep(.16,.95,max(fwidth(p.x),fwidth(p.y))));
+   float chip=hash(floor(p)+floor(v*91.));
+   float vein=hash(floor(.49*p+.15));
+   float rim=abs(n.y)>.5?.99:mix(.865,1.026,st.y);
+   vec3 leafColour=foliage(v);
+   if(k==59.){
+    if(quarter<.5)leafColour=mix(vec3(1.,.941,.899),vec3(.981,.67,.767),v*.648);
+    else leafColour=foliage(v*.57+.217);
+   }
+   c*=leafColour*rim*(1.+((chip-.5)*.215+(vein-.5)*.179)*f);
+   if(quarter>=1.5&&quarter<2.5&&v>.475&&v<.775)
+     c=mix(c,c*vec3(.69,1.101,.743),f*step(.785,chip)*.713);
+   sn=(top*.926+.066)*ice;
+ }else if(k==57.){
+   // Loose leaves at the foot of a tree, clear again in winter.
+   if(quarter<=1.5||quarter>=2.5)discard;
+   c*=.914+.136*top;
  }else if(k==3.){
    win=step(.46,v);
    if(quarter>2.5)c*=vec3(1.11,1.16,1.17);
@@ -438,13 +461,27 @@ void main(){
    vec3 linen=mix(vec3(.572,.652,.615),vec3(.821,.827,.788),fract(v*4.19));
    vec3 glass=c*(.874+.253*st.y+.12*step(.207,d));
    glass+=vec3(.019,.041,.027)*step(.84,st.y);
-   glass=mix(glass,linen*(1.-fold),curtain*.79);
+   // Narrow strips of sky in the static upper panes. The pivoting
+   // sashes below catch a larger patch as their normals turn.
+   if(roaming>.5){
+    vec3 view=reflect(normalize(wp-cameraPosition),n);
+    float breeze=abs(view.y);
+    float gleam=smoothstep(.14,.63,breeze)*(.72+.28*step(.736,st.y));
+    glass=mix(glass,vec3(.39,.493,.471),gleam*.29*(1.-night));
+    glass*=.949+step(.727,st.y)*.098;
+   }
+   glass=mix(glass,linen*(1.-fold),curtain*.88);
    float strip=step(.54,v)*joint(st.y-.856,.007)*(1.-smoothstep(.266,.286,d))*fall;
    glass+=vec3(.451,.582,.543)*strip;
    vec3 trim=vec3(.065,.462,.458)*(.967+.18*st.y);
    c=mix(glass,trim,frame);
    c+=vec3(.042,.068,.061)*joint(st.y-.706,.006);
    win=(1.-frame)*step(.44,v)*(.804-.22*curtain);
+ }else if(k==58.){
+   vec3 view=reflect(normalize(wp-cameraPosition),n);
+   float tilt=clamp(view.y+.416*(v-.645),0.,1.);
+   float sky=smoothstep(.282,.723,tilt);
+   c=mix(c*.704,vec3(.897,.954,.944),sky*.856*(1.-night));
  }else if(k==33.){
    // Small ash-grey stretcher bricks, closer spaced than the older red halls.
    vec2 p=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*vec2(3.418,9.895);
@@ -535,7 +572,7 @@ void main(){
    float cell=floor(v+.5);
    vec2 tx=(vec2(mod(cell,32.),15.-floor(cell/32.))+st)/vec2(32.,16.);
    float glyph=texture2D(tLetters,tx).a;
-   if(glyph<.36||top>.25)discard;
+   if(glyph<.36||panelSize.x<0.)discard;
    if(k==17.)lumin=.92;
  }else if(k==35.){
    // Fade out the fine diamond pattern once its pitch falls below a few pixels.
@@ -595,6 +632,32 @@ void main(){
    float gap=max(joint(p.x,.101),joint(p.y,.054));
    c=mix(c*.73,c*1.24,gap);
    sn=top*.66*ice;
+ }else if(k==60.){
+   // Bent double glazing on the lotus library. The slab edges, mullions
+   // and the lobby behind the middle panes stay registered with the skin.
+   vec2 d=vec2(st.x*1.0,st.y);
+   vec3 reflected=reflect(normalize(wp-cameraPosition),n);
+   float gleam=smoothstep(-.12,.82,reflected.y);
+   float pane=hash(vec2(floor(v*91.),floor(v*113.5)));
+   float lobby=(1.-smoothstep(4.05,5.6,abs(wp.x)))*(1.-smoothstep(17.,23.6,wp.y));
+   c=c*(.98+.066*floor(st.y*3.)+.104*(pane-.57));
+   c=mix(c,vec3(.54,.81,.89),(.103+.327*gleam+.088*step(.86,st.y))*(1.-night));
+   c*=1.-.195*lobby;
+   float storey=(wp.y-7.871)/3.963;
+   float wing=smoothstep(6.34,7.35,abs(wp.x));
+   float fl=fract(storey);
+   float deepFrame=smoothstep(.715,.931,fl)*(1.-step(.971,fl));
+   float soffit=1.-smoothstep(.019,.098,abs(fl-.521));
+   c=mix(c,vec3(.064,.157,.179),.432*lobby*deepFrame+.194*wing);
+   c=mix(c,vec3(.58,.781,.728),(.111+.359*lobby)*soffit);
+   c+=vec3(.068,.089,.084)*step(3.,storey)*(1.-wing);
+   c+=vec3(.097,.143,.13)*(1.-wing)*smoothstep(4.58,6.98,storey);
+   c*=1.-.317*step(1.03,storey)*step(7.81,abs(wp.x))*step(abs(wp.x),8.396);
+   c=mix(c,vec3(.168,.273,.29),.84*max(joint(d.y,.021),joint(d.x,.022)));
+   float rail=max(joint(st.y-.42,.054),joint(st.y-.93,.018));
+   c=mix(c,vec3(.154,.245,.247),.69*rail*lobby);
+   c+=vec3(.09,.131,.169)*step(.91,st.y)*gleam;
+   win=(1.-rail*lobby)*step(.372,pane)*.376;
  }else if(k==23.){
    // Horizontal metal brise-soleil over the glazed reading rooms.
    float h=st.y*10.;
@@ -685,6 +748,7 @@ void main(){
  vec3 base=c*light+vec3(.008,.012,.021)*(1.-sh);
  base=mix(base,c*(light*.65+vec3(.39,.38,.36)),water*.71*(1.-night));
  if((k==3.||k==14.||k==15.)&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
+ if(k==60.)base+=c*vec3(.14,.23,.27)*(1.-night);
  if(night>0.){
    float e=night*(win+lumin);
    e*=1.+.44*(1.-smoothstep(.25,.85,night));
