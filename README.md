@@ -18,6 +18,12 @@
 
 幼儿园院内参考[园方的教育设施照片](https://yey.suda.edu.cn/jyss/list.htm)，沿街院墙参考校方航拍与清荫路全景。树下和背街的部分墙段、门柱间距与小院进深是估计值。步行范围是地图中的游览设定，实际出入请遵守校园管理要求。
 
+## 从西巷走进男生大院
+
+[看 44 秒步行预览](https://avaricezhao.github.io/suda-pixel-map/west-yard.mp4) · [在本 9 旁看墙上花窗](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b9/street/2) · [从院门走到本 10](https://avaricezhao.github.io/suda-pixel-map/#tcz/b10/walk) · [本 11 的球场入口](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b11/street) · [本 12 西巷](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b12/street/2)
+
+沿常怡楼西侧进院，经过门房和晾晒架，顺着花窗墙能走到本 9。院内细节参考东吴服务的[公共区域照片](https://www.szdwwy.com/news_show.php?id=4352)、[围墙](https://www.szdwwy.com/news_show.php?id=4297)和[晾晒设施](https://www.szdwwy.com/news_show.php?id=2717)。本 12 暂按手绘图和屋面位置对应，照片里没能确认门牌。门房位置和背街窗型有推测。
+
 ## 从鸿远楼看起
 
 [查看改造前后](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [看看楼下](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/walk) · [到地图里走一走](https://avaricezhao.github.io/suda-pixel-map/#tcz/hongyuan/walk) · [从致远楼走向鸿远楼，34 秒视频](https://avaricezhao.github.io/suda-pixel-map/hongyuan.mp4)
@@ -30,11 +36,21 @@
 
 ## 走过东吴桥
 
-[站上桥面](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/walk) · [第三人称漫游](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/third) · [比较桥下净空](https://avaricezhao.github.io/suda-pixel-map/compare.html#bridge_moYe) · [观看 36 秒过桥视频](https://avaricezhao.github.io/suda-pixel-map/dongwu-bridge.mp4)
+[站上桥面](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/walk) · [第三人称漫游](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/third) · [从莫邪路看桥](https://avaricezhao.github.io/suda-pixel-map/atlas.html#bridge/street/4) · [观看 49 秒过桥视频](https://avaricezhao.github.io/suda-pixel-map/dongwu-bridge.mp4?v=d3bd023c)
 
-从桥面朝钟楼走，可以沿环形引桥下到本部，也可以在斑马线旁转入楼梯。往反方向走，跨过护城河和莫邪路，长坡通往东区。桥面高度按航拍画面估算。视频由地图渲染，步行片段经过加速。
+从本部绕环形引桥上桥，过护城河后，在斑马线左转就能沿[东岸旋梯](https://avaricezhao.github.io/suda-pixel-map/atlas.html#bridge/street)下到河边。继续直走会跨过莫邪路，沿长坡下到东区。桥高、台阶数与坡度按航拍估算。视频由地图渲染，步行片段经过加速。
 
-[![东吴桥的环形引桥和跨河主桥](docs/compare/bridge_main_b.webp)](https://avaricezhao.github.io/suda-pixel-map/compare.html#bridge_main)
+沿莫邪路向南，西侧能看到[东 11 的山墙](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm11/street)，东侧有[东 7 前的花窗院墙](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm7/street)和[葑门北站](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm8/street)。这段街道参考[桥南街景](https://map.baidu.com/#panoid=0900290012200307140319066GN&panotype=street&heading=280&pitch=16.13)与校方航拍。沿河楼号暂按手绘图，店面按拍摄时的轮廓绘制。
+
+| [东吴桥东岸旋梯](https://avaricezhao.github.io/suda-pixel-map/atlas.html#bridge/street) | [东 7 临街院墙](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm7/street) |
+| --- | --- |
+| ![沿河直梯与上方弯道](docs/atlas/bridge_v1.webp) | ![灰瓦粉墙与花窗](docs/atlas/eDorm7_v1.webp) |
+
+## 在独墅湖水公园走一圈
+
+[看 34 秒步行预览](https://avaricezhao.github.io/suda-pixel-map/water-park.mp4) · [从木栈道出发](https://avaricezhao.github.io/suda-pixel-map/#dsh/water/third) · [双亭和汀步](https://avaricezhao.github.io/suda-pixel-map/atlas.html#water/street/2) · [一期球场和取件点](https://avaricezhao.github.io/suda-pixel-map/atlas.html#dNorthBall/street/4)
+
+沿西岸的铁链栏杆往南，转上木桥。走到小岛后向右看，石板一直铺到两座木亭前。直走过第二段桥，能接上东岸的红色跑道。桥长和岸线按手绘图比例缩短。
 
 ## 四个校区
 

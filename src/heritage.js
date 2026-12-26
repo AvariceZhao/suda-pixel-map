@@ -2009,6 +2009,7 @@ function bridge(){
   b.nx=-(sin(u)+sin(v))/m;b.nz=(cos(u)+cos(v))/m
   b.depth=i<=join?1.03:1.17+.39*max(0,1-min(abs(b.x-149),abs(b.x-190))/8)
  }
+ const eastExit=p.findIndex((q,i)=>i>join&&q.x>=197.383)
  const vertex=(a,d,h)=>[a.x+a.nx*d,a.y+h,a.z+a.nz*d]
  function quad(a,b,c,d,col,kind=0){
   let f=facets,n=f.p.length/3,[r,g,k]=rgb(col)
@@ -2062,20 +2063,20 @@ function bridge(){
     quad(L(lo),L(hi),R(hi),R(lo),0xece9db,6)
    }
   }
-  // 桥西的长白条与东边两组短线不同，分开画，避免与路中线重叠。
-  if(i>join&&a.x>130&&a.x<176&&(i-join)%5===3){
+  // 桥西和东岸旋梯前后的横线，与东5附近两组短线分开画。
+  if((i>join&&a.x>130&&a.x<176&&(i-join)%5===3)||i===eastExit-3||i===eastExit+4){
    const row=t=>d=>{const u=D(d,.047);return A(d,.047).map((v,k)=>lerp(v,u[k],t))}
    let l=row(.42),r=row(.533)
    quad(l(-3.432),l(3.432),r(3.432),r(-3.432),0xf3eee2,6)
   }
-  if(i===39||i===40){
+  if(i===39||i===40||i===eastExit){
    for(let j=0;j<7;j++){
     let u=-3.44+j*1.02
     paintLine(u,u+.51,.052,0xf5f0de)
    }
   }
   for(let side of duo){
-   if(side===1&&(i===39||i===40))continue
+   if(side===1&&(i===39||i===40)||side===-1&&i===eastExit)continue
    let r=side*sill
    band(r-.235,r+.235,-.075,.24,0xe9e4d9,6)
    band(r-.067,r+.067,.445,.55,rail,6)
@@ -2118,7 +2119,7 @@ function bridge(){
    B(x,z,y,.206,.204,1.61,rail,6,0,angle)
    if(i<=join&&(i%3===0||!b))B(x,z,y+1.53,.286,.284,.163,cap,6,0,angle)
    if(i>join&&(i-join)%4!==2&&!(a.x>343&&a.x<345))finial(x,z,y+1.524,angle)
-   if(!b||side===1&&i===39)continue
+   if(!b||side===1&&i===39||side===-1&&i===eastExit)continue
    let [u,h,v]=vertex(b,side*sill,.52),m=i>join?8:ceil(hypot(u-x,v-z)/.589)
    for(let j=1;j<m;j++){
     let t=j/m
@@ -2181,6 +2182,81 @@ function bridge(){
   let a=p.slice(join).reduce((u,v)=>abs(v.x-x)<abs(u.x-x)?v:u)
   pier(a,x>144&&x<208)
  }
+ // 东岸小梯独立于西岸螺旋车道。俯视照片 f0_49.8 为向北开口，
+ // 坡道从东侧绕到西侧，低端沿河岸直行，校方 a61.18 也能看到这一处。
+ {
+  const a=p[eastExit],b=p[eastExit+1]
+  const x=(a.x+b.x)*.5,z=(a.z+b.z)*.5,angle=atan2(a.z-b.z,b.x-a.x)
+  const top=(a.y+b.y)*.5,landingW=hypot(a.x-b.x,a.z-b.z)
+  const edge=1.682,rt=1.555,r=6.372,start=6.318,n=30,m=7,count=n+m
+  const h=(top-.024)/count,off=landingW*.5
+  at(x,z,angle,()=>{
+   const g=dot(off,-start-r)
+   reserve(...g,18.636,19.376,A)
+   let path=[[0,0],[0,-start]],deck=[top,top],run=[]
+   B(0,-(start+edge+3.548)*.5,top-.418,landingW,start+edge-3.548,.369,cement,6)
+   B(0,-(start+edge+3.525)*.5,top-.053,landingW-.036,start+edge-3.525,.095,0xe2dfd0,6)
+   // 平台栏杆只封外缘，桥头与首步之间保持三面转弯余量。
+   function guard(x,z,u,v){
+    const count=ceil(hypot(u-x,v-z)/.624)
+    stroke(x,z,u,v,top-.118,.199,.326,cement,6)
+    stroke(x,z,u,v,top+.295,.116,.103,rail,6)
+    stroke(x,z,u,v,top+1.421,.172,.116,cap,6)
+    for(let j=0;j<=count;j++)B(lerp(x,u,j/count),lerp(z,v,j/count),top,.109,.11,1.471,rail)
+   }
+   guard(-off+.089,-3.66,-off+.089,-start-rt)
+   guard(-off+.089,-start-rt,off,-start-rt)
+   guard(off-.089,-3.66,off-.089,-start+rt)
+   // 台阶内外沿随梯段转折，弧形踏步共用边界点，避免方块穿插。
+   for(let j=0;j<=count;j++){
+    const q=1.5*PI*min(1,j/n),nx=sin(q),nz=cos(q)
+    const x=off+nx*r,z=-start-r+nz*r+max(0,j-n)*.887
+    let y=top-j*h
+    run.push({x,z,y,nx,nz})
+    path.push([x,z]);deck.push(y)
+    if(j===4||j===12||j===21||j===28){
+     B(x,z,0,.921,.904,y-.329,0xb6b2a5,stone)
+     B(x,z,y-.939,.721,2.712,.467,cement,6,0,q)
+     B(x,z,0,1.227,1.26,.368,0x908e85,stone)
+    }
+   }
+   const pts=path.map(([u,v])=>dot(u,v))
+   road(pts,edge*2,0,{deck,stairs:true})
+   const point=(t,s,y)=>{let [u,v]=dot(t.x+t.nx*s,t.z+t.nz*s);return [u,y,v]}
+   for(let j=0;j<count;j++){
+    let a=run[j],b=run[j+1],topY=(a.y+b.y)*.5
+    let startL=point(a,-edge,topY),startR=point(a,edge,topY),endL=point(b,-edge,topY),endR=point(b,edge,topY)
+    const down=topY-h
+    quad(startL,startR,endR,endL,j%2?0xd2cec0:0xe2dccc,6)
+    quad(endL,endR,point(b,edge,down),point(b,-edge,down),0xb1b2a9)
+    let lowerL=point(a,-edge,a.y-.476),lowerR=point(a,edge,a.y-.476)
+    let lowerU=point(b,-edge,b.y-.476),lowerV=point(b,edge,b.y-.476)
+    quad(lowerL,lowerU,lowerV,lowerR,0x999a94)
+    quad(startL,endL,lowerU,lowerL,cement)
+    quad(startR,lowerR,lowerV,endR,cement)
+    // 踏面下方保留净空，落地段在台阶最低点离开。
+    const [x0,z0]=pts[j+2],[x1,z1]=pts[j+3],d=hypot(x1-x0,z1-z0)
+    const solid={x:(x0+x1)*.5,z:(z0+z1)*.5,w:d*.5+.052,d:edge,base:topY-.476,top:topY,c:(x1-x0)/d,s:(z0-z1)/d,kind:0,n:part,deck:true,slope:(b.y-a.y)/d}
+    current.bridgeSolids.push(solid)
+    by.bridge.boxes.push([solid.x,solid.z,solid.base,solid.w,edge,.476,solid.c,solid.s])
+    for(let s of duo){
+     const x=a.x+s*a.nx*rt,z=a.z+s*a.nz*rt,u=b.x+s*b.nx*rt,v=b.z+s*b.nz*rt
+     stroke(x,z,u,v,topY-.157,.217,.348,cement,6,.086)
+     B(x,z,a.y-.127,.119,.12,1.592,rail,6)
+     B((x+u)*.5,(z+v)*.5,topY+.25,.073,.081,1.174,rail)
+     overheadBar(x,z,a.y+.342,u,v,b.y+.342,.105,rail)
+     overheadBar(x,z,a.y+1.453,u,v,b.y+1.453,.169,cap)
+     if(j%3===0)B(x,z,a.y+1.49,.181,.178,.109,rail,6)
+     if(j===count-1)B(u,v,.017,.187,.194,1.508,rail)
+    }
+   }
+   const foot=pts[pts.length-1]
+   road([foot,[194.91,77.8],[193.224,89]],3.639,-1)
+   track([foot,[194.91,77.8],[193.224,89]],3.941,'#d2c9b7',null,true)
+   B(off-.421,-start-.536,0,.831,.862,top-.407,0xbab7aa,stone)
+  })
+ }
+
  // West-side stairs meet the circular road at its existing elevation.
  // The two flights share one landing over the narrow canal.
  const landing=p[40].y,foot=102.65,edge=2.65,run=11.6,risers=20

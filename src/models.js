@@ -338,6 +338,7 @@ function outdoorCourt(x,z,w,d,mode='green',a=0){
    green:['#356aa4','#68aa72','#2968a2',0x31685b],
    blue:['#35bfcc','#3484b1','#4acae0',0x428985],
    red:['#cb5942','#589f78','#c64a3a',0x2e7867],
+   westCourt:['#65847a','#819887','#63877b',0x31685b],
    cement:['#b8b5a9','#b8b6aa','#afada2',0x408160],
    sunny:['#398161','#c05a49','#388764',0x226d54],
    wuTennis:['#b15556','#67a783','#a6595b',0x285575],

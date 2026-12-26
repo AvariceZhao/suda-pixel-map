@@ -323,13 +323,13 @@ void main(){
    float slot=1.-smoothstep(.213,.353,max(q.x,.814*q.y));
    c*=.984+fade*(.016-.302*open*slot-.064*joint(p.y,.018));
    sn=top*.72*ice;
- }else if(k==51.||k==54.){
+ }else if(k==51.||k==54.||k==55.){
    // Fangta residences. Aluminium sliding windows with transoms. Ground
    // floor bars fade below pixel size, keeping the far wall quiet on turns.
    float seed=abs(v),u=st.x,y=st.y;
-   float count=max(2.,floor(panelSize.x*1.26+.54));
+   float count=k==55.?2.:max(2.,floor(panelSize.x*1.26+.54));
    float end=max(joint(u,.018),joint(y,.022));
-   float divider=max(joint(u*count,.024),joint(y-.732,.015));
+   float divider=max(joint(u*count,.024)*(k==55.?1.-step(.743,y):1.),joint(y-.732,.015));
    float frame=max(end,divider);
    float fringe=mix(u,1.-u,step(.5,seed));
    float nearFade=1.-smoothstep(.041,.22,fwidth(u));
@@ -337,7 +337,7 @@ void main(){
    vec3 linen=mix(vec3(.486,.578,.611),vec3(.861,.799,.713),fract(seed*5.12));
    c*=.874+.21*y+.15*step(.72,y);
    c=mix(c,linen*(1.-.169*joint(fringe*16.,.16)),blind*.89);
-   vec3 metal=k==54.?vec3(.361,.201,.182):vec3(.74,.764,.746);
+   vec3 metal=k==54.?vec3(.361,.201,.182):k==55.?vec3(.182,.199,.202):vec3(.74,.764,.746);
    c=mix(c,metal,.932*frame);
    float bars=step(v,-.001)*max(joint(u*floor(panelSize.x*5.7+.5),.066),max(joint(y-.277,.011),joint(y-.656,.011)));
    c=mix(c,vec3(.228,.205,.179),bars*.91);
