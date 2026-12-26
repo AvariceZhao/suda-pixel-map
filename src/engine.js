@@ -18,6 +18,7 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
+ shadowSlope:{value:0},
  tShadow:{value:null},tLetters:{value:null},tLand:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
@@ -60,6 +61,9 @@ function relight(update=true){
  post.material.uniforms.bloom.value=night
  if(!update&&uni.tShadow.value)return
  let {cx,cz,radius}=current,cam=lightCam
+ // Orthographic light. Convert an offset of one shadow texel on a plane
+ // into normalized depth, using the projection's XY scale (1/radius).
+ uni.shadowSlope.value=2*radius*radius*uni.texel.value/(cam.far-cam.near)
  cam.left=-radius;cam.right=radius;cam.top=radius;cam.bottom=-radius
  cam.position.set(cx,0,cz).addScaledVector(s,1510);cam.lookAt(cx,0,cz)
  cam.updateProjectionMatrix();cam.updateMatrixWorld()
@@ -100,7 +104,9 @@ void main(){
   vec3 n=normal;
   panelSize=vec2(1.);
   #ifdef USE_INSTANCING
-  if(tone.w>=11.&&tone.w<=19.){
+  if(tone.w==31.||tone.w==45.||tone.w==49.){
+   panelSize=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
+  }else if(tone.w>=11.){
    panelSize=vec2(length(abs(normal.z)>.5?instanceMatrix[0].xyz:instanceMatrix[2].xyz),length(instanceMatrix[1].xyz));
   }else panelSize=vec2(1.);
   p=instanceMatrix*p;
@@ -118,6 +124,7 @@ flat in vec2 id;
 varying vec2 st;
 flat in vec2 panelSize;
 uniform sampler2D tShadow;
+uniform float shadowSlope;
 uniform sampler2D tLand;
 uniform sampler2D tLetters;
 uniform mat4 depthMatrix;
@@ -130,15 +137,22 @@ float hash(vec2 p){
  return fract((p3.x+p3.y)*p3.z);
 }
 float shade(vec3 p){
- vec3 t=(depthMatrix*vec4(p+vn*.22,1.)).xyz*.5+.5;
+ // Compare each filter tap against its own point on the receiver. Using
+ // the central depth for all nine taps drew diagonal bands on broad roofs.
+ vec3 normal=normalize(vn);
+ vec3 t=(depthMatrix*vec4(p+normal*.09,1.)).xyz*.5+.5;
  if(t.x<.001||t.y<.001||t.x>.999||t.y>.999)return 1.;
- float z=t.z-.000067;
+ float z=t.z-.000045;
+ vec2 dz=(mat3(depthMatrix)*normal).xy*shadowSlope/max(.105,dot(sunDir,normal));
  vec2 co=t.xy/texel-.5;
  vec2 f=fract(co);vec2 uv=(floor(co)+.5)*texel;
  vec3 u=vec3(1.-f.x,1.,f.x);vec3 v=vec3(1.-f.y,1.,f.y);
  float l=0.;
  for(int i=0;i<3;i++){
-   for(int j=0;j<3;j++)l+=step(z,textureLod(tShadow,uv+vec2(float(i-1),float(j-1))*texel,0.).r)*u[i]*v[j];
+   for(int j=0;j<3;j++){
+    vec2 d=vec2(float(i-1),float(j-1));
+    l+=step(z+dot(dz,d-f),textureLod(tShadow,uv+d*texel,0.).r)*u[i]*v[j];
+   }
  }
  return l*.25;
 }
@@ -196,7 +210,7 @@ void main(){
      if(quarter<.5)c*=vec3(.962,1.09,1.16);
      else if(quarter<1.5)c*=vec3(.801,.99,1.12);
      if(quarter>2.5)c*=vec3(1.014,.979,1.106);if(ice>0.)c=mix(c,vec3(.87,.94,.978)*min(1.,c.g*1.22),.91*ice);
-   }else if(c.b>c.r*1.28&&c.b>c.g*.93&&c.g>c.r*1.28){
+   }else if(c.b>c.r*1.28&&c.b>c.g*.93&&c.g>c.r*1.28&&abs(c.b-c.g)<.121){
      water=1.;vec2 w=floor(wp.xz*vec2(.4,.68));
      float q=hash(vec2(floor((w.x+floor(w.y*.8))/4.),w.y));
      c+=vec3(.042,.056,.045)*(q-.44);
@@ -232,7 +246,23 @@ void main(){
  else if(k==5.||k==6.){
    if(ice>0.)sn=(k==5.?(.10+top*.89):top*.885)*ice;
  }else if(k==7.){water=1.;if(quarter>2.5)c*=vec3(1.3,1.09,1.07);}
- else if(k==24.){
+ else if(k==37.){
+   // 春藤垂花，夏秋只留叶梢。
+   if(quarter>2.5)discard;
+   if(quarter>.5)c=foliage(.20+v*.36)*(.8+.21*v);
+ }else if(k==38.||k==39.){
+   if(quarter>2.5||k==39.&&(quarter<.5||quarter>1.5))discard;
+   if(k==38.&&v>=2.){
+    // Irregular edges and light tips on the climbing ivy. At distance
+    // the broken silhouette resolves to the colour of the whole clump.
+    vec2 p=vec2(abs(n.x)>.7?wp.z:wp.x,abs(n.y)>.7?wp.z:wp.y)*vec2(7.5,9.25);
+    float f=1.-smoothstep(.25,1.24,max(fwidth(p.x),fwidth(p.y)));
+    float g=hash(floor(p)+v*11.);
+    if(f*max(abs(st.x-.5),abs(st.y-.5))>.386+.152*g)discard;
+    c*=1.+f*.457*(g-.5);
+    if(quarter>1.5)c=mix(c,vec3(.63,.258,.106),.297+.44*fract(v));
+   }else if(quarter>1.5)c=mix(c,vec3(.62,.47,.25),.57);
+ }else if(k==24.){
    // Stepped white jets. Water rests in the basin in winter.
    if(quarter>2.5)discard;
    float t=floor(time*12.);
@@ -245,9 +275,9 @@ void main(){
    lumin=.04+.23*f;
  }else if(k==8.){lumin=.18;}
  else if(k==10.){c=k==10.&&quarter>2.5?vec3(.82,.91,.955):c;}
- else if(k==11.||k==12.){
+ else if(k==11.||k==12.||k==46.){
    // Horizontal brick courses, or larger ashlar panels.
-   bool brick=k==11.;
+   bool brick=k!=12.;
    vec2 a=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*(brick?vec2(1.45,3.54):vec2(.486,1.14));
    float dd=max(fwidth(a.y),fwidth(a.x));
    if(brick)a.x+=.5*mod(floor(a.y),2.);
@@ -256,7 +286,68 @@ void main(){
    float grout=max(joint(a.x,brick?.024:.011),joint(a.y,brick?.048:.02));
    c*=1.+t*speckle*(brick?.22:.071);
    c=mix(c,brick?mix(c,vec3(.85,.79,.694),.27):c*.87,grout*(1.-top));
+   if(k==46.&&top<.5){
+    // Two terracotta courses set into the grey brick of the Law School.
+    float q=(wp.y-1.59)/1.536;
+    float band=joint(q,.018);
+    if(q>6.&&q<6.66)c=mix(c,vec3(.79,.502,.314),.76);
+    band=max(band,joint(q-.661,.016)*step(6.,q)*step(q,7.));
+    c=mix(c,vec3(.87,.825,.734),.785*band);
+   }
    sn=top*.87*ice;
+ }else if(k==49.){
+   // Weathered roof membranes. At distant zoom the repair seams and
+   // gravel disappear before the larger changes in colour.
+   vec2 p=st*panelSize+vec2(id.x*.818,id.x*1.972);
+   vec2 px=fwidth(p);
+   float stepSize=max(px.x,px.y);
+   vec2 a=p*vec2(.36,.86);
+   a.x+=.48*mod(floor(a.y),2.);
+   float nearFade=1.-smoothstep(.119,.639,stepSize);
+   float farFade=1.-smoothstep(.362,1.693,stepSize);
+   float mottle=hash(floor(a))-.5;
+   float stain=hash(floor(p*vec2(.286,.256)))-.5;
+   float fine=hash(floor(p*2.55))-.5;
+   float seam=max(joint(a.y,.014),.48*joint(a.x,.011));
+   float value=(stain*.076*farFade+(.123*mottle-.06*seam+.036*step(.46,abs(mottle)))*nearFade
+       +fine*.128*(1.-smoothstep(.08,.32,stepSize)))*top;
+   c*=1.+value;
+   sn=ice*(.1+.89*top);
+ }else if(k==50.){
+   // White ceramic screen on the ends of the south residences at Wujiang.
+   vec2 p=vec2(abs(n.x)>.66?wp.z:wp.x,wp.y)*vec2(4.19,6.63);
+   float fade=1.-smoothstep(.19,.89,max(fwidth(p.x),fwidth(p.y)));
+   p.x+=.5*mod(floor(p.y),2.);
+   vec2 q=abs(fract(p)-.5);
+   float open=step(.66,hash(floor(p)));
+   float slot=1.-smoothstep(.213,.353,max(q.x,.814*q.y));
+   c*=.984+fade*(.016-.302*open*slot-.064*joint(p.y,.018));
+   sn=top*.72*ice;
+ }else if(k==51.){
+   // Fangta residences. Aluminium sliding windows with transoms. Ground
+   // floor bars fade below pixel size, keeping the far wall quiet on turns.
+   float seed=abs(v),u=st.x,y=st.y;
+   float count=max(2.,floor(panelSize.x*1.26+.54));
+   float end=max(joint(u,.018),joint(y,.022));
+   float divider=max(joint(u*count,.024),joint(y-.732,.015));
+   float frame=max(end,divider);
+   float fringe=mix(u,1.-u,step(.5,seed));
+   float nearFade=1.-smoothstep(.041,.22,fwidth(u));
+   float blind=step(.41,fract(seed*4.73))*smoothstep(.695,.748,fringe)*(1.-step(.724,y))*nearFade;
+   vec3 linen=mix(vec3(.486,.578,.611),vec3(.861,.799,.713),fract(seed*5.12));
+   c*=.874+.21*y+.15*step(.72,y);
+   c=mix(c,linen*(1.-.169*joint(fringe*16.,.16)),blind*.89);
+   c=mix(c,vec3(.74,.764,.746),.932*frame);
+   float bars=step(v,-.001)*max(joint(u*floor(panelSize.x*5.7+.5),.066),max(joint(y-.277,.011),joint(y-.656,.011)));
+   c=mix(c,vec3(.228,.205,.179),bars*.91);
+   win=(1.-max(bars,frame))*step(.481,seed)*(.853-.243*blind);
+ }else if(k==48.){
+   // Glazed ivory facing tiles, finer than the ashlar plinth. Fade to a solid tone in plan view.
+   vec2 grid=vec2(abs(n.x)>.66?wp.z:wp.x,wp.y)*vec2(2.994,5.116);
+   float att=1.-smoothstep(.22,.819,max(fwidth(grid.y),fwidth(grid.x)));
+   float grout=max(.66*joint(grid.x,.024),joint(grid.y,.034));
+   c*=1.+att*(.057*(hash(floor(grid))-.5)-.213*grout)*(1.-top);
+   sn=ice*top*.86;
  }else if(k==22.){
    // Staggered, irregular fieldstones in the old gymnasium's walls.
    vec2 uv=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*vec2(2.79,4.43);
@@ -292,12 +383,167 @@ void main(){
    if(quarter>2.5)c*=vec3(1.1,1.14,1.16);
    c=mix(c,sash?vec3(.84,.877,.835):vec3(.226,.308,.328),frame*(sash?.78:.83));
    win=step(.52,fract(v+piece*.16))*(1.-frame)*(sash?.81:.57);
+ }else if(k==30.){
+   // White paired casements with a transom. At street level the steel
+   // security grille fades to a dark pane when its bars become subpixel.
+   float up=step(.77,st.y);
+   float frame=max(max(joint(st.x,.025),joint(st.y,.024)),max(joint(2.*st.x,.028),joint(st.y-.767,.018)));
+   float blind=step(.485,v)*step(st.y,.769);
+   c=mix(c,vec3(.21,.31,.475),.66*blind);
+   c+=(.095*step(.5,st.x)-.032)*st.y+.031*smoothstep(.26,.9,fract(st.x*7.))*blind;
+   c=mix(c,vec3(.804,.821,.806),frame);
+   if(v<0.){
+     float m=st.x*max(4.,floor(panelSize.x*5.47));
+     float fade=1.-smoothstep(.19,.80,fwidth(m));
+     float grate=max(joint(m,.092),joint(st.y-.442,.009));
+     c=mix(c,vec3(.447,.471,.475),grate*fade);
+   }
+   win=(1.-frame)*step(.67,abs(v))*(.69+.16*up);
+ }else if(k==28.){
+   // Steel laboratory casements, operable vent across the bottom.
+   float rim=max(joint(st.x,.046),joint(st.y,.027));
+   float f=max(rim,joint(st.y-.246,.024));
+   c*=.945+.109*st.y+step(st.y,.235)*step(.55,v)*.211;
+   c=mix(c,vec3(.252,.305,.33),f);
+   win=(1.-f)*step(.57,v)*.82;
+ }else if(k==29.){
+   float p=st.y*floor(panelSize.y*4.46+.6);
+   float d=1.-smoothstep(.25,.77,fwidth(p));
+   c*=1.+d*(.43*smoothstep(.31,.79,fract(p))-.21);
+   c=mix(c,vec3(.79,.763,.695),max(joint(p,.109),joint(st.x,.045)));
+ }else if(k==31.){
+   // Glazed solar collectors on the sloped roofs of the east residences.
+   if(n.y>.7){
+    vec2 p=st*max(vec2(1.),floor(panelSize*vec2(.87,.726)+.5));
+    float frame=max(joint(p.x,.046),joint(p.y,.042));
+    float sizeFade=1.-smoothstep(.14,.68,fwidth(p.y));
+    c+=vec3(.123,.107,.083)*st.x;
+    c+=vec3(.078)*sizeFade*(hash(floor(p))-.5);
+    c=mix(c,vec3(.148,.224,.269),.91*frame);
+    c+=vec3(.164,.127,.131)*joint(p.y-.057,.018);
+   }else c*=.62;
+}else if(k==32.){
+   // Hongyuan, 2019. A single transom over three panes, or two in the
+   // narrower stair windows. Light curtains are behind the turquoise frame.
+   float u=st.x;
+   float frame=max(joint(u,.023),joint(st.y,.019));
+   float m=panelSize.x<1.235?joint(u-.5,.022):max(joint(u-.297,.013),joint(u-.703,.013));
+   frame=max(frame,max(joint(st.y-.729,.016),m));
+   float d=abs(u-.5);
+   float fall=1.-smoothstep(.031,.146,fwidth(u));
+   float curtainX=mix(1.-u,u,step(.5,v));
+   float fold=joint(curtainX*17.5,.146)*.16+.024;
+   float curtain=step(.317,fract(v*6.549))*smoothstep(.781,.835,curtainX)*fall;
+   vec3 linen=mix(vec3(.572,.652,.615),vec3(.821,.827,.788),fract(v*4.19));
+   vec3 glass=c*(.874+.253*st.y+.12*step(.207,d));
+   glass+=vec3(.019,.041,.027)*step(.84,st.y);
+   glass=mix(glass,linen*(1.-fold),curtain*.79);
+   float strip=step(.54,v)*joint(st.y-.856,.007)*(1.-smoothstep(.266,.286,d))*fall;
+   glass+=vec3(.451,.582,.543)*strip;
+   vec3 trim=vec3(.065,.462,.458)*(.967+.18*st.y);
+   c=mix(glass,trim,frame);
+   c+=vec3(.042,.068,.061)*joint(st.y-.706,.006);
+   win=(1.-frame)*step(.44,v)*(.804-.22*curtain);
+ }else if(k==33.){
+   // Small ash-grey stretcher bricks, closer spaced than the older red halls.
+   vec2 p=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*vec2(3.418,9.895);
+   float fade=1.-smoothstep(.281,1.08,max(fwidth(p.x),fwidth(p.y)));
+   vec2 row=vec2(p.x+.5*mod(floor(p.y),2.),p.y);
+   float v0=hash(floor(row))-.5;
+   float jointLine=max(joint(row.x,.021),joint(row.y,.045));
+   c*=1.+(.286*v0+.037*(hash(floor(row*.226))-.5))*fade;
+   c=mix(c,vec3(.709,.706,.686),jointLine*fade*.502);
+   sn=top*.85*ice;
+}else if(k==40.){
+   // Timber lattice, with a much smaller module underneath the rolled eaves.
+   vec2 p=st*max(vec2(1.),floor(panelSize*vec2(5.94,5.662)+.5));
+   float bar=max(joint(p.x,.082),joint(p.y,.071));
+   float frame=joint(st.x*max(1.,floor(panelSize.x*1.33+.294)),.027);
+   vec3 wood=vec3(.246,.132,.084);
+   if(v>.985){
+    float cap=joint(st.x*max(1.,floor(panelSize.x*3.75)),.293);
+    c=mix(c*.541,vec3(.587,.533,.47),cap*.703);
+   }else{
+    float cross=max(bar,frame);
+    c=mix(c*vec3(1.42,1.497,1.58),wood,cross);
+    win=(1.-cross)*(.19+.331*v);
+   }
+ }else if(k==42.){
+   // Overlapping clapboards on the white piano cottages. The joint
+   // dissolves at distance so the rows cannot alias against one another.
+   float course=(wp.y-.277)*6.279;
+   float fade=(1.-smoothstep(.09,.405,fwidth(course)))*(1.-top);
+   c*=1.+(.035*(fract(course)-.47)-.228*joint(course,.032)+.055*joint(course+.102,.047))*fade;
+   sn=ice*top*.86;
+ }else if(k==43.){
+   vec2 cell=st*panelSize*3.61;
+   vec2 q=vec2(cell.x+cell.y,cell.x-cell.y);
+   float fret=max(joint(q.x,.069),joint(q.y,.069));
+   float edge=max(fwidth(q.x),fwidth(q.y));
+   c*=mix(.98,1.88,fret) * mix(1.,1.24,smoothstep(.106,.394,edge));
+   sn=ice*top*.52;
+ }else if(k==41.){
+   // A star chart under the central bay. Concentric rings are drawn in local UVs.
+   vec2 u=(floor(st*172.)+.5)/172.-.5;
+   float ring=length(u),spoke=atan(u.x,u.y+.0001)/6.283185;
+   float m=0.;
+   for(int j=0;j<5;j++)m=max(m,1.-smoothstep(.00215,.0042,abs(ring-.095-.082*float(j))));
+   vec2 dotp=floor(u*83.);
+   float star=step(.969,hash(dotp))*step(length(fract(u*83.)-.5),.283);
+   float minor=step(.311,ring)*step(ring,.415)*step(abs(fract(spoke*24.)-.5),.019);
+   float a=max(max(m*.82,minor),star*.869);
+   c=mix(c*(1.24-.414*ring),vec3(.99,.84,.537),a);
+   lumin=.535+.426*a;
+ }else if(k==36.){
+   // Boyuan's painted frames. The upper lights span pairs of narrow leaves.
+   float count=max(2.,floor(panelSize.x*.719+.39));
+   vec2 p=st*vec2(count,1.);
+   float edge=max(joint(st.x,.022),joint(st.y,.024));
+   float lite=max(joint(p.x,.041),joint(p.y-.687,.023));
+   float lower=1.-step(.686,p.y);
+   float bars=max(lite,lower*joint(p.x*2.,.055));
+   bars=max(bars,lower*max(joint(p.y-.236,.007),joint(p.y-.49,.008)));
+   float soft=1.-smoothstep(.103,.47,fwidth(p.x));
+   float f=hash(vec2(floor(p.x),floor(v*118.)));
+   c*=1.+soft*(.214*(f-.542)+.146*floor(p.y*5.)/4.);
+   float cloth=smoothstep(.658,.934,p.x/count)*step(.463,f)*soft;
+   c=mix(c,mix(vec3(.802,.772,.704),vec3(.733,.536,.564),step(.61,v)),.832*cloth);
+   c+=vec3(.356,.442,.412)*joint(p.y-.832,.006)*step(.781,v)*soft;
+   float frame=max(bars,edge);
+   c=mix(c,vec3(.609,.276,.192)*(.87+.279*p.y),frame);
+   win=(1.-frame)*step(.498,v)*(.769-.229*cloth);
+ }else if(k==27.){
+   // Steel casements of the older classrooms. The narrow fanlights and
+   // lower rails recede separately when the camera pulls back.
+   float count=max(2.,floor(panelSize.x*1.69+.52));
+   vec2 p=vec2(st.x*count,st.y);
+   float edge=max(joint(st.x,.032),joint(p.y,.036));
+   float transom=joint(p.y-.769,.018);
+   float bars=max(joint(p.x,.034),transom);
+   bars=max(bars,max(joint(p.y-.612,.012),joint(p.y-.215,.012)));
+   float part=hash(vec2(floor(p.x),floor(v*99.)));
+   float fade=1.-smoothstep(.14,.65,fwidth(p.x));
+   c*=1.+fade*(.21*(part-.5)+.135*floor(p.y*4.)/3.);
+   float curtain=step(.805,part)*step(.25,v);
+   c=mix(c,vec3(.609,.661,.646),.39*curtain);
+   float metal=max(edge,bars);
+   c=mix(c,vec3(.164,.268,.235),.92*metal);
+   c+=vec3(.146,.161,.124)*joint(p.y-.754,.006);
+   win=(1.-metal)*(.65+.15*part)*step(.5,v);
  }else if(k==16.||k==17.){
    float cell=floor(v+.5);
-   vec2 tx=(vec2(mod(cell,16.),15.-floor(cell/16.))+st)/16.;
+   vec2 tx=(vec2(mod(cell,32.),15.-floor(cell/32.))+st)/vec2(32.,16.);
    float glyph=texture2D(tLetters,tx).a;
    if(glyph<.36||top>.25)discard;
    if(k==17.)lumin=.92;
+ }else if(k==35.){
+   // Fade out the fine diamond pattern once its pitch falls below a few pixels.
+   vec2 q=st*panelSize*mix(3.16,5.45,v);
+   vec2 grid=vec2(q.x+q.y,q.x-q.y);
+   vec2 w=fwidth(grid);
+   float farFade=1.-smoothstep(.089,.245,max(w.x,w.y));
+   float edge=min(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
+   if(top>.1||panelSize.x<.05||edge>=.047*farFade)discard;
  }else if(k==25.){
    // Open balustrade. At map scale the handrail alone defines its edge.
    float x=st.x*max(1.,floor(panelSize.x*4.35));
@@ -324,16 +570,58 @@ void main(){
    // Alternating folds of the Dushuhu sports centre's perforated skin.
    float u=mix(st.x,1.-st.x,mod(v,2.));
    float f=(floor(v*.5)+st.y)/3.;
-   float a=u-st.y;
-   float b=1.-st.y-u;
-   float edge=max(joint(a*.5,.011),joint(b*.5,.011));
-   float fold=step(0.,a)+step(0.,b);
-   float tone=.84+fold*.112+.077*mod(v,2.);
-   vec2 p=st*vec2(12.,16.);
-   float holes=step(length(fract(p)-.5),.261)*(1.-smoothstep(.13,.81,max(fwidth(p.x),fwidth(p.y))));
-   c=mix(vec3(.45,.53,.58),vec3(.899,.934,.946),f)*tone+c*.057;
-   c=mix(c,vec3(.941,.967,.978),edge*.83)*(1.-.37*holes);
+   // The panels have a fine rectangular perforation grid. Thin aluminium
+   // mullions remain legible after the holes fade in a distant view.
+   vec2 panel=vec2(u*2.,st.y*2.);
+   float bar=max(joint(panel.x,.022),joint(panel.y,.013));
+   float salt=hash(floor(panel)+vec2(floor(v*.5)*3.,floor(wp.x*.17+wp.z*.17)));
+   float tone=.89+.057*mod(v,2.)+salt*.095;
+   vec2 p=panel*vec2(6.,10.);
+   float aa=max(fwidth(p.x),fwidth(p.y));
+   float holes=(1.-smoothstep(.192,.314,length(fract(p)-.5)))*(1.-smoothstep(.19,.93,aa));
+   c=mix(mix(vec3(.30,.36,.388),vec3(.984,.992,.999),f),c,.194)*tone;
+   c=mix(c,vec3(.903,.942,.948),bar*.88)*(1.-.264*holes);
    sn=ice*(top*.84+.09);
+ }else if(k==47.){
+   // Brushed stainless steel. Reflections break at the folds of the
+   // sculpture. The broad tonal bands remain legible at low resolution.
+   vec3 r=reflect(normalize(wp-cameraPosition),n);
+   float grain=(hash(floor(wp.xz*vec2(47.,43.)))-.5)*(1.-smoothstep(.006,.121,fwidth(wp.z)+fwidth(wp.x)));
+   float sky=smoothstep(-.07,.31,r.y);
+   float clouds=.5+.5*sin(r.x*16.+r.y*8.+3.*r.z);
+   c*=.69+.45*sky+.146*clouds+.114*grain;
+   c+=vec3(.025,.052,.068)*sky+.18*pow(max(0.,dot(r,sunDir)),10.);
+   sn=ice*top;
+ }else if(k==45.){
+   // Light wells. From inside, leave real openings between the glazing
+   // bars. From the air, the same panels pick up the light of the sky.
+   vec2 p=st*max(vec2(1.),floor(panelSize*vec2(.662,.626)+.5));
+   vec2 d=abs(fract(p+.5)-.5);
+   float edge=max(joint(p.x,.012),joint(p.y,.011));
+   float bolt=(1.-smoothstep(.029,.055,length(d)))*(1.-smoothstep(.062,.29,fwidth(p.y)));
+   if(n.y<-.5&&max(edge,bolt)<.43)discard;
+   if(n.y<-.5)c=vec3(.42,.465,.493)-.14*bolt;
+   else{
+    float t=(hash(floor(p))-.5)*(1.-smoothstep(.21,.69,fwidth(p.x)));
+    c=c*(.93+.057*t+.112*st.y)+.133*edge;
+    sn=.85*top*ice;
+    win=.308;
+   }
+ }else if(k==44.){
+   // Curved stairwells at the North Campus. Each small glass block has a
+   // bright rim and a grey-blue centre. Filter to their average at distance.
+   vec2 p=st*max(vec2(1.),floor(panelSize*vec2(4.27,4.41)+.5));
+   float aa=max(fwidth(p.x),fwidth(p.y));
+   float nearGrid=1.-smoothstep(.15,.55,aa);
+   float seam=max(joint(p.x,.057),joint(p.y,.055));
+   vec2 uv=fract(p)-.5;
+   float inset=1.-smoothstep(.25,.48,max(abs(uv.x),abs(uv.y)));
+   float gleam=uv.y*.167-uv.x*.141+.085*(hash(floor(p))-.5);
+   c*=.821+nearGrid*(gleam+.11-.184*inset);
+   c=mix(c,vec3(.85,.884,.878),.81*seam);
+   c+=vec3(.028,.035,.033)*smoothstep(.16,.92,-n.z*.69-n.x*.58);
+   win=.234+.025*nearGrid*inset;
+   sn=top*.63*ice;
  }else if(k==26.){
    // Faint pavement grain and light snow on the open deck.
    c*=.977+.046*hash(floor(wp.xz*4.));
@@ -361,6 +649,12 @@ void main(){
    e*=1.+.44*(1.-smoothstep(.25,.85,night));
    vec3 bulb=mix(vec3(.984,.604,.197),vec3(1.,.943,.633),fract(v*6.7));
    base=mix(base,bulb,clamp(e,0.,1.));
+   // Uplighting of the white east arch falls off near the soffit.
+   if(k==34.){
+     float facing=.66+.328*abs(n.x);
+     float cone=.72+.23*exp(-.44*max(wp.y,0.))+.13*smoothstep(6.4,9.,wp.y);
+     base=mix(base,c*vec3(1.,.942,.821)*facing*cone,night);
+   }
    if(water>.1)base+=vec3(.016,.067,.071)*(.7+.36*sin(floor(wp.z)*2.+time));
  }
  if(id.x>.5&&preview<.5){

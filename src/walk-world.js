@@ -5,7 +5,7 @@ let walkState=null,walkCam=new T.PerspectiveCamera(63,1,.095,720)
 walkCam.layers.enableAll()
 const walkKey=(x,z)=>floor(x/14)+floor(z/14)*4096
 function buildWalkWorld(arr){
- let tiles=new Map(),cells=new Map(),bridgePart=by.bridge?.num||-1
+ let tiles=new Map(),cutouts=[],cells=new Map(),bridgePart=by.bridge?.num||-1
  function addObstacle(o){
   const {x,z,w,d,c,s}=o,sx=w*abs(c)+d*abs(s)+1,sz=w*abs(s)+d*abs(c)+1
   for(let u=floor((x-sx)/14);u<=floor((x+sx)/14);u++)for(let v=floor((z-sz)/14);v<=floor((z+sz)/14);v++){
@@ -35,20 +35,27 @@ function buildWalkWorld(arr){
   let x=arr[i],z=arr[i+1],cy=arr[i+2],w=arr[i+3]/2,d=arr[i+4]/2,h=arr[i+5]/2
   let key=floor(x/132)+4096*floor(z/132)
   if(!tiles.has(key))tiles.set(key,[])
-  let batch=tiles.get(key)
-  for(let j=0;j<11;j++)batch.push(arr[i+j])
+  // Fences and seasonal blooms use discard. Keep their boxes out of the opaque shadow pass.
   let kind=arr[i+7],n=arr[i+10]
-  if(kind===24||cy-h>16||cy+h<.12||w+d<.17)continue
+  const seasonal=kind>=37&&kind<=39
+  let batch=kind===35||kind===45||seasonal?cutouts:tiles.get(key)
+  for(let j=0;j<11;j++)batch.push(arr[i+j])
+  if(kind===24||kind===45||seasonal||kind===overheadSteel||kind===solarCollector||cy-h>16||cy+h<.12||w+d<.17)continue
   let a=arr[i+9]
   addObstacle({x,z,w,d,base:cy-h,top:cy+h,c:cos(a),s:sin(a),kind,n,deck:n===bridgePart})
  }
+ if(cutouts.length){
+  const wire=blocksMesh(cutouts);wire.layers.set(1);world.add(wire)
+ }
  for(let values of tiles.values()){
+  if(!values.length)continue
   let m=blocksMesh(values)
   m.frustumCulled=true;m.computeBoundingSphere();world.add(m)
  }
 }
-function onCampus(x,z){
- let poly=current.border,inside=false
+function onCampus(x,z){return inLoop(current.border,x,z)}
+function inLoop(poly,x,z){
+ let inside=false
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
   let a=poly[i],b=poly[j]
   if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside
@@ -56,7 +63,7 @@ function onCampus(x,z){
  return inside
 }
 function inWater(x,z){
- let lake=false
+ let lake=current.lotusEdge&&x>531&&x<587&&z>74&&z<105&&inLoop(current.lotusEdge,x,z)
  for(let [a,b,u,v,r] of rivers)if(distLine(x,z,a,b,u,v)<r+.17){lake=true;break}
  if(!lake)for(let [a,b,w,d,r] of waters){
   if(hypot(max(0,abs(x-a)-w*.5+r),max(0,abs(z-b)-d*.5+r))<r+.12){lake=true;break}
@@ -125,7 +132,7 @@ function cameraBlock(x,z,y,r=.24,skip=0){
  return false
 }
 const starts=[
- [0,83,0,.217], [0,-94,0,.21], [-86,-6,H,.071], [237,0,-H,.285]
+ [0,63.65,0,.133], [0,-94,0,.21], [-86,-6,H,.071], [237,0,-H,.285]
 ]
 function facePlace(p,x,z,y){
  let d=hypot(p.x-x,p.z-z)
@@ -133,86 +140,333 @@ function facePlace(p,x,z,y){
  let pitch=clamp(atan2(max(1.5,p.h*.39)-y-2.46,max(5,d)),-.16,.57)
  return {x,z,y,yaw,pitch}
 }
+// Arrival views in map space. Each entry is [x, z, heading, tilt, optional floor].
+// Keep the side of the building and the clear space behind the walker in sync
+// with the model. Other places fall back to the lane search below.
+const campusArrivals={
+ // 本部、东区与北区
+ clock:[1,63.165,-0.016,0.14],
+ green:[0,136,0,0.048],
+ jing:[-25,45,-1.66,0.287],
+ ge:[19,48,1.5708,0.207],
+ weig:[-41.738,106.141,-1.133,0.206],
+ zishi:[19,101,1.5708,0.207],
+ museum:[35.31,136,1.5708,0.227],
+ law:[4,146.026,3.14159,0.248],
+ lawEast:[68.734,160.142,2.871,0.298],
+ arch:[0.228,-123.8,-3.129,0.119],
+ west:[-135,-110,1.5708,0.04],
+ south:[-45,194.53,0,0.05],
+ red:[40,-102,0,0.171],
+ zun:[100.139,-24.009,0.517,0.037,0.432],
+ zunBridge:[95.213,-24.853,1.524,-0.077],
+ yunxiu:[-80.445,-113.819,-2.912,0.357],
+ mainPost:[-94.619,-103.223,3.097,-0.031],
+ westBank:[-99.807,-105.808,-3.047,0.051],
+ yueyi:[-60.878,-70,0.3626,0.2803],
+ xiarun:[30.93,-70.31,0.596,0.188],
+ qiuyun:[57.711,-109.158,2.916,0.18],
+ chunhui:[77.183,-112.016,2.942,0.168],
+ mainLecture:[15.697,-150.975,1.567,0.126],
+ taoran:[-34.5825,-111.4515,-0.4366,0.1269],
+ res:[12,-109.612,2.738,0.167],
+ rixin:[1.026,-82.173,-1.283,0.256],
+ lanxiu:[-67.818,-37.625,-1.691,0.357],
+ jingyun:[-63.697,-5.472,-1.665,0.135],
+ singleHome:[-98.991,48.899,2.7596,0.3301],
+ press:[111.265,100.484,-1.593,0.235],
+ pureWater:[91,82.163,-0.6234,0.3402],
+ optics:[95.1859,142.835,1.583,0.2228],
+ fengming:[104.95,-166.267,-2.33,0.223],
+ greenHouse:[70.815,-130.981,1.574,0.258],
+ longquan:[-50.817,-38.833,-1.569,-0.094],
+ north:[-46.28,-680.331,3.12959,0.089],
+ science:[-46,-654,3.14159,0.194],
+ jingwen:[85.846,-593.158,-1.529,0.146],
+ qian4:[66.819,-566.659,0.251,0.161],
+ qian3:[105.708,-570.158,-2.2282,0.3208],
+ teacher:[36.5,-524.61,1.203,0.35],
+ grad0:[48.91,-504.61,1.239,0.251],
+ grad1:[49.072,-486.999,1.084,0.218],
+ main7:[-58.606,-537.928,2.8208,0.2133],
+ zongheng:[-33.52,-440.57,-0.387,0.297],
+ fangta:[-113,-425,0.282,0.183],
+ new5:[-158.37,-484.11,3.065,0.255],
+ b15:[-137.784,-411.72,-0.867,0.382],
+ b14:[-131.07,-386.311,-0.895,0.28],
+ b13:[-129.826,-391.25,-2.602,0.226],
+ kindergarten:[-101.771,-369.829,0,0.207],
+ pagoda:[-46,-365.518,0,0.242],
+ dining:[52.497,-453.223,1.603,0.253],
+ mainBath:[51.44,-418.94,2.241,0.17],
+ mainBall:[4.168,-403.866,1.5708,0.042],
+ gradCourt:[24.076,-467.218,1.187,0.145],
+ yiyuan:[-52.3,-318.97,0.414,0.412],
+ boyuan:[59.66,-319.912,0.666,0.272],
+ laser:[-106,-316.546,-0.03,0.275],
+ sport:[-148,-304,-0.154,0.284],
+ electron:[-134,-240,-0.974,0.165],
+ eng:[-128,-229,-1.571,0.195],
+ zhi:[-64,-268,0,0.29],
+ fourthRoom:[-23,-264,-0.897,0.187],
+ hongyuan:[-62.704,-265.862,3.14159,0.165],
+ sportsOffice:[-116.84,-234.34,2.764,0.236],
+ yifu:[9.774,-182.467,-1.562,0.148],
+ hill:[22.36,-283.125,1.327,0.123],
+ cun:[13.65,-232,1.5708,0.201],
+ lib:[12,-182,1.5708,0.277],
+ xyInn:[103.376,-298.782,2.067,0.153],
+ chong:[-49.024,-109.834,0,0.166],
+ jxHall:[-72.92,-111.1,-0.637,0.246],
+ b10:[-328.24,-277,0.704,0.39],
+ b9:[-341.245,-254,-0.783,0.342],
+ b16:[-155.386,-143.05,-0.545,0.238],
+ b17:[-213.477,-169.489,-2.478,0.207],
+ changyi:[-266.024,-229,-0.633,0.254],
+ changyue:[-269,-199,-0.367,0.282],
+ boxue:[-183.42,-114,-0.68,0.312],
+ bosi:[-146,-114,-0.626,0.269],
+ bojiao:[-237.832,-114,2.127,0.193],
+ boxi:[-159.6,-75.628,-0.243,0.212],
+ ling:[604.132,38,-1.5708,0.47],
+ lingPlaza:[667.281,38.109,-1.5708,0.205],
+ lotus:[534.31,91.89,1.5708,0.049,0.283],
+ field:[556.467,-59.182,-1.569,0.113],
+ gym:[697,-37,0.281,0.233],
+ pool:[634.2,-45,0.634,0.361],
+ eastlib:[705.957,44.63,0.015,0.223],
+ wensi:[621.354,105.539,3.132,0.311],
+ finance:[671.439,42.547,-2.348,0.302],
+ eastgate:[737.5,38,1.5708,0.062],
+ eastStudy:[714.81,102.617,3.021,0.337],
+ clinic:[273.128,-108.788,2.448,0.275],
+ energy:[320.7329,-20.1112,-1.1936,0.173],
+ logistics:[258.183,41.926,-0.744,0.2822],
+ logistics2:[310.27,45.451,-0.246,0.299],
+ bank:[344.392,42.055,0.096,0.099],
+ market:[415.741,24.832,-1.596,0.144],
+ eastBath:[414.12,-102.65,-1.399,0.151],
+ e7:[418,-88.34,-1.529,0.289],
+ e5:[415,-71.907,-1.8305,0.2031],
+ e4:[413.81,-34.457,-2.021,0.221],
+ eDorm:[456.426,-79.961,-0.958,0.299],
+ eHomeov3:[447.872,0.355,-0.463,0.366],
+ eHomeov2:[488.137,-2.006,-0.427,0.403],
+ eHomeov1:[421.378,37.461,0.508,0.337],
+ eHome9:[461.443,34.779,0.627,0.287],
+ east21:[366,85.713,0.9377,0.3931],
+ east22:[426.143,118.063,-1.0196,0.3666],
+ eastFaculty:[457.968,48.74,1.913,0.381],
+ eDorm15:[331.125,53.896,-2.114,0.144,3.087],
+ eDorm13:[255.919,100.547,-0.411,0.414],
+ eDorm12:[232.467,113.096,1.246,0.187],
+ eDorm11:[231.062,138.612,1.237,0.224],
+ eDorm10:[251.508,177.733,0.013,0.231],
+ eDorm5:[292.626,98.698,-0.178,0.336],
+ eDorm6:[290.813,91.463,-3.095,0.361],
+ eDorm7:[272,152.782,0.9153,0.3273],
+ eDorm8:[271.321,179.137,1.018,0.393],
+ eHome19:[365.667,162.193,-0.838,0.432],
+ eHome20:[365.97,162.208,-2.282,0.387],
+ nGym:[350.773,-908.711,0.021,0.211],
+ nfield:[346,-775,0,0.062],
+ nWestGate:[247.811,-759,1.567,0.137],
+ nTest:[412.122,-913.463,0.467,0.199],
+ nTrain:[517.279,-915.862,-0.788,0.292],
+ nFour:[514.411,-950.16,0.449,0.313],
+ nSix:[549.283,-950.332,-0.262,0.362],
+ nCourse8:[443.338,-911.284,0.459,0.253],
+ nCourse7:[460.968,-914.112,0.357,0.206],
+ nCourse6:[486.65,-917.297,-0.266,0.243],
+ gong:[365.41,-828.153,1.53,0.258],
+ nElectrical:[617.647,-912,-1.1764,0.2154],
+ nMachine:[568.2176,-873.7431,-0.2681,0.2832],
+ textile:[574.863,-833.229,0.52,0.195],
+ nFood:[523.29,-814.132,1.445,0.264],
+ nMarket:[585.014,-794.035,0.256,0.127],
+ nPost:[605.264,-794.5,-0.322,0.095],
+ nBath:[517.145,-776.246,1.181,0.184],
+ n18:[534.7476,-758.5331,0.7789,0.056],
+ northDorm:[736.488,-904.87,-0.8706,0.2586],
+ nDorm1:[684.356,-868.303,0.727,0.2264],
+ nDorm2:[681.217,-835.93,0.693,0.381],
+ nDorm3:[681.417,-831.578,2.42,0.376],
+ ziqing:[682.64,-833.084,1.562,0.203],
+ nUpper:[639.978,-913.493,0.494,0.283],
+ nDorm4:[655.8208,-882.1255,-0.5588,0.283],
+ nWest:[641.46,-855.509,0.397,0.283],
+ nDorm5:[667.37,-827.37,-1.025,0.299],
+ nDorm6:[639.369,-797.227,0.751,0.283],
+ zhix:[389.246,-714.173,0.333,0.259],
+ nlib:[541.384,-713.893,0.322,0.329],
+ ngate:[396,-652.1,0.089,0.035],
+ silk:[339.517,-700.292,2.889,0.218],
+ bluePark:[393.418,-686.447,0.999,0.349],
+ north16:[509.794,-692.991,1.4008,0.2847],
+ yiwen:[474.21,-696,1.5708,0.079,0.174],
+ xiasi:[547.936,-676.024,2.736,0.253],
+ yiyang:[619.609,-621.442,-1.156,0.249],
+ nHall:[565.131,-604.76,-0.011,0.207],
+ // 独墅湖
+ bing:[0,-94,0,0.21],
+ dGate:[-14.2,-331.1,3.092,0.034],
+ dArch:[104,-154,1.5708,0.201],
+ dGreen:[-4.274,-69.551,0.12,-0.0407],
+ medicine501:[30.874,-232.47,2.648,0.068],
+ lecture502:[-31.548,-232.549,-2.742,0.064],
+ public:[115.694,-97.946,-1.0306,0.375],
+ public304:[139,-104.366,-0.6807,0.481],
+ dClock:[56.51,-55.1,0.351,0.486],
+ water:[203,-127,-1.401,-0.0409],
+ dFood:[281.12,-140.8,-1.022,0.17],
+ dOne:[356.46,-151.278,-1.626,0.26],
+ dEast1:[375.451,-155.4,-1.432,0.084],
+ dHome209:[275.879,-273.201,-1.734,0.149],
+ dHome208:[257.122,-243.501,-0.679,0.3936],
+ dDorm:[260.125,-249.431,-2.5116,0.3254],
+ dHome204:[277.501,-105.15,-1.713,0.112],
+ dHome202:[284.83,-52.704,-1.659,0.14],
+ dHome201:[258.988,-8.979,-0.5372,0.2524],
+ dHome109:[350.2,-280.03,-1.172,0.273],
+ dHome108:[304.613,-237.64,0.382,0.3513],
+ dHome107:[319.038,-251.467,-2.831,0.337],
+ dHome106:[294.574,-174.698,0.6438,0.2748],
+ dHome104:[333.472,-132.986,-2.396,0.353],
+ dHome103:[281.419,-94.376,1.34,0.108],
+ dHome102:[282.04,-43.976,1.356,0.092],
+ dHome101:[334.99,-13.881,-0.6652,0.2635],
+ dNorthBall:[174.137,-260.839,-0.479,0.091],
+ d912:[-267.49,-144.097,0.1428,0.4359],
+ dAnimal903:[-276.759,-244.506,0.2736,0.2753],
+ dAnimal904:[-241.772,-257.496,0.2736,0.1516],
+ dAnimal905:[-257.17,-307,2.497,0.3102],
+ silkworm:[-239.249,-218.372,-0.6162,0.2584],
+ bio705:[-186.545,-228.866,1.7672,0.3717],
+ bio701:[-61.725,-152.397,-0.8704,0.345],
+ publicAff:[-81.091,-159.623,-2.2496,0.2904],
+ piano:[-182.33,33.384,-0.542,0.063],
+ dSouth:[-150.362,69.78,-0.36,0.053],
+ experts:[-357,18.81,1.364,0.243],
+ dTeacher0:[-247,17.458,-1.9943,0.2277],
+ dTeacher1:[-245.7185,-0.4539,-1.4974,0.28],
+ dTeacher2:[-249.137,-23.1,-1.48,0.21],
+ dPitch:[-275.311,-114.742,-1.379,0.077],
+ dGate2:[-151.71,68.4,2.783,0.062],
+ liberal:[-195.132,174.29,-1.711,0.205],
+ media:[-218,101.092,-2.3646,0.2705],
+ literature:[-207.064,162.64,0.741,0.25],
+ artsClock:[-192.077,197.56,0.631,0.296],
+ yunxuan0:[-64,155,0.032,0.351],
+ yunxuan1:[-77.598,66.573,2.9438,0.2606],
+ pharm:[-53.371,114,-1.5708,0.2586],
+ goldBiz:[63,80,-0.17,0.35],
+ goldschool:[40.71,116.046,2.2942,0.2846],
+ goldOne:[37.645,203.865,0.196,0.347],
+ arena:[186.7973,152.8755,-0.0556,0.2568],
+ sports:[238,87.241,0.714,0.3025],
+ dBall:[284.231,140.832,-1.305,0.066],
+ dCanteen:[335.995,139.39,0.1,0.277],
+ seven:[175,146.462,3.1416,0.3882],
+ dHomeA07:[306.71,40.465,1.056,0.28],
+ dHomeA06:[307.987,26.223,2.177,0.29],
+ dHomeA04:[306.898,178.519,1.085,0.241],
+ dHomeA03:[306.812,169.899,2.084,0.204],
+ dHomeA02:[305.461,228.599,1.005,0.221],
+ dHomeA01:[307.11,218.309,2.151,0.242],
+ dHomeB04:[237.482,182,1.096,0.252],
+ dHomeB03:[236.634,167.248,2.107,0.244],
+ southDorm:[235.64,229.78,1.01,0.213],
+ dHomeB01:[236.81,219.1,2.04,0.277],
+ dHomeB06:[198.897,229.531,-1.032,0.246],
+ dHomeB05:[199.51,216.986,-2.062,0.244],
+ dEast:[389.17,148.47,-1.54,0.112],
+ dWest:[-350.336,223.46,1.692,0.084],
+ storeHall:[-236,261,-2.069,0.356],
+ dBlue:[-57.58,173.26,-0.861,0.11],
+ // 阳澄湖
+ yGate:[-322,-19,1.833,0.186],
+ ylib:[-76,-6,1.5708,0.08],
+ yMain:[-242,-18,0,0.181],
+ yOne:[-51.835,-29.17,-0.859,0.132],
+ yTwo:[-66.91,56.85,-1.604,0.201],
+ traffic:[100.68,-180.631,0.006,0.244],
+ machine:[141.023,-129.187,0.9758,0.2964],
+ train:[201,-150,1.015,0.254],
+ yField:[-243.127,122.031,-3.021,0.085],
+ yC1:[-132.7,144.85,-1.473,0.286],
+ yC2:[122.591,188.2,0.083,0.292],
+ yDorm0:[-131.31,145.103,1.157,0.412],
+ yDorm1:[19.445,126.36,-1.556,0.404],
+ yDorm2:[-144.02,164.04,1.577,0.37],
+ yDorm3:[6.89,185.22,-1.181,0.383],
+ yDorm4:[-206.798,200,1.567,0.362],
+ yDorm:[-140.63,199.727,1.535,0.345],
+ yDorm6:[6.323,199.66,-1.565,0.226],
+ yDorm7:[-272.563,229.74,1.611,0.369],
+ yDorm8:[-204.841,229.882,1.637,0.367],
+ yDorm9:[-60.338,242.724,-1.221,0.302],
+ yDorm10:[14.146,224.573,-1.737,0.335],
+ yCourts:[64.776,215.37,-1.307,0.074],
+ // 未来
+ fGate:[277.901,0,-1.5708,0.113],
+ fArch:[253.036,0,-1.5708,0.242],
+ futureCenter:[225,0,-1.5708,0.316],
+ innov:[122.95,-16.98,2.7304,0.481],
+ arcade:[187.393,36.916,-0.641,0.093],
+ teach:[213,16,2.987,0.254],
+ fFood:[182.489,187.834,-0.4046,0.1772],
+ fField:[249.817,280.321,0.025,0.107],
+ fFlat1:[86,311,0,0.303],
+ fdorm:[211.68,273,-1.571,0.245],
+ fFlat3:[211.68,205,-1.571,0.237],
+ fFlat4:[151,-102,0,0.308],
+ fNewDorm:[204,-168,0,0.301],
+ fFlat6:[281,-139,-1.571,0.285],
+ fFlat7:[277,-208,-1.897,0.303],
+ fPower:[194,-108.8,0.434,0.11],
+ fTeacher:[10.156,264.824,-0.3812,0.3731],
+ fClinic:[-28.87,306.98,0.553,0.242],
+ fLib:[-101,-66,-0.9954,0.409],
+ fStudy:[-101,-66,0.9766,0.403],
+ fLab:[-100,76,2.096,0.367],
+ meeting:[-117,-1,-2.945,0.31],
+ hallway:[-141,1,1.607,0.256],
+ newClock:[-79.525,254.431,0.897,0.45],
+ fgate:[-61.671,305.27,-0.116,0.134],
+ fStudent:[-134,-222,-0.788,0.326],
+ academy:[-295,-262,1.54,0.392],
+ westMeal:[-215,-176,0.535,0.264],
+ electric:[-117,-306,1.973,0.216],
+ fAdmin:[-101,75,-2.0956,0.3891],
+ fTechOffice:[-189,-114,-0.8,0.401],
+ fTechNorth:[-113,-114,-0.985,0.328],
+ fTechWest:[-180,-61,-2.258,0.44],
+ fMaterialWest:[-180,66,-0.864,0.438],
+ fMaterialOffice:[-182,119,-2.097,0.361],
+ fMaterialLab:[-102,120,-1.989,0.391],
+ fBusinessLab:[-95,121,2.015,0.378],
+ fBusinessOffice:[-23,96,2.13,0.39],
+ fDesign:[-23,-113,-0.91,0.407],
+ fInnovationN:[-23,-15,1.052,0.395],
+ fInnovationS:[-23,17,2.246,0.389],
+}
 function streetStart(id=''){
  let p=by[id],best=null,score=Infinity
  if(!p){
   let [x,z,yaw,pitch]=starts[site]
   return {x,z,y:stepLevel(x,z,0)??0,yaw,pitch}
  }
- if(!site&&['b13','b14','b15'].includes(id)){
-  let z=({b13:-367,b14:-388,b15:-410.25})[id]
-  // The number plates face the east path. Look northwest from each gap.
-  return {x:-125,z,y:0,yaw:-1.02,pitch:.314}
- }
  if(id==='bridge'){
   let [x,z]=p.entry
   return {x,z,y:bridgeLevel(x,z,null),yaw:-1.668,pitch:-.127}
  }
- if(id==='arch')return {x:0,z:-135,y:0,yaw:PI,pitch:.205}
- if(id==='clock')return {x:1,z:72,y:0,yaw:-.016,pitch:.26}
- if(id==='bing')return {x:0,z:-94,y:0,yaw:0,pitch:.21}
- if(id==='ylib')return {x:-76,z:-6,y:0,yaw:H,pitch:.08}
- if(id==='green')return {x:0,z:136,y:0,yaw:0,pitch:.048}
- if(id==='lib')return {x:12,z:-182,y:0,yaw:H,pitch:.277}
- if(id==='red')return {x:40,z:-102,y:0,yaw:0,pitch:.171}
- if(id==='cun')return {x:12,z:-232,y:0,yaw:H,pitch:.202}
- if(id==='science')return {x:-46,z:-654,y:0,yaw:PI,pitch:.194}
- if(id==='jing')return {x:-25,z:45,y:0,yaw:-1.66,pitch:.287}
- if(id==='ge'||id==='weig'||id==='zishi')return {x:p.x>0?19:-19,z:p.z,y:0,yaw:p.x>0?H:-H,pitch:.207}
- if(id==='museum')return {x:37,z:134,y:0,yaw:1.682,pitch:.254}
- if(id==='law')return {x:4,z:134,y:0,yaw:PI,pitch:.219}
- if(id==='nfield')return {x:346,z:-775,y:0,yaw:0,pitch:.062}
- if(id==='nFood')return {x:555,z:-790,y:0,yaw:-.008,pitch:.224}
- if(id==='seven')return {x:175,z:144,y:0,yaw:PI,pitch:.31}
- if(id==='newClock')return {x:10,z:172,y:0,yaw:.32,pitch:.471}
- if(id==='eastlib')return {x:699,z:45,y:0,yaw:.285,pitch:.223}
- if(id==='yifu')return {x:-16,z:-182,y:0,yaw:-1.554,pitch:.256}
- if(id==='nlib')return {x:538,z:-709,y:0,yaw:.356,pitch:.335}
- if(id==='arena')return {x:184,z:153,y:0,yaw:0,pitch:.21}
- if(id==='dining')return {x:42,z:-449,y:0,yaw:1.445,pitch:.215}
- if(id==='dClock')return {x:41,z:-55,y:0,yaw:1.46,pitch:.455}
- if(id==='dFood')return {x:192.7,z:-149,y:0,yaw:1.68,pitch:.457}
- if(id==='dCanteen')return {x:301,z:118,y:0,yaw:1.32,pitch:.311}
- if(id==='dOne')return {x:311,z:-121,y:0,yaw:.16,pitch:.302}
- if(id==='sports')return {x:270,z:90,y:0,yaw:.039,pitch:.211}
- if(id==='goldschool')return {x:32,z:115,y:0,yaw:1.27,pitch:.25}
- if(id==='goldBiz')return {x:63,z:80,y:0,yaw:-.17,pitch:.35}
- if(id==='dArch')return {x:104,z:-154,y:0,yaw:H,pitch:.201}
- if(id==='fangta')return {x:-113,z:-425,y:0,yaw:.282,pitch:.183}
- if(id==='pagoda')return {x:-46,z:-362,y:0,yaw:0,pitch:.225}
- if(id==='finance')return {x:638,z:34,y:0,yaw:PI,pitch:.239}
- if(id==='gym')return {x:697,z:-37,y:0,yaw:.281,pitch:.233}
- if(id==='hongyuan')return {x:-63,z:-204,y:0,yaw:0,pitch:.302}
- if(id==='zhi')return {x:-62,z:-260,y:0,yaw:-.093,pitch:.409}
- if(id==='e4')return {x:419,z:-25.7,y:0,yaw:-1.432,pitch:.306}
- if(id==='e5')return {x:416.7,z:-63,y:0,yaw:-1.629,pitch:.248}
- if(id==='e7')return {x:418,z:-94,y:0,yaw:-1.529,pitch:.289}
- if(id==='experts')return {x:-363,z:35,y:0,yaw:H,pitch:.269}
- if(id==='dTeacher2')return {x:-246,z:-5,y:0,yaw:-1.064,pitch:.309}
- if(id==='train')return {x:201,z:-150,y:0,yaw:1.015,pitch:.254}
- if(id==='laser')return {x:-110,z:-319,y:0,yaw:.28,pitch:.341}
- if(id==='sport')return {x:-148,z:-304,y:0,yaw:-.154,pitch:.284}
- if(id==='boyuan')return {x:63,z:-319,y:0,yaw:.28,pitch:.34}
- if(id==='yiyuan')return {x:-53,z:-363,y:0,yaw:2.76,pitch:.37}
- if(id==='yGate')return {x:-322,z:-19,y:0,yaw:1.833,pitch:.186}
- if(id==='fFood')return {x:179,z:177,y:0,yaw:-.469,pitch:.333}
- if(id==='westMeal')return {x:-239,z:-185,y:0,yaw:.583,pitch:.328}
- if(id==='pharm')return {x:-30,z:115,y:0,yaw:-1.73,pitch:.272}
- if(id==='xiarun')return {x:45,z:-105,y:0,yaw:-3.018,pitch:.328}
- if(id==='dHome101')return {x:292,z:-23.6,y:0,yaw:1.128,pitch:.395}
- if(id==='yMain')return {x:-242,z:-18,y:0,yaw:0,pitch:.181}
- if(id==='yC1')return {x:-128,z:141,y:0,yaw:-H,pitch:.185}
- if(id==='yOne')return {x:-61,z:-9,y:0,yaw:-.645,pitch:.232}
- if(id==='yTwo')return {x:-115,z:8,y:0,yaw:-2.95,pitch:.223}
- if(id==='meeting')return {x:-117,z:-2,y:0,yaw:-2.816,pitch:.352}
- if(id==='fStudy')return {x:-73,z:-66,y:0,yaw:.666,pitch:.384}
- if(id==='fAdmin')return {x:-123,z:75,y:0,yaw:-2.3,pitch:.379}
- if(id==='fLib')return {x:-158,z:-65,y:0,yaw:.602,pitch:.377}
- if(id==='fArch')return {x:288,z:0,y:0,yaw:-H,pitch:.233}
- if(id==='futureCenter'||id==='innov')return {x:225,z:0,y:0,yaw:-H,pitch:.316}
- if(id==='arcade')return {x:210,z:-32,y:0,yaw:-1.03,pitch:.225}
- if(id==='teach')return {x:213,z:16,y:0,yaw:2.987,pitch:.254}
- if(id==='fdorm')return {x:172,z:235,y:0,yaw:2.99,pitch:.32}
+ const arrival=campusArrivals[id]
+ if(arrival){
+  const [x,z,yaw,pitch,y=0]=arrival
+  // An edited shore or entrance can invalidate an older viewpoint.
+  const surface=stepLevel(x,z,y)
+  if(surface!=null&&abs(surface-y)<.35&&!cameraBlock(x,z,surface+2.4,.34))return {x,z,y:surface,yaw,pitch}
+ }
  let from=nav.nodes[p.node],target=clamp(max(p.size*.414,p.h*1.4),27,115)
  function consider(x,z,y,extra){
   let range=hypot(x-p.x,z-p.z),cost=hypot(x-from.x,z-from.z)*.39+abs(target-range)+extra

@@ -16,7 +16,6 @@ function residence(w=36,d=12,f=5,c='ivory',o={}){
   return hallResidence(w,d,f,/^dHome1/.test(id)?'eastHall':'westHall',o)
  }
  if(site===2)return hallResidence(w,d,f,/^yDorm[0-3]$/.test(id)?'canal':'southCourt',o)
- if(id==='new5')return hallResidence(w,d,4,'newFive',o)
  if(/^b1[345]$/.test(id))return hallResidence(w,d,4,'gardenCourt',o)
  if(id==='qian4'||id==='jingwen')return hallResidence(w,d,f,id==='qian4'?'gallery':'qianZhuang',o)
  if(id==='main7'||id==='qian3'||id.startsWith('grad'))return hallResidence(w,d,f,id==='main7'?'oldSeven':'graduate',o)

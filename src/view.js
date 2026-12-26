@@ -26,7 +26,7 @@ function offsetPose(v){
 function maxField(){return max((site?1080:1630)*D/W,site?990:1470)*1.34}
 function limitPose(p){
  let {cx,cz}=current
- p.span=clamp(p.span,34,maxField());p.elev=clamp(p.elev,.155,1.5699)
+ p.span=clamp(p.span,13.9,maxField());p.elev=clamp(p.elev,.155,1.5699)
  p.x=clamp(p.x,cx-(site?600:865),cx+(site?600:865));p.z=clamp(p.z,cz-(site?560:848),cz+(site?560:848))
  return p
 }

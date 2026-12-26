@@ -120,8 +120,16 @@ function actor(type,path,speed,fn,offset=ran(),lane=0){
 function setupLife(){
  actors=[];let original=boxes;boxes=[]
  for(let [x,z,y,m] of flags)actor('flag',[[x,z,y],[x+.01,z,y]],0,()=>{
-  for(let j=0;j<9;j++)B(-m*(j+.48)*.95,0,-m*5.3,m,.32,m*5.2,j%3?0xe64629:0xd63c23,8)
-  B(-m*1.62,.19,-m*1.8,.8,.22,.89,0xffde70,4)
+  // 每个色块与所在的布条一起摆动。旗杆一侧固定，外侧幅度较大。
+  const unit=m*.281
+  for(let j=0;j<30;j++)B(-unit*(j+.5),0,-unit*20,unit+.005,.113,unit*20,j%4===1?0xe23824:0xe33d26,8)
+  const star=['00100','00100','11111','01110','01010']
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++)if(star[i][j]==='1')
+   B(-unit*(j+3.5),0,-unit*(i+3.5),unit+.004,.126,unit+.003,0xffd754,8)
+  for(let [a,b] of [[10,2],[12,4],[12,7],[10,9]]){
+   B(-unit*a,0,-unit*b,unit*1.9,.124,unit*.84,0xffd754,8)
+   B(-unit*a,0,-unit*(b+.47),unit*.8,.127,unit*1.74,0xffd754,8)
+  }
  })
  let buses=[
   [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,165]],[[201,-639],[201,-165],[205,-132],[205,154]]],
@@ -141,7 +149,7 @@ function setupLife(){
  }
  if(!site){
   let fly=roads.filter(r=>r.deck&&!r.stairs).map(r=>r.ps.map(([x,z],i)=>[x,z,r.deck[i]]))
-  for(let k=0;k<5;k++)actor('walk',[[92,102,.04],...fly[0],...fly[1].slice(1),[307,53.1,.04]],2.76,()=>passenger('walk'),k*.196,.92)
+  for(let k=0;k<5;k++)actor('walk',[[92,102,.04],...fly[0],...fly[1].slice(1),[394.6,45.454,.04]],2.76,()=>passenger('walk'),k*.196,.92)
  }
  dynamicBoxes=boxes
  moving=blocksMesh(boxes);moving.layers.set(1);world.add(moving);boxes=original
@@ -172,7 +180,7 @@ function life(t){
    let i=(j-o.st)/11,x=arr[j],z=arr[j+1],y=arr[j+2],sx=arr[j+3],sz=arr[j+4],sy=arr[j+5]
    if(walk&&i>=12&&skyType!==2){sx=sz=sy=.0001;y=-1}
    if(walk&&(i===10||i===11))z+=(i===10?.35:-.35)*sin(t*o.speed*3.44)
-   if(flag){z+=.93*sin(t*4.84+x*.69)*min(1,-x*.25);y+=.43*sin(t*3.9+x*.76)}
+   if(flag){let amp=min(1,-x*.227);z+=.26*sin(t*3.4+x*1.484)*amp;y+=.114*sin(t*3.12+x*1.221)*amp}
    let r=arr[j+9]+a,cs=cos(r),sn=sin(r)
    mat4.set(sx*cs,0,sz*sn,u+c*x+b*z, 0,sy,0,h+y, -sx*sn,0,sz*cs,w-b*x+c*z, 0,0,0,1)
    moving.setMatrixAt(j/11,mat4)

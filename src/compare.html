@@ -99,7 +99,7 @@ article{padding:7px;border-radius:12px}.title{margin:2px 2px 9px;gap:6px}h1{font
    <path fill="#184f46" d="M6 33h2v-2h4v2h2v9H6zM17 33h2v-2h4v2h2v9h-8zM28 33h2v-2h4v2h2v9h-8zM39 33h2v-2h4v2h2v9h-8zM25 0h2v7h-2z"/>
    <path fill="#eb6044" d="M27 0h8v4h-8z"/><path fill="#fff1c4" d="M23 11h6v1h1v6h-1v1h-6v-1h-1v-6h1z"/><path fill="#225348" d="M25 12h2v3h2v1h-4z"/>
   </svg>
-  <div>苏大建筑改造对比<small>苏州大学像素地图</small></div>
+  <div>苏大建筑改造对比<small>前两版存档 · 苏州大学像素地图</small></div>
  </div>
  <a id="enter" class="map" href="./" target="_blank" rel="noopener">在地图中查看<svg viewBox="0 0 18 18"><path d="M3 15 15 3M4 3h11v11"/></svg></a>
 </header>
@@ -126,7 +126,7 @@ article{padding:7px;border-radius:12px}.title{margin:2px 2px 9px;gap:6px}h1{font
  </article>
  <aside aria-label="建筑列表"><div id="list"></div></aside>
 </div>
-<footer><span>拖动白线比较同一机位的两版画面，或用方向键切换建筑。建筑为像素化示意。</span><a id="walk" target="_blank" rel="noopener" href="./">步行到这里 ↗</a></footer>
+<footer><a id="latest" href="./atlas.html">查看新版建筑图册 ↗</a><a id="walk" target="_blank" rel="noopener" href="./">步行到这里 ↗</a></footer>
 </main>
 <script>
 const data={{comparisons.json}}
@@ -172,6 +172,7 @@ function view(it,hash=true){
  by('num').textContent=String(shown.indexOf(it)+1).padStart(2,'0')+' / '+shown.length
  by('before').src=it.a;by('after').src=it.b
  by('before').alt=it.name+'改造前';by('after').alt=it.name+'改造后'
+ by('latest').href='./atlas.html#'+it.atlas
  by('enter').href=mapURL+'#'+it.path
  by('walk').href=mapURL+'#'+it.path+'/walk'
  const thumb=list.children[shown.indexOf(it)]

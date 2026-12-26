@@ -1,14 +1,24 @@
 # 苏州大学像素地图
 
-[打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [建筑改造对比](https://avaricezhao.github.io/suda-pixel-map/compare.html) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
+[打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [逐栋看建筑与依据](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
 
-从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 305 处建筑、校门、运动场和景观。
+从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 354 处建筑、校门、运动场和景观。
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从鸿远楼看起
+
+[查看改造前后](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [看看楼下](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/walk) · [到地图里走一走](https://avaricezhao.github.io/suda-pixel-map/#tcz/hongyuan/walk) · [从致远楼走向鸿远楼，34 秒视频](https://avaricezhao.github.io/suda-pixel-map/hongyuan.mp4)
+
+鸿远楼原先的两翼是五层白墙和红色坡顶。对照[校园全景里的北门](https://map.baidu.com/#panoid=09002900121705261150510957H&panotype=street&heading=172.8&pitch=0)、[学校航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)和[物理楼前全景](https://www.jszs.com/360view/szdx/)，改为两侧三层平顶，中间两层覆瓦。站在致远楼前，穿过水杉林，就能看到北门的石门套、台阶和窄坡。灰砖、青绿气窗和空调架参考学校的[《鸿远秋色》](https://www.suda.edu.cn/home/scene/201911/6d51e8cd-689c-4bac-b318-51f86efe8b1e.jsp)。空调的位置和南院门窗是推测。
+
+| [俯视鸿远楼](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan) | [沿外墙步行](https://avaricezhao.github.io/suda-pixel-map/#tcz/hongyuan/walk) |
+| --- | --- |
+| ![鸿远楼及两翼屋面](docs/atlas/hongyuan_b.webp) | ![鸿远楼的窗扇、排水管和楼下的单车](docs/atlas/hongyuan_w.webp) |
+
 ## 走过东吴桥
 
-[站上桥面](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/walk) · [第三人称漫游](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/third) · [比较桥下净空](https://avaricezhao.github.io/suda-pixel-map/compare.html#bridge_moYe) · [观看 27 秒过桥视频](https://avaricezhao.github.io/suda-pixel-map/dongwu-bridge.mp4)
+[站上桥面](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/walk) · [第三人称漫游](https://avaricezhao.github.io/suda-pixel-map/#tcz/bridge/third) · [比较桥下净空](https://avaricezhao.github.io/suda-pixel-map/compare.html#bridge_moYe) · [观看 36 秒过桥视频](https://avaricezhao.github.io/suda-pixel-map/dongwu-bridge.mp4)
 
 从桥面朝钟楼走，可以沿环形引桥下到本部，也可以在斑马线旁转入楼梯。往反方向走，跨过护城河和莫邪路，长坡通往东区。桥面高度按航拍画面估算。视频由地图渲染，步行片段经过加速。
 
@@ -18,20 +28,22 @@
 
 | 校区 | 收录地点 | 片区与地标 |
 | --- | ---: | --- |
-| [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 140 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
-| [独墅湖](https://avaricezhao.github.io/suda-pixel-map/#dsh) | 94 | [一期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~first) · [二期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~second) · [炳麟图书馆](https://avaricezhao.github.io/suda-pixel-map/#dsh/bing) |
-| [阳澄湖](https://avaricezhao.github.io/suda-pixel-map/#ych) | 28 | [教学区](https://avaricezhao.github.io/suda-pixel-map/#ych/~study) · [生活区](https://avaricezhao.github.io/suda-pixel-map/#ych/~halls) |
+| [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 177 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
+| [独墅湖](https://avaricezhao.github.io/suda-pixel-map/#dsh) | 105 | [一期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~first) · [二期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~second) · [炳麟图书馆](https://avaricezhao.github.io/suda-pixel-map/#dsh/bing) |
+| [阳澄湖](https://avaricezhao.github.io/suda-pixel-map/#ych) | 29 | [教学区](https://avaricezhao.github.io/suda-pixel-map/#ych/~study) · [生活区](https://avaricezhao.github.io/suda-pixel-map/#ych/~halls) |
 | [未来](https://avaricezhao.github.io/suda-pixel-map/#wl) | 43 | [西侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~west) · [东侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~east) · [东北公寓](https://avaricezhao.github.io/suda-pixel-map/#wl/~north) |
 
-## 建筑改造对比
+## 逐栋看建筑
 
-[在同一机位比较改造前后](https://avaricezhao.github.io/suda-pixel-map/compare.html)。对比页收录两轮更新的 111 组画面，涉及 83 个地点。拖动白线可以查看立面、庭院和屋顶的变化。可按校区筛选，也能从地点卡的「看改造前后」打开相应对比。两边的画面都由地图渲染。
+在地图的地点卡上点「看模型与依据」，或直接打开[四校区建筑图册](https://avaricezhao.github.io/suda-pixel-map/atlas.html)。每处地点都有俯视和步行画面。可以按楼名、别名或校区查找，打开资料链接，了解照片里能确认什么、哪些地方用了推测。有旧画面的地点还可以拖动分隔线，看模型改前改后的差别。
 
-本轮还可以看[东区第四食堂](https://avaricezhao.github.io/suda-pixel-map/compare.html#e4_door)、[独墅湖专家楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#experts_three)、[阳澄湖济学路双桥](https://avaricezhao.github.io/suda-pixel-map/compare.html#yGate_river)和[未来校区西侧中庭规划示意](https://avaricezhao.github.io/suda-pixel-map/compare.html#fLib_centre)。
-
-| [天赐庄 · 夏润楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#xiarun_snow) | [独墅湖 · 唐楼](https://avaricezhao.github.io/suda-pixel-map/compare.html#storeHall_avenue) |
+| [天赐庄 · 方塔食堂](https://avaricezhao.github.io/suda-pixel-map/atlas.html#fangta) | [独墅湖 · 唐楼](https://avaricezhao.github.io/suda-pixel-map/atlas.html#storeHall) |
 | --- | --- |
-| [![雪后的夏润楼](docs/compare/xiarun_snow_b.webp)](https://avaricezhao.github.io/suda-pixel-map/#tcz/xiarun) | [![唐楼的高层幕墙与报告厅](docs/compare/storeHall_avenue_b.webp)](https://avaricezhao.github.io/suda-pixel-map/#dsh/storeHall) |
+| ![方塔食堂](docs/atlas/fangta_b.webp) | ![唐楼的高层幕墙与报告厅](docs/atlas/storeHall_b.webp) |
+| [阳澄湖 · 图书馆](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ylib) | [未来 · 书院组团](https://avaricezhao.github.io/suda-pixel-map/atlas.html#academy) |
+| ![阳澄湖校区](docs/atlas/ylib_b.webp) | ![书院组团的双院和方窗](docs/atlas/academy_b.webp) |
+
+[早期改造对比存档](https://avaricezhao.github.io/suda-pixel-map/compare.html)保留前两轮的 111 组画面，涉及 83 个地点。图册和对比存档里的画面都由地图渲染，校方原图请从图册里的资料链接打开。
 
 ## 自由步行
 
@@ -70,17 +82,17 @@ npm run build
 - `src/engine.js`、`models.js`、`campus.js`、`heritage.js` 等文件绘制场景。`climate.js` 和 `life.js` 控制天气、光照和校园活动。
 - `src/facade.js`、`old-town.js`、`lakeside.js`、`yangcheng.js`、`wujiang.js` 包含宿舍、食堂和各校区标志建筑的模型与细节。
 - `src/itinerary.js` 生成步行路网。`walk-world.js` 和 `walk.js` 负责碰撞、角色、相机和步行控制。
-- `src/compare.html` 和 `src/comparisons.json` 生成对比页。每处地点选一组画面标为 `primary`，作为地点卡的跳转目标。改造前、改造后和缩略图存放在 `docs/compare/`。
+- `src/atlas.html` 和 `src/atlas.json` 生成建筑图册。缩略图、改造前、改造后及步行画面位于 `docs/atlas/`。早期对比页使用 `src/compare.html`、`src/comparisons.json` 和 `docs/compare/`。
 - `docs/maps/` 中的预渲染图片仅在 WebGL 2 不可用时载入。平面模式支持查找地点、缩放、平移和规划路线。自由步行和旋转需要 WebGL 2。
 - GitHub Pages 发布源为 `main` 分支的 `/docs`。修改源码后请重新构建并一同提交构建产物。
 
 ## 资料与致谢
 
-天赐庄、独墅湖和阳澄湖以校方公布的校区图为主要依据。未来校区参考校方规划图，西侧布局和二期钟楼位置为示意。部分无单独编号的楼以相对方位命名。模型、距离和步行时间均经过简化，实际开放范围和通行路线以校方指引为准。
+四校区的地点和分区以校区手绘图为准，建筑外形对照现场照片、航拍、屋面影像和规划图绘制。未来校区二期保留手绘图的布局，部分地点和新建成的实景有差异。例如西侧食堂在图上位于书院南侧，实景在北侧。部分无单独编号的楼以相对方位命名。模型、距离和步行时间均经过简化，实际开放范围和通行路线以校方指引为准。
 
 - 苏州大学的[校区平面图](https://welcome.suda.edu.cn/_s536/40/fd/c31813a540925/page.psp)、[校园风光](https://www.suda.edu.cn/general_situation/xyfg.jsp)、[苏大航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)与[食在苏大](https://welcome.suda.edu.cn/29353/list.htm)。另参考[未来校区二期报道](https://finance.sina.com.cn/wm/2026-09-18/doc-inisfiii0184403.shtml)。
 - 校园建筑的体量和立面还参考了[三校区航拍](https://www.bilibili.com/video/BV1fz411B7aV/)、[天赐庄图集](https://www.eol.cn/jiangsu/jsgd/202211/t20221103_2253722.shtml)、[方塔食堂](https://sdss.suda.edu.cn/60/5b/c15296a680027/page.htm)、[唐楼项目资料](https://www.suda.edu.cn/ewebeditor/uploadfile/20240701144849801.pdf)、[宿舍修缮范围](https://www.jspwc.com/WxCustomContent/3307.html)、[宿舍竣工照片](https://finance.sina.com.cn/stock/s/2026-10-28/doc-iniwuefy3393017.shtml)和[未来校区一期设计](https://www.gooood.cn/soochow-university-future-campus-phase-1-by-nikken-sekkei-ltd.htm)。没有清晰影像的楼翼、窗距和屋面采用相邻建筑的风格作示意。
-- 部分建筑楼名参考 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。交互灵感来自[复旦大学像素地图](https://fdumap.gicp.fun/#zj)。校园体素模型、图标和角色均由代码绘制。
+- 部分楼名、建筑轮廓与相对位置参考 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。交互灵感来自[复旦大学像素地图](https://fdumap.gicp.fun/#zj)。校园体素模型、图标和角色均由代码绘制。
 
 ## 许可
 

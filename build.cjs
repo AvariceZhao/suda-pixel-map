@@ -5,16 +5,16 @@ const { createHash } = require('node:crypto')
 const esbuild = require('esbuild')
 process.chdir(__dirname)
 const read = file => fs.readFileSync(file,'utf8').trim()
-// Each place card opens one featured view. Keep every other view linkable.
+// Preserve previously shared comparison URLs as an archive.
 const gallery = JSON.parse(read('src/comparisons.json'))
-const comparisonKeys = {}, seen = new Set()
+const legacyKeys = {}, seen = new Set()
 for(const item of gallery){
   const id=item.path.split('/')[1]
   if(!/^[a-zA-Z0-9_]+$/.test(item.key)||seen.has(item.key))throw Error('Invalid comparison '+item.key)
   seen.add(item.key)
   if(item.primary){
-    if(comparisonKeys[id])throw Error('Multiple featured views for '+id)
-    comparisonKeys[id]=item.key
+    if(legacyKeys[id])throw Error('Multiple featured views for '+id)
+    legacyKeys[id]=item.key
   }
   for(const [key,suffix] of [['a','a'],['b','b'],['thumb','t']]){
     item[key]='./compare/'+item.key+'_'+suffix+'.webp'
@@ -25,11 +25,40 @@ for(const item of gallery){
   }
 }
 for(const {path} of gallery){
-  if(!comparisonKeys[path.split('/')[1]])throw Error('No featured view for '+path)
+  if(!legacyKeys[path.split('/')[1]])throw Error('No featured view for '+path)
 }
+// The atlas is the list of current places. A file key may differ from a map ID:
+// eHome研 uses an ASCII stem and fgate must also work alongside fGate on Windows.
+const atlas = JSON.parse(read('src/atlas.json'))
+const comparisonKeys = Object.create(null)
+const atlasKeys = new Set(), atlasPaths = new Set()
+const images = new Set(fs.readdirSync('docs/atlas'))
+for(const item of atlas){
+  const match=/^(?:tcz|dsh|ych|wl)\/([\p{L}\d_]+)$/u.exec(item.path)
+  if(!match||comparisonKeys[match[1]])throw Error('Duplicate or invalid route '+item.path)
+  if(!/^[a-zA-Z0-9_]+$/.test(item.key)||atlasKeys.has(item.key.toLowerCase()))
+    throw Error('Duplicate or invalid atlas file key '+item.key)
+  if(!item.name||!item.note||!item.refs?.length||!/^[FVRPD]$/.test(item.quality)||item.keep&&item.added)
+    throw Error('Incomplete atlas entry '+item.path)
+  for(const [label,url] of item.refs){
+    if(!label||new URL(url).protocol!=='https:')throw Error('Invalid source '+url)
+  }
+  for(const suffix of item.keep?'bwt':'abwt'){
+    const file=item.key+'_'+suffix+'.webp'
+    if(!images.has(file))throw Error('Missing atlas view '+file)
+  }
+  atlasKeys.add(item.key.toLowerCase())
+  atlasPaths.add(item.path)
+  comparisonKeys[match[1]]=item.key
+}
+for(const item of gallery){
+  if(!atlasPaths.has(item.path))throw Error('No atlas page for '+item.path)
+  item.atlas=comparisonKeys[item.path.split('/')[1]]
+}
+const atlasPage=read('src/atlas.html').replace('{{atlas.json}}',()=>JSON.stringify(atlas).replaceAll('<','\\u003c'))
 const comparisonPage=read('src/compare.html').replace('{{comparisons.json}}',()=>JSON.stringify(gallery).replaceAll('<','\\u003c'))
 const modules = [
-  'engine','paper','models','heritage','forest','campus','facade','old-town','lakeside','yangcheng','wujiang',
+  'engine','paper','models','heritage','forest','campus','facade','old-town','tcz-services','tcz-north','lakeside','yangcheng','wujiang',
   'tcz','dsh','ych','future','climate','life',
   'itinerary','view','icons','interface','panels','walk-world','walk','fallback','startup'
 ]
@@ -47,6 +76,7 @@ for(const [key,entry] of Object.entries(poster)){
   if(!/^\d{3}$/.test(key)||!fs.existsSync('docs/'+entry[3]))throw Error('Missing fallback '+key)
 }
 const html=read('src/index.html')
+  .replace('{{placeCount}}',String(atlas.length))
   .replace('</head>','<link rel="license" href="./LICENSE.txt">\n</head>')
   .replace('<style>{{style.css}}</style>','<link rel="stylesheet" href="./app.css?v='+hash(css)+'">')
   .replace('{{static.json}}',JSON.stringify(poster))
@@ -55,7 +85,8 @@ if(html.includes('{{'))throw Error('Unresolved template value')
 fs.mkdirSync('docs',{recursive:true})
 for(const [file,data] of Object.entries({
   'app.css':css,'app.js':js,'index.html':html+'\n','compare.html':comparisonPage+'\n',
+  'atlas.html':atlasPage+'\n',
   'LICENSE.txt':read('LICENSE')+'\n',
   'three.LICENSE.txt':read('node_modules/three/LICENSE')+'\n','.nojekyll':''
 }))fs.writeFileSync(path.join('docs',file),data)
-console.log('Built docs/index.html. JS bundle '+(Buffer.byteLength(js)/1024).toFixed(0)+' KiB.')
+console.log('Built docs/index.html and '+atlas.length+' places in atlas.html. JS bundle '+(Buffer.byteLength(js)/1024).toFixed(0)+' KiB.')

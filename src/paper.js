@@ -13,16 +13,27 @@ function B(x,z,y,w,d,h,c,k=0,v=0,a=0){
  boxes.push(tx,tz,Y+y+h/2,w,d,h,c,k,v,A+a,part)
  if(part>0&&spots[part-1]){let p=spots[part-1];p.peak=max(p.peak,Y+y+h); if(!p.boxes)p.boxes=[];p.boxes.push([tx,tz,Y+y,w*.5,d*.5,h,cos(A+a),sin(A+a)])}
 }
+// Steel braces use the same instance batch as the campus blocks. For these
+// members the value field stores the pitch until we build their matrix.
+const overheadSteel=-1,solarCollector=-2
+function overheadBar(x,z,y,u,v,h,gauge,col){
+ const run=hypot(u-x,v-z),rise=h-y
+ B((x+u)/2,(z+v)/2,(y+h-gauge)/2,hypot(run,rise)+gauge*.5,gauge,gauge,col,overheadSteel,atan2(rise,run),atan2(z-v,u-x))
+}
 function blocksMesh(arr,material=mainMat){
  let count=arr.length/11;if(!count)return
  let geo=new T.BoxGeometry(),tone=new Float32Array(count*4),code=new Float32Array(count*2)
  let mesh=new T.InstancedMesh(geo,material,count)
  for(let j=0,i=0;j<count;j++,i+=11){
   let an=arr[i+9],co=cos(an),si=sin(an),w=arr[i+3],d=arr[i+4],col=arr[i+6]
-  mat4.set(w*co,0,d*si,arr[i], 0,arr[i+5],0,arr[i+2], -w*si,0,d*co,arr[i+1], 0,0,0,1)
+  const solar=arr[i+7]===solarCollector,brace=solar||arr[i+7]===overheadSteel
+  if(brace){
+   const a=cos(arr[i+8]),b=sin(arr[i+8]),h=arr[i+5]
+   mat4.set(w*co*a,-h*co*b,d*si,arr[i], w*b,h*a,0,arr[i+2], -w*si*a,h*si*b,d*co,arr[i+1], 0,0,0,1)
+  }else mat4.set(w*co,0,d*si,arr[i], 0,arr[i+5],0,arr[i+2], -w*si,0,d*co,arr[i+1], 0,0,0,1)
   mesh.setMatrixAt(j,mat4)
-  tone[j*4]=(col>>16)/255;tone[j*4+1]=(col>>8&255)/255;tone[j*4+2]=(col&255)/255;tone[j*4+3]=arr[i+7]
-  code[j*2]=arr[i+10];code[j*2+1]=arr[i+8]
+  tone[j*4]=(col>>16)/255;tone[j*4+1]=(col>>8&255)/255;tone[j*4+2]=(col&255)/255;tone[j*4+3]=solar?31:brace?cornice:arr[i+7]
+  code[j*2]=arr[i+10];code[j*2+1]=brace?0:arr[i+8]
  }
  geo.setAttribute('tone',new T.InstancedBufferAttribute(tone,4))
  geo.setAttribute('code',new T.InstancedBufferAttribute(code,2))

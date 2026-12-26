@@ -11,8 +11,13 @@ function network(){
  function split(seg,u){
   let t=clamp(u,0,1),i=node(...on(seg,t));seg.pts.push([t,i]);return i
  }
- for(let r of roads)for(let j=1;j<r.ps.length;j++){
-  let [x,z]=r.ps[j-1],[a,b]=r.ps[j],y=r.deck?.[j-1]||0,k=r.deck?.[j]||0
+ // Some divided streets have a walkable route offset from the painted centre.
+ const paths=roads.map(r=>r.walkPath?{...r,ps:r.walkPath}:r)
+ for(let r of paths)for(let j=1;j<r.ps.length;j++){
+  // Include the low stone arch at Longquan in the height profile.
+  // It can be climbed directly, so it needs no separate bridge collider.
+  let [x,z]=r.ps[j-1],[a,b]=r.ps[j],profile=r.deck||r.rise
+  let y=profile?.[j-1]||0,k=profile?.[j]||0
   if(hypot(x-a,z-b)<.001)continue
   let seg={x,z,y,b:k,dx:a-x,dz:b-z,pts:[],kind:r.type}
   split(seg,0);split(seg,1);lines.push(seg)
