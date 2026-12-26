@@ -199,7 +199,7 @@
     "cat": "生活",
     "alias": "苏州大学幼儿园 苏大附属幼儿园 岑家祠堂 幼儿园北门",
     "quality": "F",
-    "note": "西侧红砖墙外是铁栏，北侧白门柱与门房对着蓝色圆场，南侧为岑家祠堂。滑梯、轮胎、种植床参考园方照片。墙线综合航拍和现场反馈，门洞宽度、东墙与菜圃位置按照片推定。",
+    "note": "南门有灰瓦花脊、朱红格扇和黑铁门，西面红砖墙外是清荫路。按园方设施照重做蓝色圆场、滑筒、棕榈叶与绳网，旧活动照用于核对树屋和条纹铺地。两组照片年代不同，树冠遮住的东墙、花架尺寸和种植床的位置是估计值。",
     "refs": [
       [
         "园方 · 蓝色圆场、菜圃与攀爬网",
@@ -208,6 +208,22 @@
       [
         "校方航拍 · 48.16、35.96 秒",
         "https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm"
+      ],
+      [
+        "苏大时景 · 苏大幼儿园",
+        "https://www.suda.edu.cn/home/scene/201806/77edc849-f5fe-41e3-92d7-70b47bfaf841.jsp"
+      ],
+      [
+        "苏大时景 · 方塔和祠堂",
+        "https://www.suda.edu.cn/home/scene/201611/3cd33fe9-2c7b-4968-b991-7c6af2bbdd84.jsp"
+      ],
+      [
+        "园方 · 操场边的木屋、钢管攀爬网与树池（旧场地）",
+        "https://yey.suda.edu.cn/af/69/c21398a438121/page.htm"
+      ],
+      [
+        "园方 · 祠堂内院、教学楼墙面与操场侧景",
+        "https://yey.suda.edu.cn/af/02/c21398a438018/page.htm"
       ],
       [
         "园方 · 门房、黑铁门与白门柱",
@@ -234,12 +250,8 @@
         "https://map.baidu.com/#panoid=09002900121705261133506937H&panotype=street&heading=188.11&pitch=0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002900121705261133506937H"
       ],
       [
-        "苏大时景 · 苏大幼儿园",
-        "https://www.suda.edu.cn/home/scene/201806/77edc849-f5fe-41e3-92d7-70b47bfaf841.jsp"
-      ],
-      [
-        "苏大时景 · 方塔和祠堂",
-        "https://www.suda.edu.cn/home/scene/201611/3cd33fe9-2c7b-4968-b991-7c6af2bbdd84.jsp"
+        "卫星图 · 幼儿园屋面与西侧三排宿舍",
+        "https://www.google.com/maps/@31.308746,120.635133,183m/data=!3m1!1e3"
       ],
       [
         "园方 · 园舍介绍",
@@ -295,6 +307,26 @@
         "南门",
         "p5",
         "v5"
+      ],
+      [
+        "木屋",
+        "p6",
+        "v6"
+      ],
+      [
+        "白木滑梯",
+        "p7",
+        "v7"
+      ],
+      [
+        "内院",
+        "p8",
+        "v8"
+      ],
+      [
+        "绳网与草亭",
+        "p9",
+        "v9"
       ]
     ],
     "added": true
@@ -1847,16 +1879,37 @@
     "zone": "独墅湖 · 二期",
     "cat": "教学",
     "alias": "金螳螂商学院 商学院",
-    "quality": "V",
-    "note": "依学校航拍调整两翼伸出深度。左右各四扇通高拱窗、正门和设备露台取自南面，背立面为推定。",
+    "quality": "F",
+    "note": "实拍能辨红木色双扇门、门边四格小窗和白石拱内的扇形窗棂。南面两翼各四扇长窗，拱顶下有红砖和白色花饰。双扶手前阶外的弧栏、花钵、伞架和东翼屋面风管按航拍缩放。北面窗列、沟宽与种植间距估计。",
     "refs": [
       [
-        "校方航拍 · 126、120 秒",
+        "CIID 室内设计网《苏州金螳螂商学院》实拍",
+        "https://www.ciid.com.cn/news/news_info?article_id=3736"
+      ],
+      [
+        "校方航拍 · 128.5、126、120 秒",
         "https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm"
       ],
       [
         "平面轮廓",
         "https://www.openstreetmap.org/way/1047417528"
+      ]
+    ],
+    "street": [
+      [
+        "拱门",
+        "p1",
+        "v1"
+      ],
+      [
+        "半圆花坛",
+        "p2",
+        "v2"
+      ],
+      [
+        "侧翼高窗",
+        "p3",
+        "v3"
       ]
     ]
   },
@@ -4809,24 +4862,64 @@
     "zone": "东区",
     "cat": "生活",
     "alias": "苏州大学医院 医疗点 校医务室",
-    "quality": "V",
-    "note": "航拍里能辨认白墙、灰坡屋面和北翼东端的五列窗。两处门廊参考 2010 年体检照，原文提到两个校区，照片地点和门的朝向未单独确认。附楼细节推定。",
+    "quality": "F",
+    "note": "公交亭后方可见主楼北面三段挑板。桥西侧白楼按七列窗、外开扇、外机位置与西侧室外梯调整。两幢低屋能看到棕瓦和灰檐，背面、进深及配楼具体用途未确认。西门廊参考早年体检照。",
     "refs": [
       [
-        "新生体检与军训医疗保障工作顺利完成",
-        "https://www.suda.edu.cn/suda_news/sdyw/201009/F47AB688-A5F7-49EC-8C44-052B5E77A2A2.html"
+        "校医院北翼挑窗 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142536131AP&panotype=street&heading=167&pitch=12"
       ],
       [
         "校方航拍 · 77.25、79.56 秒",
         "https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm"
       ],
       [
-        "医院简介",
-        "https://szdxyy.suda.edu.cn/22/e4/c11569a271076/page.htm"
+        "校医院北翼及西面 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142534006AP&panotype=street&heading=122&pitch=9"
       ],
       [
-        "社会学院2016级新生报到及入学教育…",
-        "https://lswhxy.suda.edu.cn/c8/da/c7981a182490/page.htm"
+        "莫邪路公交站 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142537163AP&panotype=street&heading=139&pitch=14"
+      ],
+      [
+        "莫邪路口和白墙 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142534006AP&panotype=street&heading=172&pitch=4"
+      ],
+      [
+        "转角花窗和铁栏 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220902140137281AP&panotype=street&heading=89&pitch=10"
+      ],
+      [
+        "主楼东侧低瓦檐 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142539257AP&panotype=street&heading=181&pitch=14"
+      ],
+      [
+        "沿河一侧白楼北立面 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140420681GN&panotype=street&heading=157&pitch=17"
+      ],
+      [
+        "配楼西侧室外梯 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140418301GN&panotype=street&heading=125&pitch=14"
+      ],
+      [
+        "灰色小屋与梯栏 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140416829GN&panotype=street&heading=149&pitch=11"
+      ],
+      [
+        "校方 · 校医院位置",
+        "https://oversea.suda.edu.cn/d9/29/c11304a252201/page.htm"
+      ],
+      [
+        "校方 · 体检中心三层电梯",
+        "https://zbzx.suda.edu.cn/e3/be/c35010a713662/page.htm"
+      ],
+      [
+        "新生体检与军训医疗保障工作顺利完成",
+        "https://www.suda.edu.cn/suda_news/sdyw/201009/F47AB688-A5F7-49EC-8C44-052B5E77A2A2.html"
+      ],
+      [
+        "医院简介",
+        "https://szdxyy.suda.edu.cn/22/e4/c11569a271076/page.htm"
       ],
       [
         "平面轮廓 1",
@@ -4839,6 +4932,28 @@
       [
         "平面轮廓 3",
         "https://www.openstreetmap.org/way/511407814"
+      ]
+    ],
+    "street": [
+      [
+        "主楼",
+        "p1",
+        "v1"
+      ],
+      [
+        "沿街配楼",
+        "p2",
+        "v2"
+      ],
+      [
+        "站棚",
+        "p3",
+        "v3"
+      ],
+      [
+        "西侧院门",
+        "p4",
+        "v4"
       ]
     ]
   },
@@ -5007,9 +5122,37 @@
     "zone": "东区 · 生活区",
     "cat": "生活",
     "alias": "公共浴室",
-    "quality": "R",
-    "note": "招租资料确认东区浴室为两层。按三片建筑轮廓补西侧低楼折角、内凹小院与临路突出的东南端。蓝色小顶按门廊处理，门窗、设备与配房高差推定。",
+    "quality": "V",
+    "note": "招租材料证实两层。桥上可见临河低屋的深蓝长檐、灰褐外墙和两处方箱，按与东3、河道及食堂的相对位置归入西翼。蓝檐下的开口、东门和后院设施为示意，河道在图上缩窄。",
     "refs": [
+      [
+        "河边低楼蓝檐 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140422900GN&panotype=street&heading=132&pitch=1"
+      ],
+      [
+        "低楼后场灰色方箱 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140424150GN&panotype=street&heading=145&pitch=2"
+      ],
+      [
+        "庄先湾桥石栏 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140425213GN&panotype=street&heading=161&pitch=11"
+      ],
+      [
+        "庄先湾桥西端题字 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140424150GN&panotype=street&heading=178&pitch=14"
+      ],
+      [
+        "庄先湾桥水道 · OSM",
+        "https://www.openstreetmap.org/way/474348081"
+      ],
+      [
+        "庄先湾桥 · OSM",
+        "https://www.openstreetmap.org/way/838975194"
+      ],
+      [
+        "食堂后巷小桥 · OSM",
+        "https://www.openstreetmap.org/way/1293675430"
+      ],
       [
         "东区浴室一带 · 卫星影像",
         "https://www.google.com/maps/@31.3061583,120.6422667,92m/data=!3m1!1e3"
@@ -5041,9 +5184,14 @@
     ],
     "street": [
       [
-        "沿路看",
-        "p",
-        "w"
+        "蓝檐",
+        "p1",
+        "v1"
+      ],
+      [
+        "河边",
+        "p2",
+        "v2"
       ]
     ]
   },
@@ -5183,16 +5331,44 @@
     "zone": "东区 · 生活区",
     "cat": "生活",
     "alias": "东区学生公寓 东区宿舍 学生宿舍 教工宿舍2 东区3号楼",
-    "quality": "V",
-    "note": "东1以西、浴室后面。薄的一段在西侧，东段向南错出，深色平顶北缘露出浅色小平台。不同年份名称有差异，门窗、楼层推定。",
+    "quality": "F",
+    "note": "庄先湾路上可数出五层、八列大窗和一列小气窗。西山墙留白，四道灰带绕角，东端两列窗退后，折角处有横窗。临街白墙取较新的实景，南面阳台和门位据楼体轮廓推定。",
     "refs": [
       [
-        "东区浴室一带 · 卫星影像",
-        "https://www.google.com/maps/@31.3061583,120.6422667,92m/data=!3m1!1e3"
+        "东3西山墙与桥头 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140425213GN&panotype=street&heading=116&pitch=14"
       ],
       [
         "校方航拍 · 75 秒",
         "https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm"
+      ],
+      [
+        "东3临街窗序 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140429843GN&panotype=street&heading=213&pitch=19"
+      ],
+      [
+        "东3东端两列退位窗 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140428656GN&panotype=street&heading=162&pitch=18"
+      ],
+      [
+        "东3退角横窗与花墙 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142550705AP&panotype=street&heading=216&pitch=7"
+      ],
+      [
+        "庄先湾路停车小牌 · 2022",
+        "https://map.baidu.com/#panoid=0900290012220908142550705AP&panotype=street&heading=169&pitch=7"
+      ],
+      [
+        "庄先湾桥石栏 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140425213GN&panotype=street&heading=161&pitch=11"
+      ],
+      [
+        "庄先湾桥西端题字 · 2020",
+        "https://map.baidu.com/#panoid=0900290012200307140424150GN&panotype=street&heading=178&pitch=14"
+      ],
+      [
+        "东区浴室一带 · 卫星影像",
+        "https://www.google.com/maps/@31.3061583,120.6422667,92m/data=!3m1!1e3"
       ],
       [
         "校方住宿楼号表",
@@ -5201,6 +5377,28 @@
       [
         "平面轮廓",
         "https://www.openstreetmap.org/way/511407882"
+      ]
+    ],
+    "street": [
+      [
+        "临街转角",
+        "p1",
+        "v1"
+      ],
+      [
+        "西山墙",
+        "p2",
+        "v2"
+      ],
+      [
+        "庄先湾桥",
+        "p3",
+        "v3"
+      ],
+      [
+        "停车场",
+        "p4",
+        "v4"
       ]
     ]
   },
@@ -6635,7 +6833,7 @@
     "cat": "教学",
     "alias": "工科楼A座 工科楼B座 工科楼南门岗",
     "quality": "F",
-    "note": "从主席台看得到塔楼高窗、三层敞廊和靠南的弧形玻璃楼梯。校方考点图在南面草坪的西南角还标出一处门岗。北立面、屋面内侧和门岗的外墙与招牌按邻楼推定。",
+    "note": "南楼的宽雨篷穿过米黄竖墙，旁边有坡道和单车。南庭的圆洞、红墙和西段玻璃格架据两张校内照与屋面恢复。北塔按工程资料做十二层。东北弧翼据两张北区照片和转角位置推定，层数、庭内开间、背窗和门岗仍为估计。",
     "refs": [
       [
         "紫卿书院 · 从操场看北区工科楼",
@@ -6654,12 +6852,28 @@
         "https://eng.suda.edu.cn/About/Campuses/201712/5c824a61-8008-4d8e-8eda-b1352788b873.html"
       ],
       [
-        "天赐庄运动场",
-        "https://www.eol.cn/jiangsu/jsgd/202211/t20221103_2253722.shtml"
-      ],
-      [
         "全景 · 北校区工科楼",
         "https://www.jszs.com/360view/szdx/"
+      ],
+      [
+        "苏大时景 · 周二工科楼",
+        "https://www.suda.edu.cn/home/scene/201612/9fe036cc-f9a5-4710-8e8f-70d2692278b5.jsp"
+      ],
+      [
+        "苏大时景 · 北区工科楼，内庭回廊与圆洞（2019 年 2 月）",
+        "https://www.suda.edu.cn/home/scene/201902/d6d82401-ae7d-4d90-bbf5-7106d887e500.jsp"
+      ],
+      [
+        "苏大时景 · 同一片蓝天下，北区工科楼的天窗和红墙（2016 年 12 月）",
+        "https://www.suda.edu.cn/home/scene/201612/1c2df228-7465-4bac-8f4f-c0530483a92c.jsp"
+      ],
+      [
+        "苏大时景 · 北区之晨，高墙和浅黄弧形窗带（2017 年 3 月）",
+        "https://www.suda.edu.cn/home/scene/201703/32466ba7-d439-466c-bb4e-9693ba639044.jsp"
+      ],
+      [
+        "苏大时景 · 蓝天白楼，北区弧形窗、露台与玻璃雨篷（2020 年 1 月）",
+        "https://www.suda.edu.cn/home/scene/202001/c7d585bb-a017-47dd-813c-7518912ac5a3.jsp"
       ],
       [
         "苏大时景 · 北区操场",
@@ -6670,8 +6884,12 @@
         "https://www.suda.edu.cn/home/scene/201611/c38bbc98-c3db-45bb-ad8d-9ba6a7bc2714.jsp"
       ],
       [
-        "苏大时景 · 周二工科楼",
-        "https://www.suda.edu.cn/home/scene/201612/9fe036cc-f9a5-4710-8e8f-70d2692278b5.jsp"
+        "北校区工科实验楼 · 2001 年监理细则公开预览，实验楼和教学楼层数",
+        "https://max.book118.com/html/2018/0807/8010033061001117.shtm"
+      ],
+      [
+        "Google 卫星图 · 工科楼南庭格架、两侧连廊与东北折线",
+        "https://www.google.com/maps/@31.3161903,120.6408744,183m/data=!3m1!1e3"
       ],
       [
         "苏州大学继续教育学院 · 北区考点路线与门岗位置",
@@ -6682,8 +6900,48 @@
         "https://www.suda.edu.cn/suda_news/zhxw/201205/9AF5C67B-AFE8-4014-96E5-B36E6E3E203E.html"
       ],
       [
-        "平面轮廓",
+        "天赐庄运动场",
+        "https://www.eol.cn/jiangsu/jsgd/202211/t20221103_2253722.shtml"
+      ],
+      [
+        "平面轮廓 1",
         "https://www.openstreetmap.org/way/464270271"
+      ],
+      [
+        "平面轮廓 2",
+        "https://www.openstreetmap.org/way/464270273"
+      ]
+    ],
+    "street": [
+      [
+        "南门厅",
+        "p1",
+        "v1"
+      ],
+      [
+        "坡道",
+        "p2",
+        "v2"
+      ],
+      [
+        "东北转角",
+        "p3",
+        "v3"
+      ],
+      [
+        "天井",
+        "p4",
+        "v4"
+      ],
+      [
+        "玻璃格架",
+        "p5",
+        "v5"
+      ],
+      [
+        "西廊",
+        "p6",
+        "v6"
       ]
     ]
   },
@@ -7564,7 +7822,7 @@
     "cat": "校门",
     "alias": "干将东路178号 北门",
     "quality": "F",
-    "note": "石墙上有中英文校名，左右各一扇伸缩门。东侧白墙爬满藤叶，西侧石墙向内折。进门可见蓝帘岗亭、白栏和球灯。道闸按 2026 年报道向内移约十米，门岗位置、东墙长度与新增通道宽度推定。",
+    "note": "临街石墙接通长白檐，服务窗开在廊内。右侧是 178 号门牌、校名和驾校报名牌，花槽里有三盏上射灯。车道旁有蓝帘岗亭和白栏。伸缩门按开启状态画，闸机按报道内移，岗亭、背窗和西侧铜牌细字作了简化。",
     "refs": [
       [
         "苏州大学北校区",
@@ -7585,9 +7843,19 @@
     ],
     "street": [
       [
-        "沿路看",
-        "p",
-        "w"
+        "门墙",
+        "p1",
+        "v1"
+      ],
+      [
+        "全貌",
+        "p2",
+        "v2"
+      ],
+      [
+        "西侧铭牌",
+        "p3",
+        "v3"
       ]
     ]
   },
@@ -10926,14 +11194,14 @@
     "cat": "教学",
     "alias": "",
     "quality": "F",
-    "note": "西面台阶外有绿篱，北面有三格红栈道。南侧白门廊前的石铺地连向小桥。航拍可辨桥中一大孔，两侧各一小孔，桥头有方树池、白石栏板及垂柳。拱高与栏板间距估计。",
+    "note": "图书馆南端灰瓦玻璃间后退，白门廊下两根细柱分隔玻璃墙，宽柱落在西端。东面四扇窄长窗接两扇宽窗，坡道外有绿篱。按航拍重排石铺地、车辆及通往拱桥的方树池。树池个数、坡度和灯具估画，停放车色取自航拍当时。",
     "refs": [
       [
         "苏大时景 · 阳澄湖图书馆",
         "https://www.suda.edu.cn/home/scene/201903/f014c299-366d-494e-90dd-073cd05eb1d0.jsp"
       ],
       [
-        "校方航拍 · 168、171、184、201、213 秒",
+        "校方航拍 · 168、171、184、184.7、201、204.1、213 秒",
         "https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm"
       ],
       [
@@ -10955,9 +11223,14 @@
     ],
     "street": [
       [
-        "沿路看",
-        "p",
-        "w"
+        "南门",
+        "p1",
+        "v1"
+      ],
+      [
+        "桥头",
+        "p2",
+        "v2"
       ]
     ]
   },

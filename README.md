@@ -6,6 +6,16 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从院子里看建筑
+
+| [苏大幼儿园的蓝色圆场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street/4) | [北区工科楼的五层回廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#gong/street/4) |
+| --- | --- |
+| ![树下的双滑梯和红色绳网架](docs/atlas/kindergarten_v4.webp) | ![工科楼天井的圆洞和格架](docs/atlas/gong_v4.webp) |
+
+幼儿园的[白木滑梯和棕榈叶](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street/7)按[园方设施照](https://yey.suda.edu.cn/jyss/list.htm)制作。树屋和草亭参考往年活动照片，未必与现在同时存在。工科楼的两张校方照片分别拍到了[格架围出的天空](https://www.suda.edu.cn/home/scene/201612/1c2df228-7465-4bac-8f4f-c0530483a92c.jsp)和[回廊里的圆洞](https://www.suda.edu.cn/home/scene/201902/d6d82401-ae7d-4d90-bbf5-7106d887e500.jsp)。树池和廊柱间距按照片估算。
+
+[东 3 宿舍和庄先湾桥](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eHome3/street/3) · [校医院临街一侧](https://avaricezhao.github.io/suda-pixel-map/atlas.html#clinic/street/2) · [金螳螂商学院拱门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#goldBiz/street) · [阳澄湖图书馆南门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ylib/street)
+
 ## 从十梓街走到本 17
 
 [看 91 秒实机步行](https://avaricezhao.github.io/suda-pixel-map/shizi-street.mp4) · [博习楼南院](https://avaricezhao.github.io/suda-pixel-map/atlas.html#boxi/street) · [西门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#west/street) · [本 16 入口](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b16/street) · [本 17 与网球场](https://avaricezhao.github.io/suda-pixel-map/#tcz/b17/walk)
@@ -16,7 +26,7 @@
 
 [看 46 秒步行预览](https://avaricezhao.github.io/suda-pixel-map/qingyin.mp4) · [走进苏大幼儿园](https://avaricezhao.github.io/suda-pixel-map/#tcz/kindergarten/walk) · [沿本 14 宿舍看铁门](https://avaricezhao.github.io/suda-pixel-map/#tcz/b14/third) · [到本研宿舍西门](https://avaricezhao.github.io/suda-pixel-map/#tcz/grad0/walk)
 
-[图册里的步行对比](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street)将两次建模的画面放在同一机位。拖动白线能看到院墙、门房、晾衣架和楼间巷的变化。苏大幼儿园可以在北门、清荫路、种植区、蓝色圆场和南门之间切换。点击「全部资料」中的「步行对比」，可以找到其他地点。
+[图册里的步行对比](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street)将两次建模的画面放在同一机位。拖动白线能看到院墙、门房、晾衣架和楼间巷的变化。幼儿园有九个角度，可以在南门看瓦檐下的格扇，也可以从树屋旁回看绳网和草亭。点击「全部资料」中的「步行对比」，可以找到其他地点。
 
 | [清荫路两边的围栏](https://avaricezhao.github.io/suda-pixel-map/atlas.html#kindergarten/street/2) | [本 14 门房和院门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b14/street) |
 | --- | --- |

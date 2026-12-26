@@ -548,7 +548,7 @@ void main(){
  }else if(k==53.){
    // Playground markings are painted onto a single surface. Filter the circles and
    // the dots separately so they stay still at a shallow pedestrian camera angle.
-   vec2 q=(st-.5)*12.72;
+   vec2 q=vec2(wp.x+89.281,-394.129-wp.z);
    float r=length(q);
    float dr=max(.012,.53*fwidth(r));
    vec3 blue=vec3(.115,.245,.58);
@@ -559,8 +559,24 @@ void main(){
    vec2 p=vec2((fract(a*3.8197186+.5)-.5)*1.239,r-4.711);
    float dots=1.-smoothstep(.082-dr,.082+dr,length(p));
    paint=mix(paint,vec3(.939,.943,.912),dots*(1.-smoothstep(.11,.33,dr)));
+   // The striped apron and the strip by the trees belong to the same mat.
+   vec2 aa=max(vec2(.008),.53*fwidth(q));
+   float stripe=abs(fract((q.y-6.)*.943)-.5);
+   float zone=max(abs(q.x-.58)-1.502,abs(q.y-9.18)-3.228);
+   float pad=(1.-smoothstep(-dr,dr,zone))*(1.-smoothstep(.227-aa.y,.227+aa.y,stripe));
+   c=mix(c,vec3(.526,.502,.474),.583*pad*top*(1.-smoothstep(.086,.398,aa.y)));
+   float arc=length(q-vec2(5.951,8.346));
+   float da=max(.012,.53*fwidth(arc));
+   float line=(1.-smoothstep(.029-da,.029+da,abs(arc-1.73)))*(1.-smoothstep(.042,.213,da));
+   float guide=max(abs(q.y-6.823)-.029,-q.x+.183);
+   line=max(line,(1.-smoothstep(-aa.y,aa.y,guide))*(1.-smoothstep(.04,.146,aa.y)));
+   vec2 stud=vec2((fract(q.x*.655+.5)-.5)*1.527,q.y-6.216);
+   line=max(line,(1.-smoothstep(.061-dr,.061+dr,length(stud)))*(1.-smoothstep(.072,.26,dr)));
+   c=mix(c,vec3(.944,.926,.86),line*top);
+   float border=max(abs(q.x-(4.89+.246*sin(q.y*.926)))-.422,abs(q.y+4.128)-5.876);
+   c=mix(c,blue,(1.-smoothstep(-aa.x,aa.x,border))*top);
    c=mix(c,paint,(1.-smoothstep(5.587-dr,5.587+dr,r))*top);
-   c+=.022*(hash(floor(wp.xz*6.))-.5);
+   c+=.018*(hash(floor(wp.xz*6.))-.5);
    if(wet>0.)c*=1.-.135*wet;
    sn=top*.62*ice;
  }else if(k==52.){

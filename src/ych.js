@@ -65,6 +65,7 @@ function ych(){
  rect(-295.2,-6,13.77,43.96,'#a9a7a3',0,.53)
  ySpots()
  own('ylib',()=>yWaterside(bank))
+ yLibrarySouthPaving()
  // 行政楼南侧的支路直达门外，北侧的停车场拐向一教。
  yAdminCourt()
  for(let k of duo){
@@ -102,7 +103,7 @@ function ySpots(){
  own('yGate',yApproach)
  S('avenue','林荫大道',-167,-5,10,'风景','从西门向东，走到景石前，路分成两条，夹着七块椭圆花坛，尽头是图书馆。',{rank:2,size:213,angle:-1.52,elev:.291,entry:[-167,-6]})
  boxHot('avenue',-147,-6,124,15,1)
- S('ylib','阳澄湖校区图书馆',49,-6,37,'教学','正门朝西，九块方形天窗排在屋顶。广场左手的红木栈道横跨荷塘，沿着阅览室的弧形窗走一圈，就能到南侧的白色门廊。',{short:'图书馆',rank:0,angle:2.21,size:171,elev:.61,entry:[-6,-6]})
+ S('ylib','阳澄湖校区图书馆',49,-6,37,'教学','正门朝西，九块方形天窗排在屋顶。沿着荷塘边的弧形窗往南走，白色门廊上方是灰瓦檐下的玻璃长廊。穿过两排方树池就是石拱桥。',{short:'图书馆',rank:0,angle:2.21,size:171,elev:.61,entry:[-6,-6]})
  stamp('ylib',49,-6,-H,yLibrary)
  S('yMain','行政楼',-242,-84,19.933,'教学','进校门左转，前面两排黑瓦楼就是行政楼。朝西的两座玻璃楼梯间夹着白色竖片，东端廊桥下可以走进院子。',{rank:2,size:93,angle:-1.117,entry:[-242,-61]})
  stamp('yMain',-242,-84,-H,yAdmin)

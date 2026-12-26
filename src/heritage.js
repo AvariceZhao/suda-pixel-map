@@ -561,7 +561,7 @@ function eastEaves(w,d,y,h=4,c=0x435061){
 }
 // Four elevations of Wenxing Ge. The battered base, tower, front hall and
 // white entrance wall are independent masses. The ridge rises at the corners.
-function wuRoof(w,d,y,h,rise=.54,cap=.4,c=0x474748){
+function wuRoof(w,d,y,h,rise=.54,cap=.4,c=0x474748,crest=null){
  const N=9,dy=h/N,r=d*.5,dr=r/N,trim=0x868079
  for(let s of duo){
   for(let i=0;i<N;i++){
@@ -575,7 +575,7 @@ function wuRoof(w,d,y,h,rise=.54,cap=.4,c=0x474748){
    }
   }
   B(0,s*(r-.08),y-.354,w-2.617,.22,.23,0x393435,40,1)
-  if(cap>.15){
+  if(!crest&&cap>.15){
    B(0,s*.12,y+h,w+.443,.19,.11,0x999386,cornice)
    B(0,s*.138,y+h+.101,w-.6,.133,cap,0x5a5350,40,1)
    for(let t of duo){
@@ -584,6 +584,7 @@ function wuRoof(w,d,y,h,rise=.54,cap=.4,c=0x474748){
    }
   }
  }
+ if(crest){at(0,0,0,()=>crest(w),y+h+.028);return}
  B(0,0,y+h+.083+cap,w+.23,.52,.166,trim,cornice)
  if(cap>.2)for(let j=-2;j<=2;j++)B(w*.171*j,0,y+h+.037,j===0?.69:.277,.498,cap+(j===0?.323:.068),0x9f998c,stone)
 }
