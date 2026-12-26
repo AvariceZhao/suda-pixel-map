@@ -95,8 +95,8 @@ function future(){
  forest(-272,-279,-140,-166,98,7,12);forest(-114,-293,47,-164,153,8,15)
  forest(90,-230,278,-119,139,7,13);forest(8,220,283,295,106,6,12)
  forest(121,114,282,183,49,6,11);forest(36,-98,81,147,93,6,13)
- forest(-72,315,256,329,55,7,13);forest(-89,212,-16,293,60,7,13);forest(-55,245,32,300,28,7,11);forest(38,53,152,135,36,6,11);forest(-190,105,-71,145,24,7,13);row(59,179,103,179,9,11);row(-250,132,-204,152,8.66,11);row(-130,172,66,180,8,10)
- lampRow(281,-197,281,278,34);lampRow(-251,5,61,5,29);lampRow(-83,172,76,170,26)
+ forest(-72,315,256,329,55,7,13);forest(-89,212,-16,293,60,7,13);forest(-55,245,32,300,28,7,11);forest(38,53,152,135,36,6,11);forest(-190,105,-71,145,24,7,13);row(59,179,103,179,9,11);row(-249.54,128.16,-240.858,143.221,7.25,9.4);row(-229.46,147.143,-206.387,148.186,9.479,8.518);row(-130,172,66,180,8,10)
+ lampRow(281,-197,281,278,34);lampRow(-251,5,-191,5,29);lampRow(-18.556,5,61,5,26);lampRow(-83,172,76,170,26)
 }
 function fEast(){
  let S=(id,n,x,z,h,c,desc,opt={})=>spot(id,n,x,z,h,c,desc,{zone:'未来 · 东侧',...opt})
@@ -214,18 +214,18 @@ function fWest(){
   reserve(x,z,w,d)
   rect(x,z,w*.67,d*.73,'#d2c9bc',0,.67)
  }
- S('fLib','图书馆',-138,-90,28,'教学','图书馆沿着内院西北角展开。两翼之间通往创发回廊，外观参考西侧规划图和二期建筑。',{rank:0,size:138,angle:.639,entry:[-138,-66]})
+ S('fLib','图书馆',-138,-90,22.8,'教学','图书馆位于方院西北角，书库和公共教学楼的屋顶相连。穿过白柱下的门廊，可以走到中庭。',{rank:0,size:138,angle:.639,entry:[-138,-66]})
  own('fLib',futureStacks)
  reserve(-141,-71,13,11)
  rect(-141,-71,12,9,'#dbd7cb')
- S('fStudy','公共教学区',-64,-91,31,'教学','教学楼沿着内院北边展开，楼前的步道通向中央草坪。',{rank:1,size:151,entry:[-65,-66]})
+ S('fStudy','公共教学区',-64,-91,22.8,'教学','北面连续的长屋顶在这里折向南，沿东侧长廊能走到中央草坪。',{rank:1,size:151,entry:[-65,-66]})
  own('fStudy',()=>{at(-62,-89,0,()=>courtWing(50,28,false));at(-40.6,-31,H,()=>courtWing(40,14.5,false,true))})
- S('fLab','公共实验区',-60,98,26,'教学','隔着中央草坪与公共教学区相对。楼翼中间留下了通向南面的通道。',{rank:2,size:155,angle:2.84,entry:[-60,76]})
+ S('fLab','公共实验区',-60,98,26.35,'教学','隔着中央草坪与公共教学区相对。楼翼中间留下了通向南面的通道。',{rank:2,size:155,angle:2.84,entry:[-60,76]})
  own('fLab',()=>{at(-60,98,PI,()=>courtWing(47,27,true));at(-40.6,31,H,()=>courtWing(40,14.5,true,true))})
  S('meeting','学术会议中心',-123.784,36.74,22,'教学','圆厅接在中庭西南角，面向草坪。银灰色檐口下露出深色玻璃，上面一圈采光窗环着绿色屋面。',{rank:2,size:82,angle:-2.649,entry:[-123.784,0]})
  reserve(-123.784,10,18,22)
  stamp('meeting',-123.784,36.74,PI,westRotunda)
- S('hallway','创发回廊',-53,27,20,'风景','方形环廊连着四周的学院楼，格架围着屋顶天窗。沿地面步道从东往西，可以穿过两道架空柱廊。',{rank:3,angle:-1.14,size:226,elev:.76,entry:[-53,0]})
+ S('hallway','创发回廊',-53,27,22.8,'风景','北边的长廊上有三处向外突出的屋顶，东边整段沿院子折向南。沿东西步道走，可以穿过两道架空柱廊。',{rank:3,angle:-1.14,size:226,elev:.76,entry:[-53,0]})
  own('hallway',westSkyGarden)
  S('newClock','二期钟楼',-53.678,231.471,45.25,'古建','从南门内的树下向东看，三扇拱窗托着圆钟。青灰色砖墙两侧接出红砖短廊，穿过廊下可以走到教师公寓。',{rank:1,short:'二期钟楼',size:86,angle:-1.992,entry:[-72.985,231.471],zone:'未来 · 南门'})
  stamp('newClock',-43.678,231.471,-H,fTower)
@@ -248,7 +248,7 @@ function fWest(){
  }
  rect(-34.612,231.475,3.79,47.768,'#d6d0c3',0,.481)
  const Z=makeZone('未来 · 西侧')
- Z('fStudent','学生活动中心',-156,-244,25,'生活','书院组团东南角的学生活动中心，沿路向南就是食堂。',{rank:2,size:108,entry:[-156,-228]},()=>makerStudios(true))
+ Z('fStudent','学生活动中心',-156,-244,25,'生活','书院组团东南角的学生活动中心，沿路向南就是食堂。',{rank:2,size:108,entry:[-156,-228]},wuStudentStudio)
  Z('academy','书院组团',-206,-263,36,'生活','东西两座庭院相向敞开。西面两道白墙夹着一段较矮的方窗楼，沿树下的小径可以穿过底层柱廊。',{rank:1,size:157,angle:-1.082,elev:.639,entry:[-206,-228],alias:'书院 学生公寓 宿舍'},westAcademy)
  Z('westMeal','西侧食堂',-203,-206,19,'生活','西侧的室外折梯通向露台，东侧的细柱撑起一大片银色挑檐。按手绘图把食堂放在书院以南，实景中它在书院北侧。',{rank:2,size:136,entry:[-220.5,-186],alias:'学生食堂 西区食堂 二期食堂 餐厅'},futureDining)
  Z('electric','变电站',-86,-292,12,'生活','书院组团东面的长方形小楼。浅灰色水平带从临路一面绕过转角。往北过白栏桥，就到河对岸的小径。',{rank:5,size:78,entry:[-116,-292],alias:'配电站'},()=>futureTechnicalRoom(false))
@@ -269,24 +269,24 @@ function fWest(){
  ]
  const descriptions={
   fTechOffice:'西北角的办公楼向东连着北实验楼，南面的架空长桥通往西实验楼。',
-  fTechNorth:'新工科组团的北翼。向南越过步道，空中连桥接入图书馆。',
+  fTechNorth:'北楼与设计中心隔路相对。沿书院外的步道能看见浅色山墙的长窗，南面有连桥接入图书馆。',
   fTechWest:'西侧实验楼朝向图书馆，架空连桥从入口上方伸向内院。双片深色墙板高出屋檐。',
   fMaterialWest:'新材料组团西翼的实验楼。它和北面的新工科实验楼隔路相望，南面通过长桥连接办公楼。',
   fMaterialOffice:'办公楼横向展开，北边的连桥通往西实验楼。往东是南实验楼。',
   fMaterialLab:'组团南端的实验楼。沿着银色挑檐向西可到新材料办公楼，北面隔路是行政办公区。',
   fBusinessLab:'位于公共实验区以南。两道空中连桥一条向北，另一条朝东接入办公楼。',
   fBusinessOffice:'沿河转角处，办公楼的长边面向西。北面连向创新中心，西面是国际商学院实验楼。',
-  fDesign:'公共教学区北侧的设计中心。楼翼从入口上方挑出，连桥横过南边的步道。',
+  fDesign:'公共教学区北侧的长楼。东端是竖条窗，南门外有连桥。外墙和入口按二期沙盘推定。',
   fInnovationN:'北楼面向公共教学区，西边有一道空中连桥。背后的河道绕过学生活动区向北流去。',
   fInnovationS:'临河的南楼。两侧分别是朝西的公共实验区与南面的商学院办公楼。'
  }
  for(let [id,n,x,z,w,d,f,u,v,short,zone] of perimeter){
   const side=w<d,angle=side?x<0?1.17:-1.05:z<0?.56:2.49
   Z(id,n,x,z,f*4.42+4,'教学',descriptions[id],{rank:id==='fDesign'||id==='fTechOffice'||id==='fBusinessOffice'||id==='fInnovationN'?2:4,size:115,angle,short,zone:'未来 · '+zone,entry:[u,v],alias:zone+' '+short},()=>{
-   if(id==='fTechWest'||id==='fMaterialWest')at(0,0,H,()=>futureLabWing(d,w,f,id==='fMaterialWest'))
-   else if(id==='fTechNorth'||id==='fMaterialLab')at(0,0,z<0?0:PI,()=>futureLabWing(w,d,f,id==='fMaterialLab'))
+   if(id==='fTechWest'||id==='fMaterialWest')at(0,0,H,()=>futureLabWing(d,w,f,id==='fMaterialWest',id==='fTechWest'?'west':'material'))
+   else if(id==='fTechNorth'||id==='fMaterialLab')at(0,0,z<0?0:PI,()=>futureLabWing(w,d,f,id==='fMaterialLab',id==='fTechNorth'?'north':'south'))
    else if(id==='fInnovationN'||id==='fInnovationS')at(0,0,-H,()=>riverFaculty(id==='fInnovationS',d,w,f))
-   else if(id==='fDesign')makerStudios(false)
+   else if(id==='fDesign')wuDesignNorth()
    else if(id==='fBusinessOffice')at(0,0,-H,()=>westOffices(d,w,f,'business'))
    else if(id==='fMaterialOffice')at(0,0,PI,()=>westOffices(w,d,f,'materials'))
    else if(id==='fTechOffice')westOffices(w,d,f,'tech')
@@ -297,6 +297,8 @@ function fWest(){
 
  rect(12.796,139.528,62.412,25.925,'#97bd66',0,4.991)
  westApproaches()
+ wuNorthFacultyWalk()
+ wuWestFacultyGardens()
  row(-184,-23,-184,20,9,10,[.35,.44,.71,.85],{strict:true})
  flowers(-118,-21,16,2,24);flowers(-82,23,15,2,24)
  for(let id of ['fLib','fStudy','fLab','meeting','hallway','fStudent','fAdmin','fTechOffice','fMaterialOffice','fBusinessLab','fBusinessOffice','fDesign','fInnovationN','fInnovationS'])by[id].plan=true

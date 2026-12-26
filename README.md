@@ -6,6 +6,20 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从东吴门到文星阁
+
+| [石狮旁的重建题字](https://avaricezhao.github.io/suda-pixel-map/atlas.html#arch/street/5) | [文星阁东墙外的篮球场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#mainBall/street) |
+| --- | --- |
+| ![石狮、重建小字与侧门](docs/atlas/arch_v5.webp) | ![文星阁、漏窗与浅绿篮架](docs/atlas/mainBall_v1.webp) |
+
+从[东吴门](https://avaricezhao.github.io/suda-pixel-map/#tcz/arch/walk)外往里走，两扇铁门会随距离打开。回头能看到门内的题词和柱联。开门是地图里的互动设计。文星阁东墙下的两片球场参考了[《文星阁下秋点兵》](https://www.suda.edu.cn/home/scene/202409/72dc6cf0-e3e0-492b-8dda-c2bdeeca6bc6.jsp)和[校园航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)，树距、灯高和漏窗花格按画面估计。
+
+| [东 9 楼前的冬天](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eHome9/street) | [东区田径场终点](https://avaricezhao.github.io/suda-pixel-map/atlas.html#field/street/3) |
+| --- | --- |
+| ![雪熊、长椅与浅折阳台](docs/atlas/eHome9_v1.webp) | ![分道数字和蓝色看台](docs/atlas/field_v3.webp) |
+
+[2018 年的雪后照片](https://www.suda.edu.cn/home/scene/201801/151989af-7b1e-4ee5-9b77-2dae45846689.jsp)里，草坪上有一只用树枝做手臂的小熊。地图里积雪后才能见到它。旁边的看台参考了[2026 年校运会](https://www.suda.edu.cn/suda_news/sdyw/202610/2182a051-7d80-4ac9-bd71-6ab654dbbed9.html)，春秋两季会挂出横幅。未来校区的[方院和连廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hallway/street)依据施工影像、校图和沙盘推定，部分楼的外墙仍待竣工实景核对。
+
 ## 鸿远楼的树下，东区的窗边
 
 | [鸿远楼的秋天](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/street) | [从东吴桥看东 15](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm15/street/2) |

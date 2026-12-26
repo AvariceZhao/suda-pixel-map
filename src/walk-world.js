@@ -15,6 +15,16 @@ function buildWalkWorld(arr){
   }
  }
  for(let o of current.bridgeSolids||[])addObstacle(o)
+ for(let gate of current.wuGates||[]){
+  const {x,z,bars,len,n,side}=gate
+  let leaf=blocksMesh(bars)
+  leaf.position.set(x,0,z)
+  leaf.rotation.y=side*H
+  leaf.layers.set(1);leaf.frustumCulled=true;leaf.computeBoundingSphere()
+  world.add(leaf)
+  gate.mesh=leaf;delete gate.bars
+  addObstacle({x,z:z+len*.5,w:.083,d:len*.5,base:.065,top:4.49,c:1,s:0,kind:0,n,deck:false})
+ }
  current.walkCells=cells
  // Bucket only the local segments. Overpasses can share a tile with a
  // second stretch of the spiral, a towpath or the road below.
@@ -41,7 +51,7 @@ function buildWalkWorld(arr){
   if(!tiles.has(key))tiles.set(key,[])
   // Fences and seasonal blooms use discard. Keep their boxes out of the opaque shadow pass.
   let kind=arr[i+7],n=arr[i+10]
-  const seasonal=kind>=37&&kind<=39||kind===57
+  const seasonal=kind>=37&&kind<=39||kind===57||kind===61||kind===62
   let batch=kind===35||kind===45||kind===52||kind===53||seasonal?cutouts:tiles.get(key)
   for(let j=0;j<11;j++)batch.push(arr[i+j])
   if(kind===24||kind===45||seasonal||kind===overheadSteel||kind===solarCollector||cy-h>16||cy+h<.12||w+d<.17)continue
@@ -165,7 +175,7 @@ const campusArrivals={
  museum:[35.31,136,1.5708,0.227],
  law:[4,146.026,3.14159,0.248],
  lawEast:[68.734,160.142,2.871,0.298],
- arch:[0.228,-123.8,-3.129,0.119],
+ arch:[0,-122.326,3.14,0.176],
  west:[-135,-110,1.5708,0.04],
  south:[-45,194.53,0,0.05],
  red:[40,-102,0,0.171],
@@ -210,7 +220,7 @@ const campusArrivals={
  pagoda:[-46,-365.518,0,0.242],
  dining:[52.497,-453.223,1.603,0.253],
  mainBath:[51.44,-418.94,2.241,0.17],
- mainBall:[4.168,-403.866,1.5708,0.042],
+ mainBall:[13.823,-400.787,-1.449,0.146],
  gradCourt:[24.076,-467.218,1.187,0.145],
  yiyuan:[-35.993,-322.227,-0.769,0.25],
  boyuan:[59.66,-319.912,0.666,0.272],
@@ -244,7 +254,7 @@ const campusArrivals={
  ling:[604.132,38,-1.5708,0.47],
  lingPlaza:[667.281,38.109,-1.5708,0.205],
  lotus:[534.31,91.89,1.5708,0.049,0.283],
- field:[556.467,-59.182,-1.569,0.113],
+ field:[531.821,-45.29,-1.19,0.111],
  gym:[697,-37,0.281,0.233],
  pool:[634.2,-45,0.634,0.361],
  eastlib:[705.957,44.63,0.015,0.223],
@@ -259,17 +269,17 @@ const campusArrivals={
  bank:[344.392,42.055,0.096,0.099],
  market:[415.741,24.832,-1.596,0.144],
  eastBath:[366.128,-117.975,2.539,0.204],
- e7:[416.823,-81.354,-1.372,0.262],
- e5:[414.808,-63.331,-1.354,0.243],
- e4:[415.076,-30.437,-1.898,0.227],
+ e7:[408.942,-84.968,-1.921,0.268],
+ e5:[409.002,-65.791,-1.033,0.314],
+ e4:[414.72,-37.154,-2.099,0.234],
  eHome3:[411.612,-135.351,-2.212,0.313],
  eDorm:[456.948,-80.483,-0.954,0.299],
- eHome2:[447.439,-45.86,-0.486,0.422],
+ eHome2:[425.444,-39.636,0.447,0.253],
  eHome研:[456,-88,0.817,0.249],
- eHomeov3:[447.872,0.355,-0.463,0.366],
- eHomeov2:[488.137,-2.006,-0.427,0.403],
- eHomeov1:[421.378,37.461,0.508,0.337],
- eHome9:[461.443,34.779,0.627,0.287],
+ eHomeov3:[455.839,-9.832,-1.263,0.218],
+ eHomeov2:[479.675,-1.128,0.203,0.269],
+ eHomeov1:[440.114,34.158,-0.273,0.364],
+ eHome9:[468.134,32.016,0.539,0.344],
  east21:[366,85.713,0.9377,0.3931],
  east22:[378.602,99.726,0.235,0.066],
  eastFaculty:[517.413,110.541,-0.945,0.152],
@@ -452,27 +462,27 @@ const campusArrivals={
  fPower:[213.371,-108.61,-0.582,0.086],
  fTeacher:[-31.883,260.525,0.851,0.578],
  fClinic:[-12.58,258.64,-2.97,0.213],
- fLib:[-101,-66,-0.9954,0.409],
- fStudy:[-101,-66,0.9766,0.403],
- fLab:[-100,76,2.096,0.367],
+ fLib:[-145.671,-69.229,0.438,0.107],
+ fStudy:[-53.494,-68.137,-0.98,0.159],
+ fLab:[-69.826,74.528,2.357,0.164],
  meeting:[-117,-1,-2.945,0.31],
- hallway:[-141,1,1.607,0.256],
+ hallway:[-81.416,-23.469,-2.365,0.151],
  newClock:[-81.726,210.738,2.199,0.518],
  fgate:[-61.671,305.27,-0.116,0.134],
  fStudent:[-134,-222,-0.788,0.326],
  academy:[-295,-262,1.54,0.392],
  westMeal:[-215,-176,0.535,0.264],
  electric:[-117,-306,1.973,0.216],
- fAdmin:[-101,75,-2.0956,0.3891],
- fTechOffice:[-189,-114,-0.8,0.401],
- fTechNorth:[-113,-114,-0.985,0.328],
- fTechWest:[-180,-61,-2.258,0.44],
- fMaterialWest:[-180,66,-0.864,0.438],
- fMaterialOffice:[-182,119,-2.097,0.361],
- fMaterialLab:[-102,120,-1.989,0.391],
+ fAdmin:[-150.654,75.7,2.271,0.179],
+ fTechOffice:[-222.329,-113.93,0.678,0.206],
+ fTechNorth:[-185.57,-156.927,2.125,0.281],
+ fTechWest:[-185.291,-61.972,-2.074,0.305],
+ fMaterialWest:[-189.111,66.745,-0.436,0.213],
+ fMaterialOffice:[-197.552,119.586,-2.207,0.19],
+ fMaterialLab:[-111.944,117.869,-2.347,0.222],
  fBusinessLab:[-95,121,2.015,0.378],
  fBusinessOffice:[-23,96,2.13,0.39],
- fDesign:[-23,-113,-0.91,0.407],
+ fDesign:[-89.543,-157.797,2.228,0.357],
  fInnovationN:[-23,-15,1.052,0.395],
  fInnovationS:[-23,17,2.246,0.389],
 }

@@ -19,7 +19,7 @@ const moods=[
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
  shadowSlope:{value:0},
- tShadow:{value:null},tLetters:{value:null},tLand:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
+ tShadow:{value:null},tLetters:{value:null},tLand:{value:null},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -110,7 +110,7 @@ void main(){
    panelSize=vec2(length(abs(normal.z)>.5?instanceMatrix[0].xyz:instanceMatrix[2].xyz),length(instanceMatrix[1].xyz));
   }else panelSize=vec2(1.);
   // 牌匾字贴只在局部正反面取字，不能把同一字挤进字贴的窄边。
-  if((tone.w==16.||tone.w==17.)&&abs(normal.z)<.5)panelSize.x=-1.;
+  if((tone.w==16.||tone.w==17.||(tone.w==62.&&code.y>=0.))&&abs(normal.z)<.5)panelSize.x=-1.;
   p=instanceMatrix*p;
   n=normalize(mat3(instanceMatrix)*n);
   #endif
@@ -194,9 +194,161 @@ float joint(float x,float halfWidth){
  float dd=max(.001,fwidth(x));
  return (1.-smoothstep(halfWidth,halfWidth+dd*.72,abs(fract(x+.5)-.5)))*(1.-smoothstep(.12,.43,dd));
 }
+#ifdef LANDING
+uniform highp sampler2D tCourt;
+float sportStroke(float d,float r,float width){
+ float aa=max(.0005,width);
+ return max(0.,min(min(1.,2.*r/aa),(r+.5*aa-abs(d))/aa));
+}
+float sportBox(vec2 p,vec2 b,float r,vec2 px){
+ return max(sportStroke(p.x-b.x,r,px.x)*step(p.y,b.y+r),sportStroke(p.y-b.y,r,px.y)*step(p.x,b.x+r));
+}
+bool courtSurface(inout vec3 base){
+ // Compute the footprint before choosing a court, including at the edges
+ // of its index cells. No derivative ever runs inside a divergent loop.
+ vec2 dx=dFdx(wp.xz),dy=dFdy(wp.xz);
+ ivec2 coord=ivec2(clamp(floor(st*256.),vec2(0.),vec2(255.)));
+ ivec4 list=ivec4(texelFetch(tCourt,coord,0));
+ for(int i=0;i<4;i++){
+  int idx=list[i];
+  if(idx==0)break;
+  vec4 fr=texelFetch(tCourt,ivec2(idx,256),0);
+  vec3 bounds=texelFetch(tCourt,ivec2(idx,257),0).xyz;
+  mat2 axis=mat2(fr.z,fr.w,-fr.w,fr.z);
+  vec2 p=abs(axis*(wp.xz-fr.xy));
+  if(any(greaterThan(p,bounds.xy+.019)))continue;
+  vec2 px=abs(axis*dx)+abs(axis*dy);
+  float scale=max(px.x,px.y);
+  if(scale>.54)return true;
+  float type=bounds.z;
+  vec2 b=bounds.xy*vec2(type==2.?.704:type==3.?.626:.848,.822);
+  vec3 border=texelFetch(tCourt,ivec2(idx,258),0).xyz;
+  vec3 fillCol=texelFetch(tCourt,ivec2(idx,259),0).xyz;
+  vec3 keyCol=texelFetch(tCourt,ivec2(idx,260),0).xyz;
+  vec3 paint=type==4.?vec3(.882,.871,.79):vec3(.986,.987,.901);
+  float r=clamp(b.x*.0064,.032,.049);
+  float line=sportBox(p,b,r,px);
+  vec3 result=border;
+  if(p.x<b.x+r&&p.y<b.y+r){
+   result=fillCol;
+   line=max(line,sportStroke(p.y,r,px.y));
+   if(type==2.){
+    float single=b.x*.751,service=b.y*.586;
+    line=max(line,sportStroke(p.x-single,r,px.x));
+    line=max(line,sportStroke(p.y-service,r,px.y)*step(p.x,single));
+    line=max(line,sportStroke(p.x,r,px.x)*step(p.y,service));
+    line=max(line,sportStroke(p.x,r,px.x)*step(b.y-.176,p.y));
+   }else if(type==3.){
+    line=max(line,sportStroke(p.y-b.y*.312,r,px.y));
+   }else{
+    // Normalise the arcs for the compressed footprints on the hand map.
+    vec2 ratio=vec2(7.5,14.)/b;
+    vec2 u=p*ratio,v=px*ratio;
+    float lane=2.45,ft=8.2;
+    float circle=length(u);
+    if(circle<1.8||(u.x<lane&&u.y>ft))result=keyCol;
+    line=max(line,sportStroke(circle-1.8,r*ratio.x,dot(u,v)/max(.1,circle)));
+    line=max(line,sportStroke(u.x-lane,r*ratio.x,v.x)*step(ft,u.y));
+    line=max(line,sportStroke(u.y-ft,r*ratio.y,v.y)*step(u.x,lane));
+    vec2 foul=vec2(u.x,u.y-ft);
+    float fdist=length(foul),fwidth0=dot(abs(foul),v)/max(.1,fdist);
+    if(foul.y<=0.||fract(atan(foul.y,max(.0001,foul.x))*4.46)<.523)
+     line=max(line,sportStroke(fdist-1.8,r*ratio.x,fwidth0));
+    if(u.y>ft&&u.y<12.94&&abs(u.x-2.516)<.09){
+     float gap=mod(12.96-u.y+.55,1.1)-.55;
+     line=max(line,sportStroke(gap,r*ratio.y,v.y));
+    }
+    vec2 arc=vec2(u.x,u.y-12.425);
+    float radius=length(arc),radial=dot(abs(arc),v)/max(.1,radius);
+    float range=arc.y> -1.415?sportStroke(u.x-6.6,r*ratio.x,v.x):sportStroke(radius-6.75,r*ratio.x,radial);
+    line=max(line,range);
+    if(arc.y<0.)line=max(line,sportStroke(radius-1.25,r*ratio.x,radial));
+    if(arc.y>=0.&&arc.y<.39)line=max(line,sportStroke(u.x-1.25,r*ratio.x,v.x));
+   }
+  }
+  float fine=(1.-smoothstep(.024,.146,scale))*(hash(floor(wp.xz*21.))-.5);
+  result=mix(result,paint,line)*(.99+fine*.053);
+  base=mix(result,base,smoothstep(.114,.54,scale));
+  return true;
+ }
+ return false;
+}
+#endif
+#ifdef LANDING
+// The eastern track is painted directly on the island. Account for the compressed
+// map axes separately so lane lines remain narrow around the bends.
+float eastInk(float d,float r,float px){
+ float u=max(.0007,px);
+ return clamp((r+.5*u-abs(d))/u,0.,min(1.,2.*r/u));
+}
+float eastDigitCell(int bits,ivec2 q){
+ if(q.x<0||q.x>=3||q.y<0||q.y>=5)return 0.;
+ return float((bits>>(q.x+3*q.y))&1);
+}
+float eastDigit(int lane,vec2 q,vec2 footprint){
+ const int glyphs[8]=int[8](29850,29671,31207,18925,31183,31695,9511,31727);
+ int bits=glyphs[clamp(lane,0,7)];
+ ivec2 p=ivec2(floor(q));
+ vec2 aa=clamp(footprint,vec2(.002),vec2(1.));
+ vec2 t=clamp((fract(q)-.5)/aa+.5,vec2(0.),vec2(1.));
+ float a=mix(eastDigitCell(bits,p),eastDigitCell(bits,p+ivec2(1,0)),t.x);
+ float b=mix(eastDigitCell(bits,p+ivec2(0,1)),eastDigitCell(bits,p+ivec2(1)),t.x);
+ return mix(a,b,t.y)*(1.-smoothstep(.8,2.1,max(footprint.x,footprint.y)));
+}
+void eastRaceMark(inout vec3 base){
+ vec2 p=(wp.xz-vec2(555.,-58.))*vec2(80./66.,136./125.);
+ vec2 px=max(vec2(.0005),fwidth(p));
+ vec2 d=abs(p);
+ if(d.x>41.52||d.y>67.41)return;
+ if(p.x< -39.183&&d.y<48.166){
+  // The apron continues to the bleachers. Two narrow sand pits interrupt it.
+  vec2 edge=abs(vec2(wp.x-521.822,abs(wp.z+58.)-18.906))-vec2(.708,3.648);
+  float dist=max(edge.x,edge.y);
+  float aa=min(.389,max(.001,.51*max(px.x,px.y)));
+  vec3 sand=vec3(.766,.617,.407)+.055*(hash(floor(wp.xz*9.))-.5);
+  vec3 apron=mix(sand,vec3(.641,.263,.244),smoothstep(-aa,aa,dist));
+  base=mix(apron,base,smoothstep(.167,.588,px.x));
+  return;
+ }
+ vec2 curve=vec2(d.x,max(0.,d.y-28.));
+ float r=length(curve);
+ bool bend=(r>=29.242&&r<=39.256);
+ bool straight=p.x<0.&&d.x>=29.24&&d.y<48.167&&d.x<39.205;
+ if(!bend&&!straight)return;
+ float radial=dot(px,curve)/max(.01,r);
+ float width=straight?px.x:radial;
+ if(width>.591)return;
+ float ink=0.;
+ if(bend){
+  float u=r-29.423;
+  ink=eastInk(u-clamp(floor(u/1.206+.5),0.,8.)*1.206,.038,radial);
+ }
+ if(straight){
+  float u=d.x-29.423;
+  float index=clamp(floor(u/1.206+.5),0.,8.);
+  ink=max(ink,eastInk(u-index*1.206,.038,px.x));
+  ink=max(ink,eastInk(p.y-27.872,.079,px.y));
+  if(p.y<0.)ink=max(ink,eastInk(d.y-47.079,.051,px.y));
+  if(p.y>25.87&&p.y<27.354&&u>=0.&&u<9.648){
+   int lane=int(floor(u/1.206));
+   vec2 pitch=vec2(.181,.206);
+   vec2 q=(vec2(u-(float(lane)+.5)*1.206,26.639-p.y))/pitch+vec2(1.,2.);
+   ink=max(ink,eastDigit(lane,q,px/pitch));
+  }
+ }
+ float grit=(hash(floor(wp.xz*28.))-.5)*(1.-smoothstep(.029,.097,max(px.x,px.y)));
+ vec3 surface=mix(vec3(.641,.263,.244),vec3(.978,.927,.846),ink)+.049*grit;
+ base=mix(surface,base,smoothstep(.147,.591,width));
+}
+#endif
 void main(){
  vec3 c=vc.xyz,n=normalize(vn);
  float k=vc.w,v=id.y;
+ // 东区两季运动会的临时陈设。负值为普通表面，其余复用现有字贴。
+ if(k==62.){
+  if((quarter>.5&&quarter<1.5)||quarter>2.5)discard;
+  k=v<0.?0.:16.;
+ }
  float l=max(0.,dot(sunDir,n));
  float sh=preview>.5?1.:shade(wp);
  float top=max(0.,n.y);
@@ -208,7 +360,11 @@ void main(){
  if(k==20.){
    vec4 val=texture2D(tLand,st);
    c=val.rgb;
-   if(c.g>c.r*1.075&&c.g>c.b*1.1){
+   if(v==0.)eastRaceMark(c);
+   bool court=courtSurface(c);
+   if(court){
+     if(ice>0.)c=mix(c,vec3(.885,.944,.979)*(.976+.024*val.g),.916*ice);
+   }else if(c.g>c.r*1.075&&c.g>c.b*1.1){
      if(quarter<.5)c*=vec3(.962,1.09,1.16);
      else if(quarter<1.5)c*=vec3(.801,.99,1.12);
      if(quarter>2.5)c*=vec3(1.014,.979,1.106);if(ice>0.)c=mix(c,vec3(.87,.94,.978)*min(1.,c.g*1.22),.91*ice);
@@ -220,12 +376,12 @@ void main(){
      if(ice>0.)c=mix(c,vec3(.56,.792,.883),.44*ice);
    }else if(ice>0.)c=mix(c,vec3(.932,.948,.954)*c.g*1.16,.36*ice);
    if(roaming>.5&&water<.5){
-     float blade=step(c.r*1.13,c.g)*step(c.b*1.13,c.g);
+     float blade=court?0.:step(c.r*1.13,c.g)*step(c.b*1.13,c.g);
      vec2 cell=floor(wp.xz*3.6);
      float pat=hash(cell)-.5;
      float fall=1.-smoothstep(12.,68.,distance(wp,cameraPosition));
      c+=(pat*(.043+blade*.058)+.017*(hash(floor(wp.xz*1.55))-.5))*fall;
-     if(blade>.5&&hash(cell)>.986&&quarter>1.5&&quarter<2.5)c=mix(c,vec3(.96,.598,.167),.62*fall);
+     if(!court&&blade>.5&&hash(cell)>.986&&quarter>1.5&&quarter<2.5)c=mix(c,vec3(.96,.598,.167),.62*fall);
    }
    if(wet>0.){
      float rem=hash(floor(wp.xz*vec2(.46,1.14)));
@@ -240,7 +396,7 @@ void main(){
  if(k==1.||k==2.){
    if(k==1.)c=foliage(v)*c;
    if(ice>0.)sn=(top>.7?.96:.115)*ice;
- }else if(k==56.||k==59.){
+ }else if(k==56.||k==59.||k==64.||k==65.){
    // Broken-up leaf sprays sit on real forked twigs. Use a fixed grid in
    // object space so the highlights stay anchored while the viewer turns.
    vec2 p=st*max(vec2(1.),floor(panelSize*5.7+.5));
@@ -248,7 +404,8 @@ void main(){
    float chip=hash(floor(p)+floor(v*91.));
    float vein=hash(floor(.49*p+.15));
    float rim=abs(n.y)>.5?.99:mix(.865,1.026,st.y);
-   vec3 leafColour=foliage(v);
+   vec3 leafColour=k==64.?vec3(1.):foliage(v);
+   if(k==65.&&quarter<.5)leafColour=foliage(v*.55+.083);
    if(k==59.){
     if(quarter<.5)leafColour=mix(vec3(1.,.941,.899),vec3(.981,.67,.767),v*.648);
     else leafColour=foliage(v*.57+.217);
@@ -257,6 +414,22 @@ void main(){
    if(quarter>=1.5&&quarter<2.5&&v>.475&&v<.775)
      c=mix(c,c*vec3(.69,1.101,.743),f*step(.785,chip)*.713);
    sn=(top*.926+.066)*ice;
+ }else if(k==63.){
+   // Limewash is mottled across blocks, with short mineral streaks below each drip edge.
+   vec2 face=vec2(wp.x+wp.z,wp.y);
+   float footprint=max(fwidth(face.x),fwidth(face.y));
+   float chalk=(hash(floor(face*11.75))-.5)*(1.-smoothstep(.038,.263,footprint));
+   float undercoat=(hash(floor(face*vec2(2.45,3.07)))-.5)*(1.-smoothstep(.175,.56,footprint));
+   float streak=hash(vec2(floor(face.x*6.389),v*2.));
+   float stain=v!=0.?1.-smoothstep(.017,.26+streak*streak*1.68,max(0.,abs(v)-wp.y)):0.;
+   float edge=stain*(.028+.136*streak)*(1.-smoothstep(.15,.67,footprint));
+   float wear=v<0.?.314:1.;
+   c*=1.+wear*vec3(chalk*.084+undercoat*.046-edge,chalk*.096+undercoat*.048-edge,chalk*.118+undercoat*.062-edge*.913);
+   sn=ice*top*.91;
+ }else if(k==61.){
+   // 校园雪雕只在地面已有较厚积雪时出现，叶片和树枝保留原色。
+   if(ice<.42)discard;
+   c*=.956+.078*top;
  }else if(k==57.){
    // Loose leaves at the foot of a tree, clear again in winter.
    if(quarter<=1.5||quarter>=2.5)discard;

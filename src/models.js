@@ -349,6 +349,9 @@ function outdoorCourt(x,z,w,d,mode='green',a=0){
    volley:['#719779','#80a381','#94b08a',0x727877]
  }[mode],line=mode==='cement'?'#e0dccc':'#f2f5da'
  pen.save();pen.translate(x,z);pen.rotate(-a)
+ // Keep the painted version for the flat map. The 3D court is evaluated
+ // on the terrain itself using the stored scale and orientation.
+ current.courts.push([...dot(x,z),A+a,w*.5,d*.5,tennis?2:mode==='volley'?3:mode==='cement'?4:1,color])
  rect(0,0,w+.061,d+.052,color[0])
  let b=w*(tennis?.352:mode==='volley'?.313:.424),e=d*.411
  let t=min(.21,w*.017)
@@ -373,7 +376,7 @@ function outdoorCourt(x,z,w,d,mode='green',a=0){
  pen.restore()
  at(x,z,a,()=>{
   if(basketball){
-   for(let s of duo)at(0,s*min(e+.372,d/2-.99),s===1?PI:0,()=>dushuHoop(color[3]))
+   for(let s of duo)at(0,s*min(e+.372,d/2-.99),s===1?PI:0,()=>mode==='wenxing'&&z>-440?wenxingHoop():dushuHoop(color[3]))
   }else{
    let h=tennis?1.026:2.354
    for(let s of duo)B(s*(b+.487),0,0,.141,.156,h+.269,color[3])
@@ -498,4 +501,102 @@ function wujiangWestCourts(){
   for(let s of duo)outdoorCourt(0,s*12.247,15.912,23.817,z>240?'wuTennis':'wuBasket')
   pitchBorder(16.538,50.21,4.029,4.144)
  })
+}
+
+// 文星阁东侧单柱式旧篮架，V 形拉杆和弯撑分开搭。
+function wenxingHoop(){
+ cover(0,0,.362,.362,0,.224)
+ const mintMain=0x6ac397,mintLight=0x7fd1a8,mintShade=0x4ea37a
+ const boltCol=0xc6ced2,boardCol=0xf2f3ee,frameCol=0x32373c
+ const rimCol=0xdc3e26,rimDark=0xb32e1a,netCol=0xf5f4ec
+
+ // 地面法兰底盘、底锚螺丝与单根瘦高直立柱（无重底座）
+ B(0,0,0,.36,.36,.032,mintShade,cornice)
+ B(0,0,.032,.22,.23,.088,mintShade,cornice)
+ for(let s of duo)B(0,s*.132,.032,.034,.055,.125,mintLight,cornice)
+ for(let sx of duo)for(let sz of duo)B(sx*.138,sz*.138,.032,.028,.028,.022,boltCol,cornice)
+ B(0,0,.120,.165,.175,4.070,mintMain,cornice)
+ B(0,0,4.190,.205,.215,.030,mintLight,roof)
+
+ // 抱柱箍环、下弯斜三角收弧与后侧上下铰链
+ B(0,0,3.090,.245,.245,.215,mintShade,cornice)
+ for(let by of [3.130,3.246])B(0,.02,by,.285,.028,.028,boltCol,cornice)
+
+ // 悬臂下方前伸收弧弯撑与角部肋板
+ overheadBar(0,.58,3.115,0,.36,3.045,.066,mintMain)
+ overheadBar(0,.36,3.045,0,.19,2.865,.062,mintMain)
+ overheadBar(0,.19,2.865,0,.09,2.600,.066,mintMain)
+ B(0,.20,2.970,.044,.220,.144,mintShade,cornice)
+ B(0,.135,2.790,.044,.100,.180,mintShade,cornice)
+ B(0,.088,2.535,.195,.065,.095,mintShade,cornice)
+
+ // 柱后(-z)下铰链耳板、销轴与向后斜三角收弧
+ for(let s of duo)B(s*.066,-.175,3.124,.028,.165,.146,mintShade,cornice)
+ B(0,-.225,3.178,.205,.038,.038,boltCol,cornice)
+ overheadBar(0,-.230,3.135,0,-.175,2.980,.054,mintMain)
+ overheadBar(0,-.175,2.980,0,-.120,2.810,.050,mintMain)
+ overheadBar(0,-.120,2.810,0,-.090,2.640,.054,mintMain)
+ B(0,-.145,2.950,.036,.115,.174,mintShade,cornice)
+
+ // 柱顶横梁、后侧上铰链与斜撑耳
+ B(0,0,4.068,.285,.215,.096,mintShade,cornice)
+ for(let s of duo)B(s*.058,-.165,4.062,.026,.155,.106,mintShade,cornice)
+ B(0,-.210,4.098,.185,.034,.034,boltCol,cornice)
+ overheadBar(0,-.205,4.070,0,-.092,3.740,.048,mintMain)
+
+ // 宽悬臂主梁、中段鞍座与V形三角挑杆
+ B(0,.995,3.132,.220,1.750,.132,mintMain,cornice)
+ B(0,.995,3.264,.248,1.735,.018,mintLight,roof)
+ B(0,.995,3.114,.248,1.735,.018,mintShade,cornice)
+
+ B(0,.955,3.282,.265,.195,.052,mintShade,cornice)
+ for(let s of duo)B(s*.105,.955,3.334,.032,.145,.068,mintShade,cornice)
+ B(0,.955,3.356,.295,.028,.028,boltCol,cornice)
+ B(0,.088,4.100,.315,.028,.028,boltCol,cornice)
+
+ for(let s of duo){
+  overheadBar(s*.105,.088,4.114,s*.105,.940,3.368,.054,mintMain)   // 后斜拉杆
+  overheadBar(s*.105,.970,3.368,s*.580,1.872,4.032,.050,mintMain)  // 前V形三角挑杆
+ }
+ B(0,.514,3.724,.196,.034,.034,mintShade,cornice)
+
+ // 背板后钢支架与紧固螺丝
+ B(0,1.896,3.148,1.240,.074,.100,mintShade,cornice)
+ B(0,1.908,3.126,.220,.050,.156,mintMain,cornice)
+ B(0,1.905,4.000,1.240,.056,.064,mintShade,cornice)
+ for(let s of duo){
+  B(s*.580,1.907,3.248,.056,.052,.752,mintMain,cornice)
+  B(s*.580,1.862,4.000,.074,.044,.068,mintShade,cornice)
+  B(s*.580,1.856,4.022,.108,.024,.024,boltCol,cornice)
+  B(s*.580,1.852,3.186,.028,.016,.028,boltCol,cornice)
+ }
+
+ // 薄白背板（正面z=1.977，宽1.93，高1.18，顶4.27）、灰黑外框与瞄准框
+ B(0,1.955,3.124,1.862,.044,1.112,boardCol,0,0)
+ B(0,1.955,4.236,1.930,.056,.034,frameCol,roof)
+ B(0,1.955,3.090,1.930,.056,.034,frameCol,cornice)
+ for(let s of duo)B(s*.948,1.955,3.124,.034,.056,1.112,frameCol,cornice)
+
+ B(0,1.981,3.656,.620,.010,.034,frameCol,cornice)
+ B(0,1.981,3.210,.620,.010,.034,frameCol,cornice)
+ for(let s of duo)B(s*.293,1.981,3.244,.034,.010,.412,frameCol,cornice)
+
+ // 红篮圈底座、斜肋、螺丝与八边形红圈（中心高3.19）
+ B(0,1.987,3.126,.184,.022,.082,rimDark,cornice)
+ B(0,2.064,3.171,.088,.134,.038,rimDark,cornice)
+ for(let s of duo)overheadBar(s*.042,1.995,3.136,s*.060,2.150,3.182,.020,rimDark)
+ for(let sx of duo)for(let sy of duo)B(sx*.068,2.002,3.161+sy*.021-.009,.018,.012,.018,boltCol,cornice)
+
+ const rimR=.250,rimW=.034,rimZ=2.390,rimSeg=2*(rimR+rimW*.5)*Math.tan(PI/8)
+ for(let i=0;i<8;i++){
+  let t=i*PI/4,eps=(i%2)*.002
+  B(sin(t)*rimR,rimZ+cos(t)*rimR,3.173+eps,rimSeg,rimW,.034-eps*2,rimCol,cornice,0,t)
+ }
+
+ // 交叉菱格白色网绳
+ for(let i=0;i<8;i++){
+  let a=(i+.5)*PI/4
+  overheadBar(sin(a)*.236,rimZ+cos(a)*.236,3.170,sin(a+.48)*.132,rimZ+cos(a+.48)*.132,2.710,.019,netCol)
+  overheadBar(sin(a)*.226,rimZ+cos(a)*.226,3.170,sin(a-.48)*.122,rimZ+cos(a-.48)*.122,2.710,.019,netCol)
+ }
 }

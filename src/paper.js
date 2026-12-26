@@ -57,7 +57,7 @@ function disc(x,z,y,r,h,c,k=0,n=16){
 }
 function face(points,n,c,k=0){
  let start=facets.p.length/3,[rr,gg,b]=rgb(c)
- for(let [x,y,z] of points){facets.p.push(x,y,z);facets.n.push(...n);facets.c.push(rr,gg,b,k);facets.code.push(part,0);facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)}
+ for(let [x,y,z] of points){facets.p.push(x,y,z);facets.n.push(...n);facets.c.push(rr,gg,b,k);facets.code.push(part,k===20?site:0);facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)}
  if(points.length===4&&n[1]===0){facets.i.push(start,start+1,start+2,start,start+2,start+3)}
  else {let poly=points.map(([x,y,z])=>new T.Vector2(x,z));let tri=T.ShapeUtils.triangulateShape(poly,[]);for(let f of tri)facets.i.push(start+f[0],start+f[2],start+f[1])}
 }
@@ -84,11 +84,12 @@ function finishTerrain(){
  let tex=new T.CanvasTexture(ground);tex.anisotropy=4
  uni.tLand.value=tex
  current.texture=tex
+ courtIndex()
 }
 function begin(ind,info){
  site=ind;seed=7892432+(site+1)*593;part=0;boxes=[]
  X=Z=A=Y=bb=0;aa=1
- current={...info};spots=[];by={};facets={p:[],n:[],c:[],i:[],uv:[],code:[]}
+ current={...info,courts:[]};spots=[];by={};facets={p:[],n:[],c:[],i:[],uv:[],code:[]}
  roads=[];shadows=[];rivers=[];blocks=[];groves=[];waters=[];lamps=[];busy=[];motions=[];flags=[];dials=[];fx=[];hot=[];treeCount=0
  let N=mobile?2048:3072
  ground=canvas(N);pen=ground.getContext('2d',{alpha:false})
@@ -196,6 +197,7 @@ function reserve(x,z,w,d,a=0){blocks.push([x,z,w*.5,d*.5,cos(a),sin(a)])}
 function buildScene(index){
  if(current){
   if(current.texture)current.texture.dispose()
+  if(current.courtTexture)current.courtTexture.dispose()
   world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();if(o.material&&o.material!==mainMat&&o.material!==terrainMat)o.material.dispose()})
   world.clear()
  }
@@ -211,4 +213,31 @@ function buildScene(index){
  }
  if(DEBUG)console.log('场景',index,'地标',spots.length,'方块',boxes.length/11,'树木',treeCount)
  boxes=[];facets=null;pen=ground=null;dirty=true
+}
+
+// Each coloured court has a few numbers, never a second floor mesh. The coarse
+// spatial index limits fragment work to the courts under the current pixel.
+function courtIndex(){
+ const n=256, px=n/current.texSize, data=new Float32Array(4*n*(n+5))
+ let count=0
+ for(let [x,z,a,w,d,type,colors] of current.courts){
+  const id=++count,c=cos(a),s=sin(a)
+  if(id>=n)break
+  data.set([x,z,c,s],4*(n*n+id))
+  data.set([w,d,type,0],4*((n+1)*n+id))
+  for(let k=0;k<3;k++)data.set([...rgb(parseInt(colors[k].slice(1),16)),1],4*((n+2+k)*n+id))
+  const hx=(abs(c)*w+abs(s)*d+.08)*px,hz=(abs(s)*w+abs(c)*d+.08)*px
+  const cx=(x-current.cx)*px+n/2,cz=(current.cz-z)*px+n/2
+  for(let j=max(0,floor(cz-hz));j<=min(n-1,floor(cz+hz));j++){
+   for(let i=max(0,floor(cx-hx));i<=min(n-1,floor(cx+hx));i++){
+    let slot=4*(j*n+i)
+    // At a seam between four courts, the one painted last has priority.
+    data[slot+3]=data[slot+2];data[slot+2]=data[slot+1];data[slot+1]=data[slot];data[slot]=id
+   }
+  }
+ }
+ const lookup=new T.DataTexture(data,n,n+5,T.RGBAFormat,T.FloatType)
+ lookup.minFilter=lookup.magFilter=T.NearestFilter
+ lookup.needsUpdate=true
+ uni.tCourt.value=current.courtTexture=lookup
 }
