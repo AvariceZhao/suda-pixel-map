@@ -18,7 +18,7 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
- shadowSlope:{value:0},
+ shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
  tShadow:{value:null},tLetters:{value:null},tLand:{value:null},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
@@ -104,7 +104,7 @@ void main(){
   vec3 n=normal;
   panelSize=vec2(1.);
   #ifdef USE_INSTANCING
-  if(tone.w==31.||tone.w==45.||tone.w==49.){
+  if(tone.w==31.||tone.w==45.||tone.w==49.||tone.w==70.){
    panelSize=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
   }else if(tone.w>=11.){
    panelSize=vec2(length(abs(normal.z)>.5?instanceMatrix[0].xyz:instanceMatrix[2].xyz),length(instanceMatrix[1].xyz));
@@ -127,6 +127,8 @@ varying vec2 st;
 flat in vec2 panelSize;
 uniform sampler2D tShadow;
 uniform float shadowSlope;
+uniform vec3 practiceRoom;
+uniform vec4 practiceMotion;
 uniform sampler2D tLand;
 uniform sampler2D tLetters;
 uniform mat4 depthMatrix;
@@ -1050,6 +1052,53 @@ void main(){
    c*=1.-vents*(1.-joint(st.y*9.,.09)*.43);
    sn=top*.83*ice;
  }
+ // Varnished boards and local contact shadows under the five practice tables.
+ if(k==70.&&n.y>.9){
+   vec2 q=(st-.5)*panelSize*vec2(1.,-1.);
+   vec2 p=vec2(q.x/1.837,q.y/.217);
+   p.x+=floor(p.y)*.347;
+   float seams=max(joint(p.x,.0028),joint(p.y,.015));
+   float falloff=1.-smoothstep(.19,1.06,fwidth(p.y));
+   float grain=hash(floor(vec2(q.x*2.71,q.y*68.)))-.5;
+   c*=1.+(.115*(hash(floor(p))-.5)-.13*seams)*falloff+.033*grain*(1.-smoothstep(.008,.036,fwidth(q.y)));
+   vec2 d=q-vec2(.064,.17);
+   float dx=abs(d.x-clamp(floor(d.x/3.613+.5),-2.,2.)*3.613);
+   float dz=abs(d.y);
+   vec2 foot=vec2(dx-.56,min(abs(dz-1.06),abs(dz-.22)));
+   float leg=length(foot);
+   float under=1.-smoothstep(.02,.78,length(max(vec2(dx-.41,dz-1.057),vec2(0.))));
+   float frame=1.-smoothstep(.02,.23,length(max(vec2(abs(foot.x),dz-1.06),vec2(0.))));
+   float contact=1.-smoothstep(.024,.136,leg);
+   vec2 edge=panelSize*.5-abs(q);
+   float shadow=.293*under+.158*frame+.254*contact+.311*(1.-smoothstep(.023,.712,min(edge.x,edge.y)));
+   if(practiceMotion.w>0.){
+     vec2 s=wp.xz-practiceRoom.xz;
+     vec2 body=vec2(s.x-.069*sign(s.y)-practiceMotion.x,abs(s.y)-2.19);
+     vec2 sole=max(vec2(abs(abs(body.x)-.209)-.087,abs(body.y)-.127),vec2(0.));
+     shadow+=.31*(1.-smoothstep(.01,.12,length(sole)))+.24*(1.-smoothstep(.045,.66,length(body*vec2(.846,1.066))));
+   }
+   c*=1.-min(.73,shadow);
+ }
+ if((k==70.||k==71.)&&n.y>.9){
+   // Reflect the row of high windows in a blurred strip on the wood and blue enamel.
+   vec3 r=reflect(normalize(wp-cameraPosition),n);
+   vec2 p=wp.xz-practiceRoom.xz-vec2(3.549,-.17);
+   if(k==71.&&practiceMotion.w>0.){
+     float d=length(wp.xz-practiceRoom.xz-practiceMotion.yz);
+     float h=max(.0,practiceMotion.w-.76);
+     c*=1.-.62*(1.-smoothstep(.01,.044+h*.285,d))*(1.-smoothstep(.01,.62,h));
+   }
+   float dist=(4.42-sign(r.z)*p.y)/max(.01,abs(r.z));
+   vec2 hit=vec2(p.x+r.x*dist,wp.y-practiceRoom.y+r.y*dist);
+   float sides=smoothstep(1.08,1.84,hit.y)*(1.-smoothstep(3.122,4.31,hit.y))*(1.-smoothstep(8.945,10.35,abs(hit.x)));
+   float lit=1.-smoothstep(.126,.469,abs(fract(hit.x/3.026+.5)-.5));
+   float gleam=sides*(.22+.78*lit)*(1.-night);
+   vec2 ceiling=p+r.xz*(practiceRoom.y+4.522-wp.y)/max(.02,r.y);
+   float halo=1.-smoothstep(.021,.207,abs(fract((ceiling.x-.223)/3.394)-.5));
+   halo*=1.-smoothstep(.109,.502,abs(fract(ceiling.y/2.82+.5)-.5));
+   halo*=(1.-smoothstep(8.75,10.28,abs(ceiling.x)))*(1.-smoothstep(3.16,4.245,abs(ceiling.y)));
+   c=mix(c,vec3(1.,.981,.946),(.24*gleam+.156*halo)*(k==70.?.623:1.));
+ }
  if(sn>0.)c=mix(c,vec3(.964,.989,1.),sn);
  float ns=dot(n,vec3(-.25,1.,.53));
  float grad=dot(n,vec3(.064,.108,.033));
@@ -1061,8 +1110,8 @@ void main(){
  vec3 base=c*light+vec3(.008,.012,.021)*(1.-sh);
  base=mix(base,c*(light*.65+vec3(.39,.38,.36)),water*.71*(1.-night));
  if((k==3.||k==14.||k==15.)&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
- // Warm-white ceiling strips and bounce light inside a roofed dining hall.
- if(k==69.){
+ // Warm-white ceiling strips and bounce light under a roof.
+ if(k==69.||k==70.||k==71.){
    float shade=.87+.109*n.y+.057*n.x+.036*n.z;
    vec3 room=c*shade*mix(vec3(1.05,1.026,1.009),vec3(1.025,.941,.827),night);
    base=mix(base,room,.765);

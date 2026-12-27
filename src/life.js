@@ -196,11 +196,13 @@ function setupLife(){
   }
   dialBatch=blocksMesh(arr);dialBatch.layers.set(1);world.add(dialBatch)
  }
+ if(current.practicePoint)setupPractice()
  lamplights();life(0)
 }
 function life(t){
  if(!moving||flat)return
  if(current.meals)diningHours()
+ if(current.practice)practiceUpdate(t)
  const arr=dynamicBoxes
  for(let o of actors){
   let phase=o.offset+t*o.speed/(o.length*2);phase%=1
@@ -297,4 +299,98 @@ function diningHours(){
   crowd=margin>38?3:margin>17?2:1
  }
  current.meals.forEach((mesh,i)=>mesh.visible=i<crowd)
+}
+
+// 公体楼三楼的课间练习。仅在门口或房内近看时绘制两个球员和球。
+function setupPractice(){
+ const [x,z,y]=current.practicePoint,save=boxes
+ uni.practiceRoom.value.set(x,y,z)
+ const group=new T.Group()
+ function batch(f){
+  boxes=[];f()
+  const obj=blocksMesh(boxes)
+  obj.layers.set(1);group.add(obj)
+  return obj
+ }
+ const light=69,white=0xfaf5e8,deep=0x24314a
+ function player(far){
+  const skin=far?0xf1bd91:0xe8a777,hair=far?0x35282b:0x2b2725
+  const jersey=far?0x277796:0xbd4740,band=far?0x8adecf:0xffc181
+  const body=batch(()=>{
+   B(0,0,.674,.479,.314,.241,deep,light)
+   B(0,.043,.866,.459,.337,.339,jersey,light)
+   B(0,.094,1.125,.522,.352,.218,jersey,light)
+   B(0,.269,1.177,.453,.024,.062,band,light)
+   B(0,.124,1.315,.189,.218,.129,skin,light)
+   B(0,.209,1.404,.477,.426,.407,skin,light)
+   B(0,.185,1.745,.536,.495,.176,hair,light)
+   B(0,.153,1.904,.417,.358,.057,hair,light)
+   B(0,.004,1.481,.49,.169,.337,hair,light)
+   B(-.112,.431,1.676,.229,.044,.136,hair,light)
+   B(.142,.418,1.716,.171,.074,.069,hair,light)
+   for(let s of duo){
+    B(s*.127,.425,1.585,.056,.039,.089,0x392c2b,light)
+    B(s*.242,.121,1.588,.052,.243,.189,hair,light)
+    B(s*.253,.191,1.547,.055,.093,.103,skin,light)
+    B(s*.293,.083,1.119,.172,.261,.191,jersey,light)
+    B(s*.296,.084,1.111,.174,.26,.062,band,light)
+    B(s*.304,.116,.999,.132,.165,.172,skin,light)
+    B(s*.157,.037,.521,.212,.356,.278,deep,light)
+    B(s*.174,.113,.414,.178,.162,.169,skin,light)
+    B(s*.194,.043,.254,.141,.149,.193,skin,light)
+    B(s*.194,.016,.125,.167,.151,.183,white,light)
+    B(s*.209,.071,.035,.208,.333,.129,white,light)
+    B(s*.209,.071,.012,.212,.342,.045,band,light)
+    B(s*.209,.167,.057,.214,.063,.063,jersey,light)
+   }
+   // 空闲的左手略向前，右手的前臂单独绕肘部摆动。
+   B(.298,.234,1.012,.126,.235,.112,skin,light)
+   B(.269,.351,1.027,.129,.115,.137,skin,light)
+   if(far){
+    B(0,-.094,1.626,.208,.152,.184,0xd2763e,light)
+    B(0,-.196,1.493,.19,.157,.258,hair,light)
+    B(.02,-.226,1.368,.123,.121,.169,hair,light)
+   }
+  })
+  const arm=batch(()=>{
+   B(0,.123,-.08,.121,.327,.109,skin,light)
+   B(0,.251,-.079,.131,.071,.124,white,light)
+   B(0,.314,-.096,.141,.129,.146,skin,light)
+   B(0,.356,-.124,.043,.044,.238,0xd7a36b,light)
+   for(let s of duo){
+    const color=(s>0)===far?0xe43c35:0x262a31
+    B(0,.361+.008*s,-.001,.151,.012,.167,color,light)
+    B(0,.361+.008*s,.019,.187,.012,.121,color,light)
+   }
+  })
+  body.rotation.y=far?PI:0
+  return {body,arm,side:far?1:-1}
+ }
+ const players=[player(false),player(true)]
+ const ball=batch(()=>B(0,0,-.026,.052,.052,.052,0xfff8de,light))
+ group.position.set(x,y,z);group.visible=false
+ world.add(group);boxes=save
+ current.practice={group,players,ball}
+}
+function practiceUpdate(t){
+ const {group,players,ball}=current.practice,{x,y,z}=group.position
+ // 时段是校园场景设定。步行经过球员身边时连球一起隐去。
+ group.visible=!!walkState&&walkState.y>y-3.35&&hypot(walkState.x-x,walkState.z-z)<21&&
+  (minutes>=540&&minutes<689||minutes>=840&&minutes<1170)&&
+  hypot(walkState.x-x,abs(walkState.z-z)-2.27)>.926
+ if(!group.visible){uni.practiceMotion.value.w=0;return}
+ const stroke=.62,cycle=t/stroke,frac=cycle-floor(cycle),turn=floor(cycle)%2?-1:1
+ // 每一拍在对面半台反弹一次。给定击球和落台高度，反求抛物线上行速度。
+ const u=frac*stroke,contact=stroke*.7,h=1.081,bounce=.786
+ const dt=u<contact?u:u-contact,span=u<contact?contact:stroke-contact
+ const elevation=lerp(u<contact?h:bounce,u<contact?bounce:h,dt/span)+4.905*dt*(span-dt)
+ ball.position.set(.306*turn*(2*frac-1),elevation,1.673*turn*(2*frac-1))
+ uni.practiceMotion.value.set(.069*cos(cycle*PI),ball.position.x,ball.position.z,elevation)
+ for(const {side,arm,body} of players){
+  const phase=PI*(cycle-(side>0?1:0)),shift=side*.069*(1-cos(phase))
+  const crouch=.007*(cos(phase)-1)
+  body.position.set(shift,crouch,side*2.266)
+  arm.position.set(shift+side*.306,1.001+crouch,side*(2.266-.194))
+  arm.rotation.set(-.628*sin(phase)-.136*sin(2*phase),body.rotation.y,0,'YXZ')
+ }
 }

@@ -6,6 +6,18 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 走上公体楼三楼
+
+[从清荫路西侧出发](https://avaricezhao.github.io/suda-pixel-map/#tcz/sportsOffice/walk)。朝浅蓝色雨篷走，进门靠左上楼。两个楼层各转一次弯，走完第四段楼梯，从右手边的门进乒乓室。把地图时间调到下午三点，走近球台就能看到两位同学练球。
+
+| [从物理楼前看公体楼](https://avaricezhao.github.io/suda-pixel-map/atlas.html#sportsOffice/street) | [拖动看三楼练球前后](https://avaricezhao.github.io/suda-pixel-map/atlas.html#sportsOffice/street/6) |
+| --- | --- |
+| ![弯臂灯、门斗和三楼高窗](docs/atlas/sportsOffice_v1.webp) | ![三楼球台上的来回球](docs/atlas/sportsOffice_v6.webp) |
+
+公体楼的外观参考[校园全景](https://www.jszs.com/360view/szdx/)和[建筑轮廓](https://www.openstreetmap.org/way/1093511811)。[体育学院的记录](https://tyxy.suda.edu.cn/27/9e/c8946a272286/page.htm)提到本部公体楼三楼的比赛场地。[离退休工作处的照片](https://ltc.suda.edu.cn/21/00/c10130a532736/page.htm)可见窗帘、日光灯、横幅和木地板。楼梯位置、层高、球台数量和练习时段按场景估排。
+
+[对照清荫路和球场的位置](https://avaricezhao.github.io/suda-pixel-map/atlas.html#sportsOffice/street/9)，再看[物理科技楼的门楣](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eng/street/2)、[电子信息楼的连廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#electron/street/2)、[本 16 的两段阳台](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b16/street/5)和[本 17 北面的蓝棚](https://avaricezhao.github.io/suda-pixel-map/atlas.html#b17/street/4)。东区可看[凌云楼门廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ling/street)、[凌云广场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#lingPlaza/street/2)和[荷花塘](https://avaricezhao.github.io/suda-pixel-map/atlas.html#lotus/street)。[阳澄湖学生公寓](https://avaricezhao.github.io/suda-pixel-map/atlas.html#yDorm3/street/3)按院落展示，楼号还有待核实。
+
 ## 去方塔食堂吃饭
 
 [从南门前出发](https://avaricezhao.github.io/suda-pixel-map/#tcz/fangta/walk)。上三步石阶，沿洗手槽往左走。穿过两道门，前面一排是售餐窗口。左手边靠窗的桌上有一碗馄饨。走到售餐窗前左转，沿窗边过道能从食堂西门出去。

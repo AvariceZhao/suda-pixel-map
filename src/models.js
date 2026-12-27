@@ -334,7 +334,7 @@ function pitchBorder(w,d,h=3.66,gap=3.861){
  }
 }
 function outdoorCourt(x,z,w,d,mode='green',a=0){
- const tennis=mode==='tennis'||mode==='westTennis'||mode==='wuTennis',basketball=!tennis&&mode!=='volley',color={
+ const tennis=mode==='tennis'||mode==='westTennis'||mode==='campusTennis'||mode==='wuTennis',basketball=!tennis&&mode!=='volley',color={
    wenxing:['#a65458','#29937f','#9d5152',0x206757],
    green:['#356aa4','#68aa72','#2968a2',0x31685b],
    blue:['#35bfcc','#3484b1','#4acae0',0x428985],
@@ -344,6 +344,7 @@ function outdoorCourt(x,z,w,d,mode='green',a=0){
    sunny:['#398161','#c05a49','#388764',0x226d54],
    wuTennis:['#b15556','#67a783','#a6595b',0x285575],
    wuBasket:['#b35e56','#66a886','#b45951',0x3bae7c],
+   campusTennis:['#72aa94','#de805e','#b95c4b',0x245342],
    westTennis:['#74a695','#b9656b','#a45959',0x284c48],
    tennis:['#38b7bf','#3f84ad','#285388',0x306962],
    volley:['#719779','#80a381','#94b08a',0x727877]
