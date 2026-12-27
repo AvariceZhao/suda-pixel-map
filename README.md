@@ -6,6 +6,18 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 穿过林堂
+
+| [南面的玫瑰窗](https://avaricezhao.github.io/suda-pixel-map/atlas.html#clock/street/3) | [从北门望向东吴门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#clock/street/9) |
+| --- | --- |
+| ![十二格石窗与窗下的灌木](docs/atlas/clock_v3.webp) | ![从砖拱下看钟楼路的行道树](docs/atlas/clock_v9.webp) |
+
+从[大草坪走向钟楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/clock/walk)，沿中门的台阶进林堂。走到北侧，左右是通往配房的[砖拱廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#clock/street/8)。台阶下的矮墙外有两尊铜像。钟楼路的树冠在路中央交叠，入夜后，弯灯照亮脚下的路。
+
+[校方正面照](https://xcb.suda.edu.cn/5b/45/c31026a547653/page.htm)和[花窗特写](https://www.suda.edu.cn/home/scene/201904/6118e7de-3789-47ee-b980-4f615baebf49.jsp)用来核对南面三层五孔廊、两侧不对称的窗列和石花窗。[北门](https://www.suda.edu.cn/home/scene/201610/189c4f6a-d0fc-4612-b260-334bf7a24edf.jsp)、[横廊](https://www.suda.edu.cn/home/scene/201811/5be34f1a-4fda-49b8-a9e1-d5a615c57431.jsp)及[拱下的视线](https://www.suda.edu.cn/home/scene/202104/111528ef-4dda-484c-a655-d8136c37bfa6.jsp)参考苏大时景。蓝色钟盘上的长短针随地图时间走动，[四个数字](https://www.suda.edu.cn/suda_news/sdsy/201707/bf1cd4ce-7a92-4dd3-bece-02368a2ede36.html)和[塔顶年款](https://avaricezhao.github.io/suda-pixel-map/atlas.html#clock/street/5)可以近看。门厅内部分隔、铜像细节和树距为估计值。
+
+还可以去[紫卿书院门前](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ziqing/street/4)、[东 7 楼梯间](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm7/street/3)、[东区快递前台](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eastBath/street/4)和[阳澄湖后勤楼的三角院](https://avaricezhao.github.io/suda-pixel-map/atlas.html#yLogistics/street/2)。
+
 ## 大草坪两边
 
 | [精正楼的三面砖拱](https://avaricezhao.github.io/suda-pixel-map/atlas.html#jing/street/2) | [维正楼西立面](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ge/street) |

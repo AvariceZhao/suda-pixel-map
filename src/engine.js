@@ -530,6 +530,14 @@ void main(){
      c*=.923+.077*smoothstep(.11,1.69,wp.y);
      c=mix(c,vec3(.745,.676,.566),.293*seam*(1.-top));
     }else c=mix(c,brick?mix(c,vec3(.85,.79,.694),.27):c*.87,grout*(1.-top));
+   if(k==12.&&v<-.1&&top>.8){
+     // A negative value is the number of paving tiles per unit. Work on the
+     // stone surface itself, with the joints fading below one screen pixel.
+     vec2 grid=wp.xz*(-v)+vec2(.5,.154);
+     float fw=max(fwidth(grid.x),fwidth(grid.y));
+     float mortar=max(joint(grid.x,.018),joint(grid.y,.018));
+     c*=1.+(1.-smoothstep(.16,.92,fw))*((hash(floor(grid))-.5)*.089-.195*mortar);
+   }
    if(k==46.&&top<.5){
     // Two terracotta courses set into the grey brick of the Law School.
     float q=(wp.y-1.59)/1.536;

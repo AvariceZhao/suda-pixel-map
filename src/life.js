@@ -48,8 +48,24 @@ function lightUpdate(cam){
  if(dialBatch&&floor(minutes)!==dialMinute){
   dialMinute=floor(minutes)
   let j=0
-  for(let [x,z,y,r,a] of dials)for(let i=0;i<2;i++){
+  for(let [x,z,y,r,a,paint,relief] of dials)for(let i=0;i<2;i++){
    let t=(i?dialMinute/720:dialMinute/60)*TAU,co=cos(a),si=sin(a)
+   if(relief){
+    // One dark hand against a thin warm edge. Keep the shaft, counterweight and
+    // tapered tip on separate planes so they still read when both hands align.
+    const ct=cos(t),st=sin(t)
+    const tip=i?.613:.766,base=i?.093:.065
+    for(let m=0;m<6;m++){
+     const body=m%3,outline=m<3
+     const dist=r*(body===0?tip*.392:body===1?tip*.872:-.144),thick=.017
+     const w=r*((body===0?base:body===1?.031:.093)+(outline?.034:0))
+     const len=r*((body===0?tip*.824:body===1?tip*.264:.154)+(outline?.017:0))
+     const dx=st*dist,dz=(i?0:.038)+(outline?0:.018)
+     mat4.set(co*ct*w,co*st*len,si*thick,x+co*dx+si*dz,-st*w,ct*len,0,y+ct*dist,-si*ct*w,-si*st*len,co*thick,z-si*dx+co*dz,0,0,0,1)
+     dialBatch.setMatrixAt(j++,mat4)
+    }
+    continue
+   }
    for(let m=0;m<6;m++){
     let l=(m+1)*r*(i?.088:.125),u=l*sin(t),v=l*cos(t),h=r*(i?.213:.153)
     mat4.set(h*co,0,.23*si,x+co*u,0,h,0,y+v,-h*si,0,.23*co,z-si*u,0,0,0,1)
@@ -168,7 +184,10 @@ function setupLife(){
   let arr=[]
   for(let o of dials){
    const hand=o[5]??0xfff0c1
-   for(let i=0;i<12;i++)arr.push(0,0,0,1,1,1,hand,hand<0x666666?0:4,.99,0,0)
+   for(let i=0;i<12;i++){
+    const rim=o[6]&&i%6<3
+    arr.push(0,0,0,1,1,1,rim?0xe2c78a:hand,rim||hand>=0x666666?4:0,rim?.66:.99,0,0)
+   }
   }
   dialBatch=blocksMesh(arr);dialBatch.layers.set(1);world.add(dialBatch)
  }
