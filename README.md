@@ -6,6 +6,22 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 大草坪两边
+
+| [精正楼的三面砖拱](https://avaricezhao.github.io/suda-pixel-map/atlas.html#jing/street/2) | [维正楼西立面](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ge/street) |
+| --- | --- |
+| ![红砖门廊、石柱脚和深浅两色砖券](docs/atlas/jing_v2.webp) | ![西立面的铁窗和尖拱门](docs/atlas/ge_v1.webp) |
+
+从[精正楼侧门](https://avaricezhao.github.io/suda-pixel-map/#tcz/jing/walk)走进门廊，向东能[透过尖拱看葛堂](https://avaricezhao.github.io/suda-pixel-map/atlas.html#jing/street/3)。孙堂的门塔和北塔带城垛，南端是红色坡顶和成对的小窗。对面的葛堂有两处梯窗、深色铁格和白色门套，[铜像](https://avaricezhao.github.io/suda-pixel-map/atlas.html#ge/street/3)在入口南侧。
+
+参考了[精正楼门廊近照](https://www.suda.edu.cn/home/scene/201911/c74dc590-9669-4f2e-ac7f-2b334cbcbb77.jsp)、[拱下视角](https://www.suda.edu.cn/home/scene/201912/972dece2-ed3e-4e6e-a499-e08119333f68.jsp)、[葛堂西立面图](https://blog.sina.cn/dpool/blog/s/blog_6297ed870102zbjf.html)以及[校方航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)。[单教公寓](https://avaricezhao.github.io/suda-pixel-map/atlas.html#singleHome/street)两排楼之间保留树带。屋后窗列、部分院路、门廊净高和树下的墙线按画面估计。
+
+| [北区图书馆旧门厅](https://avaricezhao.github.io/suda-pixel-map/atlas.html#nlib/street) | [溢文桥旁的小屋](https://avaricezhao.github.io/suda-pixel-map/atlas.html#yiwen/street/4) |
+| --- | --- |
+| ![木匾、竖向格栅和右手边的铭牌](docs/atlas/nlib_v1.webp) | ![沿河的小屋和木山花](docs/atlas/yiwen_v4.webp) |
+
+另外可看[东 5 与东 6 之间](https://avaricezhao.github.io/suda-pixel-map/atlas.html#eDorm6/street/6)、[独墅湖 912 号楼](https://avaricezhao.github.io/suda-pixel-map/atlas.html#d912/street)、[阳澄湖第一食堂南广场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#yC1/street/4)和[未来校区圆厅](https://avaricezhao.github.io/suda-pixel-map/atlas.html#meeting/street/3)。
+
 ## 从东吴门到文星阁
 
 | [石狮旁的重建题字](https://avaricezhao.github.io/suda-pixel-map/atlas.html#arch/street/5) | [文星阁东墙外的篮球场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#mainBall/street) |

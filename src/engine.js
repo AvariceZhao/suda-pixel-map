@@ -414,6 +414,44 @@ void main(){
    if(quarter>=1.5&&quarter<2.5&&v>.475&&v<.775)
      c=mix(c,c*vec3(.69,1.101,.743),f*step(.785,chip)*.713);
    sn=(top*.926+.066)*ice;
+ }else if(k==66.){
+   // Fine steel lights at Cline Hall. A negative seed is the heavier timber sash at Sun Hall.
+   bool timber=v<0.;
+   float seed=abs(v);
+   vec2 count=max(vec2(1.),floor(panelSize*(timber?vec2(2.54,1.89):vec2(3.04,2.82))+.44));
+   vec2 p=st*count,uv=fract(p);
+   float att=1.-smoothstep(.115,.533,max(fwidth(p.x),fwidth(p.y)));
+   float minor=max(joint(p.x,timber?.037:.025),joint(p.y,timber?.031:.026));
+   float major=max(joint(st.x*2.,.032/panelSize.x),joint(st.y-.722,.046/panelSize.y));
+   float rim=max(joint(st.x,.059/panelSize.x),joint(st.y,.064/panelSize.y));
+   float bars=max(max(rim,major),minor);
+   vec3 iron=timber?vec3(.262,.133,.082):vec3(.127,.15,.136);
+   vec3 linen=timber?vec3(.56,.423,.291):vec3(.672,.71,.637);
+   float grain=hash(floor(p)+seed*75.164);
+   float fold=fract(st.x*panelSize.x*7.2);
+   float drape=step(.72,fract(seed*12.3))*step(st.y,.716)*smoothstep(.49,.60,fract(seed*2.)<.5?st.x:1.-st.x);
+   c=mix(c,linen*(.934+.108*fold*att),.64*drape);
+   float dust=.093*grain+.064*step(.8,uv.y)-.057;
+   float openPane=step(.33,seed)*step(.71,fract(.284+seed*4.768))*step(.33,st.y)*step(.524,st.x);
+   c*=(timber?.981:1.233)*(.777+.32*st.y+att*dust);
+   c*=1.-.464*openPane;
+   if(!timber&&seed<.284)c*=.771+.079*step(.684,st.y);
+   c+=vec3(.061,.079,.068)*smoothstep(.16,.91,st.y)*(.49+.49*abs(n.x));
+   c=mix(c,iron*(.84+step(.89,uv.x)*.26),.941*bars);
+   win=(1.-bars)*step(.563,fract(seed+.047))*(.743-.21*drape);
+ }else if(k==67.){
+   // Ivy clings to the pilasters. Show the stems between the few leaves left in winter.
+   float group=fract(abs(v)*4.793);
+   float dust=hash(floor(wp*17.).xy+floor(wp.z*17.)*.861);
+   if(quarter>2.5){
+    if(group<.887)discard;
+    c=mix(c,vec3(.415,.267,.183),.788);
+   }else if(quarter>1.5){
+    vec3 ochre=mix(vec3(.534,.225,.116),vec3(.836,.494,.091),group);
+    c=mix(c,ochre,.374+.478*step(.28,group));
+   }else if(quarter<.5)c*=vec3(1.105,1.066,.873);
+   c*=.88+.138*group+.108*dust*(1.-smoothstep(.087,.453,fwidth(wp.y)));
+   sn=ice*(.91*top+.033);
  }else if(k==63.){
    // Limewash is mottled across blocks, with short mineral streaks below each drip edge.
    vec2 face=vec2(wp.x+wp.z,wp.y);
@@ -471,17 +509,27 @@ void main(){
    lumin=.04+.23*f;
  }else if(k==8.){lumin=.18;}
  else if(k==10.){c=k==10.&&quarter>2.5?vec3(.82,.91,.955):c;}
- else if(k==11.||k==12.||k==46.){
+ else if(k==11.||k==12.||k==46.||k==68.){
    // Horizontal brick courses, or larger ashlar panels.
    bool brick=k!=12.;
-   vec2 a=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y)*(brick?vec2(1.45,3.54):vec2(.486,1.14));
+   // The red-brick halls use much finer, darker mortar. World-space courses
+   // line up around corners, including the curves built out of separate voussoirs.
+   vec2 face=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y);
+   vec2 a=face*(k==68.?vec2(2.616,6.632):brick?vec2(1.45,3.54):vec2(.486,1.14));
    float dd=max(fwidth(a.y),fwidth(a.x));
    if(brick)a.x+=.5*mod(floor(a.y),2.);
    float speckle=hash(floor(a))-.5;
    float t=1.-smoothstep(.23,1.03,dd);
    float grout=max(joint(a.x,brick?.024:.011),joint(a.y,brick?.048:.02));
    c*=1.+t*speckle*(brick?.22:.071);
-   c=mix(c,brick?mix(c,vec3(.85,.79,.694),.27):c*.87,grout*(1.-top));
+   if(k==68.){
+     float weathered=hash(floor(a*vec2(.194,.126)))-.5;
+     float pore=hash(floor(face*32.))-.5;
+     float seam=max(joint(a.x,.026),joint(a.y,.037));
+     c*=1.+.074*weathered*(1.-smoothstep(1.,3.,dd))+.124*pore*(1.-smoothstep(.04,.176,dd));
+     c*=.923+.077*smoothstep(.11,1.69,wp.y);
+     c=mix(c,vec3(.745,.676,.566),.293*seam*(1.-top));
+    }else c=mix(c,brick?mix(c,vec3(.85,.79,.694),.27):c*.87,grout*(1.-top));
    if(k==46.&&top<.5){
     // Two terracotta courses set into the grey brick of the Law School.
     float q=(wp.y-1.59)/1.536;
@@ -748,12 +796,17 @@ void main(){
    if(glyph<.36||panelSize.x<0.)discard;
    if(k==17.)lumin=.92;
  }else if(k==35.){
-   // Fade out the fine diamond pattern once its pitch falls below a few pixels.
-   vec2 q=st*panelSize*mix(3.16,5.45,v);
-   vec2 grid=vec2(q.x+q.y,q.x-q.y);
+   // A negative variant is the finer square ball net. Keep all chain-link variants as diamonds.
+   vec2 q=st*panelSize*mix(3.16,5.45,abs(v));
+   vec2 grid=v<0.?q:vec2(q.x+q.y,q.x-q.y);
    vec2 w=fwidth(grid);
    float farFade=1.-smoothstep(.089,.245,max(w.x,w.y));
    float edge=min(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
+   if(v<0.){
+     vec2 weft=abs(fract(grid)-.5)/max(vec2(.029),w*.493);
+     edge=.047*min(weft.x,weft.y);
+     farFade=1.-smoothstep(.171,.203,max(w.x,w.y));
+   }
    if(top>.1||panelSize.x<.05||edge>=.047*farFade)discard;
  }else if(k==53.){
    // Playground markings are painted onto a single surface. Filter the circles and
