@@ -203,6 +203,50 @@ float sportStroke(float d,float r,float width){
 float sportBox(vec2 p,vec2 b,float r,vec2 px){
  return max(sportStroke(p.x-b.x,r,px.x)*step(p.y,b.y+r),sportStroke(p.y-b.y,r,px.y)*step(p.x,b.x+r));
 }
+// A stadium follows the same 80 x 136 drawing as its painted fallback.
+// Different map stretches in the two axes need different pixel footprints.
+bool trackSurface(inout vec3 base,int idx,vec2 p,vec2 dx,vec2 dy,vec2 size){
+ vec2 units=vec2(40.,68.)/size;
+ p*=units;
+ vec2 q=vec2(p.x,p.y-clamp(p.y,-28.,28.));
+ float r=length(q);
+ vec4 spec=texelFetch(tCourt,ivec2(idx,260),0);
+ float u=spec.x-r;
+ if(u>spec.y*spec.z+.2)return false;
+ vec4 rubber=texelFetch(tCourt,ivec2(idx,258),0);
+ vec4 ink=texelFetch(tCourt,ivec2(idx,259),0);
+ // Alpha stores how far each straight extends beyond its southern tangent.
+ float apron=max(abs(p.x)-spec.x,max(28.-p.y,p.y-28.-(p.x<0.?rubber.a:ink.a)));
+ float edge=max(min(-u,apron),u-spec.y*spec.z);
+ if(edge>.2)return false;
+ dx*=units;dy*=units;
+ vec2 normal=q/max(.01,r);
+ float radial=abs(dot(normal,dx))+abs(dot(normal,dy));
+ vec2 px=abs(dx)+abs(dy);
+ // A grazing ray can straddle a bend even when its first-order change is tiny.
+ if(abs(p.y)+.5*px.y>28.)radial+=dot(px,px)/max(1.,8.*r);
+ float tail=smoothstep(.06,.38,-u);
+ float spread=mix(radial,max(px.x,px.y),tail);
+ if(spread>.77)return true;
+ float lane=clamp(floor(u/spec.y+.5),0.,spec.z);
+ float stripe=sportStroke(u-lane*spec.y,lane==0.||lane==spec.z?.067:.048,radial);
+ vec3 paint=ink.rgb;
+ if(spec.w>.5&&abs(p.y)<25.){
+  float side=p.y*sign(p.x),i=clamp(floor(u/spec.y),0.,spec.z-1.);
+  float across=u-(i+.5)*spec.y,fine=1.-smoothstep(.14,.64,max(px.x,px.y));
+  float start=sportStroke(side-20.662+i*2.298,.061,px.y)*sportStroke(across,.461*spec.y,px.x);
+  float dash=sportStroke(side+23.196,.116,px.y)*sportStroke(across,.166*spec.y,px.x);
+  float gold=sportStroke(side-19.85,.045,px.y)*sportStroke(across,.348*spec.y,px.x);
+  stripe=max(stripe,max(max(start,dash),sportStroke(side+22.373,.079,px.y))*fine);
+  paint=mix(paint,vec3(.875,.757,.518),gold*fine);
+  stripe=max(stripe,gold*fine);
+ }
+ float aa=clamp(spread*.5,.001,.108);
+ float cover=(1.-smoothstep(.083-aa,.083+aa,edge))*(1.-smoothstep(.21,.77,spread));
+ vec3 fillCol=mix(rubber.rgb,rubber.rgb*vec3(1.16,1.1,1.),tail);
+ base=mix(base,mix(fillCol,paint,stripe),cover);
+ return true;
+}
 bool courtSurface(inout vec3 base){
  // Compute the footprint before choosing a court, including at the edges
  // of its index cells. No derivative ever runs inside a divergent loop.
@@ -218,6 +262,10 @@ bool courtSurface(inout vec3 base){
   vec2 p=abs(axis*(wp.xz-fr.xy));
   if(any(greaterThan(p,bounds.xy+.019)))continue;
   vec2 px=abs(axis*dx)+abs(axis*dy);
+  if(bounds.z==6.){
+   if(trackSurface(base,idx,axis*(wp.xz-fr.xy),axis*dx,axis*dy,bounds.xy))return true;
+   continue;
+  }
   float scale=max(px.x,px.y);
   if(scale>.54)return true;
   float type=bounds.z;
@@ -226,6 +274,37 @@ bool courtSurface(inout vec3 base){
   vec3 fillCol=texelFetch(tCourt,ivec2(idx,259),0).xyz;
   vec3 keyCol=texelFetch(tCourt,ivec2(idx,260),0).xyz;
   vec3 paint=type==4.?vec3(.882,.871,.79):vec3(.986,.987,.901);
+  // The small pitch has its own mowing direction and two penalty arcs.
+  // Keep its paint on the terrain texture in both camera modes.
+  if(type==5.){
+   vec2 touch=bounds.xy*vec2(.896,.878);
+   float chalk=clamp(touch.x*.0036,.036,.055);
+   float ink=sportBox(p,touch,chalk,px);
+   vec3 turf=border;
+   if(p.x<touch.x+chalk&&p.y<touch.y+chalk){
+    float z=(axis*(wp.xz-fr.xy)).y;
+    float band=clamp(floor((z/touch.y+1.)*6.),0.,11.);
+    turf=mix(fillCol,keyCol,mod(band,2.));
+    ink=max(ink,sportStroke(p.y,chalk,px.y));
+    float r0=length(p),pixel=max(.002,dot(p,px)/max(.02,r0));
+    ink=max(ink,sportStroke(r0-.247*touch.x,chalk,pixel));
+    ink=max(ink,sportStroke(r0,.144,scale));
+    vec2 q=vec2(p.x,max(.0,touch.y-p.y));
+    vec2 area=touch*vec2(.535,.269);
+    ink=max(ink,sportBox(q,area,chalk,px));
+    ink=max(ink,sportBox(q,touch*vec2(.257,.097),chalk,px));
+    float d0=length(q-vec2(.0,.202*touch.y));
+    ink=max(ink,sportStroke(d0,.135,scale));
+    vec2 ray=vec2(q.x,abs(q.y-.202*touch.y));
+    ink=max(ink,sportStroke(d0-.206*touch.x,chalk,dot(ray,px)/max(.02,d0))*step(area.y,q.y));
+    vec2 corner=abs(touch-p);
+    float d1=length(corner);
+    ink=max(ink,sportStroke(d1-.462,chalk,dot(corner,px)/max(.02,d1)));
+   }
+   float fibre=(hash(floor(wp.xz*19.))-.5)*(1.-smoothstep(.026,.158,scale));
+   base=mix(mix(turf,paint,ink)*(.99+.07*fibre),base,smoothstep(.114,.54,scale));
+   return true;
+  }
   float r=clamp(b.x*.0064,.032,.049);
   float line=sportBox(p,b,r,px);
   vec3 result=border;

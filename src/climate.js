@@ -167,6 +167,19 @@ function paintSky(t,ctx=sky.getContext('2d')){
 }
 let motes=[]
 function particles(g,t){
+ // 漫游相机上方有实体顶板时，避开室内的雨雪、树叶和雾。跳过树冠和零散细杆。
+ let opening
+ if(walkState&&current.walkCells){
+  const {x,y,z}=walkCam.position,cells=current.walkCells.get(walkKey(x,z))
+  if(cells)for(let o of cells){
+   if(o.base<=y+.024||o.w<.29||o.d<.29||o.w*o.d<.761)continue
+   if(o.kind!==0&&o.kind!==5&&o.kind!==6&&o.kind!==10&&o.kind!==12&&o.kind!==13&&o.kind!==49&&o.kind!==63)continue
+   if(!inTile(o,x,z,.028))continue
+   opening=current.outdoorView?.(walkCam)
+   if(!opening||skyType===4)return
+   break
+  }
+ }
  let save=seed
  if(!motes.length){
   seed=7123
@@ -188,6 +201,7 @@ function particles(g,t){
  }else for(let i=0;i<count;i++){
   let [a,b,v,r,u,l]=motes[i],rate=(v+.27),frac=(b+t*rate*(rain?.83:snow?.067:.042))%1
   let y=round(frac*(D+38)-18),x=round((((a*(W+80)+t*(rain?-122*rate:-21*rate)+sin(t*1.64+u*99)*(rain?.71:16))%(W+80))+(W+80))%(W+80)-40)
+  if(opening&&!opening(x,y))continue
   let fadeIn=clamp(min(frac*5,(1-frac)*6),0,1),size=1+round((r+.04)*(small?2:3))
   if(rain){
    let k=(.18+u*.32)*(.52+.78*volume),h=ceil(1.62+v*4)

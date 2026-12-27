@@ -17,7 +17,7 @@ function residence(w=36,d=12,f=5,c='ivory',o={}){
  }
  if(site===2)return hallResidence(w,d,f,/^yDorm[0-3]$/.test(id)?'canal':'southCourt',o)
  if(/^b1[345]$/.test(id))return hallResidence(w,d,4,'gardenCourt',o)
- if(id==='qian4'||id==='jingwen')return hallResidence(w,d,f,id==='qian4'?'gallery':'qianZhuang',o)
+ if(id==='qian4'||id==='qian5')return hallResidence(w,d,f,id==='qian4'?'gallery':'qianZhuang',o)
  if(id==='main7'||id==='qian3'||id.startsWith('grad'))return hallResidence(w,d,f,id==='main7'?'oldSeven':'graduate',o)
  if(/^eHomeov|^eDorm1[5-8]$/.test(id))return hallResidence(w,d,f,'visiting',o)
  if(/^eHome|^eDorm/.test(id))return hallResidence(w,d,f,/^eDorm(1[123]|[5678])$/.test(id)?'riverside':'eastRows',o)

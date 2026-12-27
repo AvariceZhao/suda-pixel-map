@@ -217,15 +217,20 @@ function buildScene(index){
 
 // Each coloured court has a few numbers, never a second floor mesh. The coarse
 // spatial index limits fragment work to the courts under the current pixel.
+// Use the court index for lane paint. The grass stays on the original ground.
+function runningTrack(x,z,w,d,{a=0,radius=39.473,pitch=1.254,lanes=6,base='#305d88',ink='#e5eff1',marks=false,runOut=[0,0]}={}){
+ current.courts.push([...dot(x,z),A+a,w*.5,d*.5,6,[base,ink],[radius,pitch,lanes,marks?1:0],runOut])
+}
 function courtIndex(){
  const n=256, px=n/current.texSize, data=new Float32Array(4*n*(n+5))
  let count=0
- for(let [x,z,a,w,d,type,colors] of current.courts){
+ for(let [x,z,a,w,d,type,colors,track,runOut] of current.courts){
   const id=++count,c=cos(a),s=sin(a)
   if(id>=n)break
   data.set([x,z,c,s],4*(n*n+id))
   data.set([w,d,type,0],4*((n+1)*n+id))
-  for(let k=0;k<3;k++)data.set([...rgb(parseInt(colors[k].slice(1),16)),1],4*((n+2+k)*n+id))
+  for(let k=0;k<(type===6?2:3);k++)data.set([...rgb(parseInt(colors[k].slice(1),16)),type===6?runOut[k]:1],4*((n+2+k)*n+id))
+  if(type===6)data.set(track,4*((n+4)*n+id))
   const hx=(abs(c)*w+abs(s)*d+.08)*px,hz=(abs(s)*w+abs(c)*d+.08)*px
   const cx=(x-current.cx)*px+n/2,cz=(current.cz-z)*px+n/2
   for(let j=max(0,floor(cz-hz));j<=min(n-1,floor(cz+hz));j++){

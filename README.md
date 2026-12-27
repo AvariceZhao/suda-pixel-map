@@ -2,9 +2,23 @@
 
 [打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [逐栋看建筑与依据](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
 
-从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 354 处建筑、校门、运动场和景观。
+从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 358 处建筑、校门、运动场和景观。
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
+
+## 从十梓街进西门
+
+[![校门前的路口调整示意。实线是十梓街和东吴路，蓝色虚线是清荫路](docs/west-plan.webp)](https://avaricezhao.github.io/suda-pixel-map/atlas.html#west/street/8)
+
+| [站在十梓街看两道门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#west/street/3) | [从校内回望十梓街](https://avaricezhao.github.io/suda-pixel-map/atlas.html#west/street/6) |
+| --- | --- |
+| ![正前方是本部西门，左手边是清荫路的伸缩门](docs/atlas/west_v3.webp) | ![东吴路尽头的出口牌和西门铁花](docs/atlas/west_v6.webp) |
+
+站在[十梓街东头](https://avaricezhao.github.io/suda-pixel-map/#tcz/west/walk)，往前走是[本部西门](https://www.openstreetmap.org/node/8320542154)。靠近时，两扇铁门向里打开。进门右手边先到[银行](https://avaricezhao.github.io/suda-pixel-map/atlas.html#westBank/street/1)，沿东吴路走几步，蕴秀楼下有[邮局](https://avaricezhao.github.io/suda-pixel-map/atlas.html#mainPost/street/1)。如果在进门前左转，就会走到[清荫路口](https://www.openstreetmap.org/node/8320542155)，过伸缩门，左边是博习楼，右边是敬贤堂。
+
+街口按[校方出入口图](https://report.suda.edu.cn/ggxx/202405/0ac77a25-7821-467c-a4fd-238594de71db.html)、旧全景和[校本部图册第 72 至 75 张](https://www.slideshare.net/slideshow/suzhou-univ-tiancizhuang-campus-jiangsu-cn-ppsx/286221316#72)调整。[俯瞰街区](https://avaricezhao.github.io/suda-pixel-map/atlas.html#west/street/1)可以看到十梓街在校墙外直通门前。临街排屋的进深、树距和铁门动画为估计。
+
+[敬文书院](https://zbzx.suda.edu.cn/ee/1f/c9299a716319/page.htm)包括研南楼、研北楼和前 3 楼。走进[卷花院门](https://avaricezhao.github.io/suda-pixel-map/atlas.html#jingwen/street/1)，右边的[南苑](https://avaricezhao.github.io/suda-pixel-map/atlas.html#grad1/street/1)能看到小瓦檐和晾衣架。还可以看[北区体育馆的木地板](https://avaricezhao.github.io/suda-pixel-map/atlas.html#nGym/street/1)、[东区的泳馆题石](https://avaricezhao.github.io/suda-pixel-map/atlas.html#pool/street/1)和[独墅湖音乐广场](https://avaricezhao.github.io/suda-pixel-map/atlas.html#arts601/street/3)。
 
 ## 穿过林堂
 
@@ -128,7 +142,7 @@
 
 | 校区 | 收录地点 | 片区与地标 |
 | --- | ---: | --- |
-| [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 177 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
+| [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 181 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
 | [独墅湖](https://avaricezhao.github.io/suda-pixel-map/#dsh) | 105 | [一期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~first) · [二期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~second) · [炳麟图书馆](https://avaricezhao.github.io/suda-pixel-map/#dsh/bing) |
 | [阳澄湖](https://avaricezhao.github.io/suda-pixel-map/#ych) | 29 | [教学区](https://avaricezhao.github.io/suda-pixel-map/#ych/~study) · [生活区](https://avaricezhao.github.io/suda-pixel-map/#ych/~halls) |
 | [未来](https://avaricezhao.github.io/suda-pixel-map/#wl) | 43 | [西侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~west) · [东侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~east) · [东北公寓](https://avaricezhao.github.io/suda-pixel-map/#wl/~north) |
