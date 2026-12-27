@@ -48,6 +48,11 @@ function updateAlumniGate(){
 }
 function lightUpdate(cam){
  updateAlumniGate()
+ if(current?.diningDoors)for(let d of current.diningDoors){
+  const t=walkState?(less?1:clamp((8.12-hypot(walkState.x-d.x,walkState.z-d.z))/4.75,0,1)):0
+  const open=t*t*(3-2*t)
+  d.mesh.position.set(d.x+open*d.dx,0,d.z+open*d.dz)
+ }
  let k=uni.night.value
  if(dialBatch&&floor(minutes)!==dialMinute){
   dialMinute=floor(minutes)
@@ -171,7 +176,7 @@ function setupLife(){
  for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,1.97)
  if(!site)actor('boat',[[171,-470],[172,-290],[160,-119],[170,-10],[166,45],[168,132],[164,172]],6.15,punt,.329)
  if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
- let swans=[[[108,6],[110,55]],[[166,-172],[173,-118]],[[115,-44],[131,20]],[[-71,-231],[-42,-216]]][site]
+ let swans=[[[108,6],[110,55]],[[166,-172],[173,-118]],[[115,-44],[131,20]],[[-93,-323.349],[-43,-325.651]]][site]
  for(let j=0;j<4;j++)actor('duck',swans,1.32,()=>swan(j>0),.31-j*.039,j%2===1?-1.38:1.43)
  let good=roads.filter(o=>!o.deck&&o.type<2&&o.ps.length===2&&hypot(o.ps[0][0]-o.ps[1][0],o.ps[0][1]-o.ps[1][1])>53)
  for(let i=0;i<min(good.length*2,54);i++){
@@ -230,7 +235,7 @@ function life(t){
 function fangtaGuests(){
  if(!current.hallSeats)return
  const old=boxes,hair=[0x312a2b,0x513b32,0x35292a,0x27283a],jackets=[0xe8c680,0x497381,0xd88569,0x43625d,0xf4eee4,0x88849f,0x405169,0xb1534a]
- function sitting(style){
+ function sitting(style,room){
   const coat=jackets[style%jackets.length],skin=style%3?0xefb68c:0xe3a575,cap=hair[style%4]
   const ink=0x382b24,lit=69,leg=style%2?0x2e4152:0x635d57
   // 面向局部 +Z，椅背在身后。两手在餐桌前。
@@ -262,6 +267,7 @@ function fangtaGuests(){
     B(0,-.356,2.489,.245,.179,.084,0xb95e3a,lit)
    }
   })
+  if(room){eastTray(style,room);return}
   // 白碗与两根并排的筷子。
   B(.067,.805,1.621,.419,.387,.071,0xd8dad2,lit)
   B(.067,.805,1.686,.52,.405,.053,0xfff5df,lit)
@@ -274,11 +280,20 @@ function fangtaGuests(){
   [[2,1,1,3],[11,-1,1,0],[11,1,-1,7],[4,1,-1,4],[14,1,1,1]],
   [[0,-1,-1,0],[6,-1,-1,3],[10,-1,-1,5],[13,1,-1,2],[15,1,1,5],[3,1,-1,7]]
  ]
- current.meals=groups.map(seats=>{
+ current.meals=groups.map((seats,group)=>{
   boxes=[]
   for(let [i,a,s,j] of seats){
    let [x,z]=current.hallSeats[i]
    at(x+a*.667,z+s*(.842+.063*sin(i+a+4*s)),s>0?PI:0,()=>sitting(j))
+  }
+  if(group===0&&current.diningStaff){boxes.push(...current.diningStaff);delete current.diningStaff}
+  // 三座东区餐厅共用饭点。椅背和餐具沿桌边朝向放置，避免占用桌间过道。
+  for(let [r,positions] of (current.eastSeats||[]).entries()){
+   const slots=[[6,21,37],[3,20,39],[14,32,45,60]][group]
+   for(let index of slots){
+    const seat=positions[(index+r*5)%positions.length]
+    at(seat.p[0],seat.p[1],seat.a,()=>sitting((index+r*23)%8,seat.id),-.013)
+   }
   }
   let diners=blocksMesh(boxes)
   diners.layers.set(1);diners.frustumCulled=true;diners.computeBoundingSphere()
@@ -393,4 +408,38 @@ function practiceUpdate(t){
   arm.position.set(shift+side*.306,1.001+crouch,side*(2.266-.194))
   arm.rotation.set(-.628*sin(phase)-.136*sin(2*phase),body.rotation.y,0,'YXZ')
  }
+}
+
+// 东区照片中能看见浅蓝碗沿、面汤、葱花和橙色托盘。点缀只跟随桌前的人出现。
+function eastTray(style,room){
+ const lit=69,white=0xfff9e7,five=room==='e5',seven=room==='e7'
+ let x=five?.105:.041,z=.826
+ // 桌沿高 1.624，用餐人物原点下移了 .013。
+ if(five||seven){
+  B(0,z,1.639,.913,.642,.031,five?0xe0802e:0x968378,lit)
+  B(0,z,1.671,.854,.576,.013,five?0xf89a37:0xb0a494,lit)
+  if(seven){
+   B(0,z,1.685,.823,.548,.065,0xc6c2b4,lit)
+   B(-.204,z,1.749,.341,.426,.045,white,lit)
+   for(let a of duo)B(.178,z+a*.127,1.749,.334,.213,.048,a===1?0xc07332:0x78954b,lit)
+   B(.257,z+.145,1.791,.117,.129,.041,0xaa4e2a,lit)
+   for(let i of duo)B(-.106,z+.193+i*.027,1.839,.619,.021,.024,0x986130,lit,0,-.217)
+   return
+  }
+  B(-.285,z,1.681,.238,.231,.078,0xf5f1de,lit)
+  B(-.285,z,1.76,.262,.251,.041,white,lit)
+  B(-.285,z,1.798,.176,.18,.069,0x985225,lit)
+ }
+ const y=five?1.684:1.639
+ B(x,z,y,.294,.263,.053,0xc7d0c8,lit)
+ disc(x,z,y+.05,.223,.085,white,lit,5)
+ disc(x,z,y+.133,.258,.048,five?white:0xb3d8df,lit,6)
+ disc(x,z,y+.181,.213,.027,0xa54924,lit,5)
+ for(let s of duo){
+  B(x+s*.094,z,y+.218,.124,.103,.073,style%2?0xb27037:0xebbc73,lit,0,s*.28)
+  B(x+s*.037,z+s*.151,y+.211,.123,.041,.028,0xf4d795,lit,0,-.2)
+  B(x+s*.138,z+s*.081,y+.221,.065,.068,.045,0x498f45,lit)
+  B(x-.254,z+.077+s*.026,y+.273,.58,.021,.024,0x895124,lit,0,-.48)
+ }
+ B(x+.028,z+.076,y+.263,.125,.074,.032,0x80ab47,lit)
 }

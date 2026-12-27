@@ -6,6 +6,16 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 东区三座食堂
+
+从[四食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/e4/walk)、[五食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/e5/walk)或[七食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/e7/walk)门口出发，靠近玻璃门，沿桌间过道走到取餐窗。把地图时间调到中午十二点，可以看到同学们用餐。入夜后再抬头看看三座食堂不同的灯。
+
+| [四食堂的蓝白椅](https://avaricezhao.github.io/suda-pixel-map/atlas.html#e4/street/4) | [五食堂的圆环灯](https://avaricezhao.github.io/suda-pixel-map/atlas.html#e5/street/9) | [七食堂的午餐](https://avaricezhao.github.io/suda-pixel-map/atlas.html#e7/street/5) |
+| --- | --- | --- |
+| ![孔板柱旁的餐位](docs/atlas/e4_v4.webp) | ![夜间圆环灯](docs/atlas/e5_v9.webp) | ![七食堂的连凳和六边形灯](docs/atlas/e7_v5.webp) |
+
+桌椅、柱面和吊灯参考校方的[四食堂](https://sdss.suda.edu.cn/60/5c/c15296a680028/page.htm)、[五食堂](https://sdss.suda.edu.cn/60/5e/c15296a680030/page.htm)和[七食堂](https://sdss.suda.edu.cn/60/61/c15296a680033/page.htm)照片。餐位数量、档口顺序和门的开合方式按场景设计。还可以走上[独墅湖五六食堂的平台](https://avaricezhao.github.io/suda-pixel-map/#dsh/dCanteen/walk)和[未来校区西侧食堂的外梯](https://avaricezhao.github.io/suda-pixel-map/#wl/westMeal/walk)，两处的梯级数和高差根据照片估算。
+
 ## 走上公体楼三楼
 
 [从清荫路西侧出发](https://avaricezhao.github.io/suda-pixel-map/#tcz/sportsOffice/walk)。朝浅蓝色雨篷走，进门靠左上楼。两个楼层各转一次弯，走完第四段楼梯，从右手边的门进乒乓室。把地图时间调到下午三点，走近球台就能看到两位同学练球。

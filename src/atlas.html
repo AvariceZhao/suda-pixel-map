@@ -316,9 +316,9 @@ function view(){
  })
  const timed=item&&item[1].startsWith('early')
  const practice=timed&&entry.key==='sportsOffice'
- const dark=practice&&item[0]==='晚灯'
- const previous=timed?(practice?(dark?'白天':'练习前'):'午餐前'):''
- const present=timed?(practice?(dark?'夜间':'练习时'):'午餐时'):''
+ const dark=timed&&item[0]==='晚灯'
+ const previous=timed?(dark?'白天':practice?'练习前':'午餐前'):''
+ const present=timed?(dark?'夜间':practice?'练习时':'午餐时'):''
  const live=img(entry,item?item[2]:walking?'w':'b')
  if($('current').getAttribute('src')!==live)$('current').src=live
  $('current').alt=entry.name+(item?' · '+item[0]+(present||'现版'):walking?'步行视角':'俯瞰图')
@@ -333,7 +333,7 @@ function view(){
   badge()
  }
  $('hint').hidden=!c
- if(c)$('hint').textContent=dark?'沿同一条台阶看白天和夜间的公体楼。':practice?'左右拖动分界线，看看三楼乒乓室。把地图时间调到下午三点，靠近球台就能看到练习的同学。':timed?'左右拖动分界线，看看同一张餐桌在午餐前和午餐时的样子。人流随地图时间变化。':item?'左右拖动分界线，看看这次更新前后的像素模型。取景会随楼体位置和大小微调。':'左右拖动分界线。'+(entry.added?'此处在新版中可以单独定位。':'')+'两版均为像素模型，部分取景随楼体位置和大小调整。'
+ if(c)$('hint').textContent=dark?(practice?'沿同一条台阶看白天和夜间的公体楼。':'拖动分界线，看餐厅从中午到晚上的变化。'):practice?'左右拖动分界线，看看三楼乒乓室。把地图时间调到下午三点，靠近球台就能看到练习的同学。':timed?'左右拖动分界线，看看食堂在午餐前和午餐时的样子。把地图时间调到中午十二点，就能看到用餐的同学。':item?'左右拖动分界线，看看这次更新前后的像素模型。取景会随楼体位置和大小微调。':'左右拖动分界线。'+(entry.added?'此处在新版中可以单独定位。':'')+'两版均为像素模型，部分取景随楼体位置和大小调整。'
  const code=entry.key+(road?'/street'+(stopIndex?'/'+(stopIndex+1):''):walking?'/walk':c?'/compare':'')
  if(location.hash!=='#'+code)history.replaceState(null,'','#'+code)
 }

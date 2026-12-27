@@ -104,7 +104,7 @@ void main(){
   vec3 n=normal;
   panelSize=vec2(1.);
   #ifdef USE_INSTANCING
-  if(tone.w==31.||tone.w==45.||tone.w==49.||tone.w==70.){
+  if(tone.w==31.||tone.w==45.||tone.w==49.||tone.w==70.||tone.w==72.||tone.w==73.){
    panelSize=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
   }else if(tone.w>=11.){
    panelSize=vec2(length(abs(normal.z)>.5?instanceMatrix[0].xyz:instanceMatrix[2].xyz),length(instanceMatrix[1].xyz));
@@ -1052,6 +1052,63 @@ void main(){
    c*=1.-vents*(1.-joint(st.y*9.,.09)*.43);
    sn=top*.83*ice;
  }
+// 东区餐厅的浅色地砖、细磨石和桌面。利用实际灯位给抛光表面一层模糊反光。
+ if(k==72.&&n.y>.9){
+   vec2 local=vec2((v<.5?-22.:v<1.5?-65.:-87.063)-wp.z,wp.x-389.);
+   vec2 tile=(local+vec2(.431,.741))/(v>1.5?1.331:1.684);
+   float fine=1.-smoothstep(.015,.242,max(fwidth(tile.x),fwidth(tile.y)));
+   float seams=max(joint(tile.x,.0043),joint(tile.y,.0043));
+   float speckle=(hash(floor(91.*local))-.5)*(1.-smoothstep(.007,.032,fwidth(local.y)));
+   c*=1.+(.034*(hash(floor(tile))-.5)-.165*seams)*fine+speckle*(v>1.5?.27:.052);
+   vec3 ref=reflect(normalize(wp-cameraPosition),n);
+   vec2 p=local+vec2(-ref.z,ref.x)*(3.21/max(.099,ref.y));
+   float fade=(1.-smoothstep(6.9,8.89,abs(p.x)))*(1.-smoothstep(7.4,9.63,abs(p.y-1.524)));
+   vec2 grid=v<.5?(p+vec2(.442,5.823))/vec2(2.583,2.802):(p+vec2(.507,-1.342))/vec2(3.373,3.267);
+   vec2 off=fract(grid+.5)-.5;
+   float rad=length(off);
+   float haze=1.-smoothstep(.05,.37,rad);
+   float shine=v<.5?haze:1.-smoothstep(.01,.177,abs(rad-.259));
+   c=mix(c,vec3(1.,.964,.861),(.12*haze+.082*shine)*fade);
+   float edge=min(panelSize.x*.5-abs(local.x),local.y+6.837);
+   vec2 atTable=vec2(local.x*(v>1.5?-1.:1.),local.y);
+   float d0=abs(atTable.x+6.493);
+   float d1=abs(atTable.x+2.881);
+   float d2=abs(atTable.x-1.917);
+   float d3=abs(atTable.x-(v>1.5?5.297:5.539));
+   float dx=min(min(d0,d1),d2);
+   float zMid=v>.5&&v<1.5?3.761:4.221;
+   float zNear=v>.5&&v<1.5?6.485:7.012;
+   float dz=min(min(abs(atTable.y+3.22),abs(atTable.y+.546)),min(abs(atTable.y-zMid),abs(atTable.y-zNear)));
+   // 前排只有三桌，入口侧单独留下纵向走道。
+   if(atTable.y<1.596)dx=min(dx,d3);
+   vec2 foot=abs(vec2(dx,dz)-vec2(1.291,.438));
+   float distanceToTop=length(max(vec2(dx-1.295,dz-.785),vec2(0.)));
+   float shadow=.244*(1.-smoothstep(.01,.898,distanceToTop));
+   shadow+=.175*(1.-smoothstep(.052,.744,length(max(vec2(dx-1.01,dz-.38),vec2(0.)))));
+   shadow+=.263*(1.-smoothstep(.015,.18,length(foot)));
+   vec2 chairLeg=abs(vec2(dx-.689,dz-.927))-vec2(.247,.232);
+   shadow+=.23*(1.-smoothstep(.008,.118,length(chairLeg)));
+   c*=1.-min(.7,shadow+.237*(1.-smoothstep(.052,.81,edge)));
+ }
+ if(k==73.&&n.y>.9){
+   vec2 grain=(st-.5)*panelSize;
+   float band=grain.y*64.+.511*sin(grain.x*1.107+grain.y*13.27);
+   c*=1.+(hash(floor(vec2(grain.x*.59,band)))-.5)*.082*(1.-smoothstep(.014,.051,fwidth(grain.y)));
+   vec3 eye=normalize(wp-cameraPosition);
+   c=mix(c,vec3(1.,.963,.824),.114*pow(1.-abs(eye.y),2.));
+ }
+ if(k==74.&&abs(n.x)>.87){
+   vec2 p=(st-.5)*panelSize*vec2(8.92,10.714);
+   p.x+=.5*mod(floor(p.y),2.);
+   float dotSize=length((fract(p)-.5)*vec2(1.,.68));
+   c*=1.-.47*(1.-smoothstep(.085,.211,dotSize))*(1.-smoothstep(.31,.98,fwidth(p.y)));
+ }
+
+ if(k==76.&&abs(n.x)>.87){
+   vec2 p=wp.zy+wp.x*.311;
+   float wave=p.x+.947*p.y+.028*sin(p.y*12.)+.01*sin(p.x*44.);
+   c*=1.-.088*(1.-smoothstep(.002,.065,abs(fract(wave*1.213)-.5)))-.047*(1.-smoothstep(.015,.147,abs(fract(wave*.723+.142)-.5)));
+ }
  // Varnished boards and local contact shadows under the five practice tables.
  if(k==70.&&n.y>.9){
    vec2 q=(st-.5)*panelSize*vec2(1.,-1.);
@@ -1111,7 +1168,7 @@ void main(){
  base=mix(base,c*(light*.65+vec3(.39,.38,.36)),water*.71*(1.-night));
  if((k==3.||k==14.||k==15.)&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
  // Warm-white ceiling strips and bounce light under a roof.
- if(k==69.||k==70.||k==71.){
+ if(k>=69.&&k<=76.){
    float shade=.87+.109*n.y+.057*n.x+.036*n.z;
    vec3 room=c*shade*mix(vec3(1.05,1.026,1.009),vec3(1.025,.941,.827),night);
    base=mix(base,room,.765);
