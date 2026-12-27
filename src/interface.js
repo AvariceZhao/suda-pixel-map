@@ -12,7 +12,7 @@ function initControls(){
  inkIcons();artAll()
  $('schools').innerHTML=sites.map((s,i)=>btn('campus',s.name,'',i,'aria-label="'+s.name+'校区"')).join('')
  makePicks('tod',moods.map(m=>m.name),todIcons,moods.map(m=>m.name),[])
- makePicks('season',SS,seasonIcons,['春季 · 樱花','夏季 · 绿荫','秋季 · 银杏','冬季 · 飘雪'],['warm','fresh','','cool'])
+ makePicks('season',SS,seasonIcons,['春季 · 樱花','夏季 · 绿荫','秋季 · 银杏','冬季 · 疏枝'],['warm','fresh','','cool'])
  makePicks('clime',toneWord,weatherIcons,['晴天','多云','下雨','飘雪','薄雾'],['','cool','cool','cool','cool'])
  $('mobileClimate').innerHTML=['tod','season','clime'].map((id,i)=>'<div class="picks '+id+'">'+$(id).innerHTML+'</div>').join('')
  for(let el of $$('button[title]:not([aria-label])'))if(!el.textContent.trim())el.setAttribute('aria-label',el.title)
@@ -191,7 +191,7 @@ function act(cmd,val='',target=null){
  case 'cycle':autoTime=!autoTime;synced=false;syncControls();if(autoTime&&$('clockPanel').hidden)toast('昼夜循环已开启 · 空格暂停');break
  case 'speed':secondsPerDay=secondsPerDay===60?120:secondsPerDay===120?300:60;syncControls();break
  case 'live':synced=!synced;autoTime=false;if(synced)systemTime(true);climateChange();break
- case 'wxAuto':autoWx=!autoWx;wxIndex=[0,1,2,3,4].indexOf(skyType);wxAt=0;syncControls();break
+ case 'wxAuto':autoWx=!autoWx;if(autoWx)startWeatherCycle();climateChange(false);break
  case 'home':goHome();break
  case 'pan':moveMode=!moveMode;pressed($('pan'),moveMode);toast(moveMode?'拖动地图即可平移':'拖动地图即可旋转');break
  case 'labels':labelsOn=!labelsOn;pressed($('labelsBtn'),labelsOn);dirty=true;break

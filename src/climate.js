@@ -14,7 +14,7 @@ function systemTime(hard=false){
  minutes=60*d.getUTCHours()+d.getUTCMinutes()+d.getUTCSeconds()/60
  let prev=season
  season=mo>=3&&mo<=5?0:mo>=6&&mo<=8?1:mo>=9&&mo<=11?2:3
- if(prev!==season&&autoWx)skyType=season===3?3:0
+ if(prev!==season&&autoWx)startWeatherCycle()
  lastUTC=Date.now()
 }
 function blendColor(a,b,t){return (round(lerp(a>>16,b>>16,t))<<16)|(round(lerp(a>>8&255,b>>8&255,t))<<8)|round(lerp(a&255,b&255,t))}
@@ -53,7 +53,8 @@ function climate(){
 }
 function climateChange(forceShadow=true){
  tod=timeIndex();rain=skyType===2;climate()
- snowDepth=skyType===3?min(1,.65+.5*wxPower):season===3?(skyType===2?.21:.58):0
+ // 落叶和树形随季节变化，只有正在飘雪时才覆盖地面、树冠和屋顶。
+ snowDepth=skyType===3?min(1,.65+.5*wxPower):0
  if(current)relight(forceShadow)
  dirty=true;climateDirty=true
  if(typeof syncControls==='function')syncControls()
@@ -67,14 +68,19 @@ function setMinute(n){
 function setSeason(i){
  let was=season,preset=!autoTime&&!synced&&abs(minutes-slot(2))<1.5
  season=i;synced=false
- if(!autoWx){
-   if(i===3&&skyType===0)skyType=3
-   else if(i!==3&&was===3&&skyType===3)skyType=0
- }
+ if(autoWx&&was!==season)startWeatherCycle()
  if(preset)minutes=slot(2)
  climateChange()
 }
 function setWeather(i){skyType=i;autoWx=false;climateChange(false)}
+// 苏州冬季以晴、阴和雨雾为主。模拟循环中偶尔下一场雪。
+const usualWeather=[0,1,2,4,0,1],winterWeather=[0,1,2,4,0,1,0,1,4,1,2,1,0,1,3,1,0,4]
+function weatherCycle(){return season===3?winterWeather:usualWeather}
+function startWeatherCycle(){
+ const seq=weatherCycle()
+ wxAt=0;wxIndex=seq.indexOf(skyType)
+ if(wxIndex<0){wxIndex=0;skyType=seq[0]}
+}
 function flowTime(dt){
  let change=false
  if(synced&&Date.now()-lastUTC>5000){let before=minutes;systemTime();change=floor(before)!==floor(minutes)}
@@ -87,7 +93,7 @@ function flowTime(dt){
   wxAt+=dt
   if(wxAt>=24){
    wxAt=0
-   let seq=season===3?[0,1,3,4,0,3]:[0,1,2,4,0,1]
+   let seq=weatherCycle()
    wxIndex=(wxIndex+1)%seq.length;skyType=seq[wxIndex];change=true
   }
  }

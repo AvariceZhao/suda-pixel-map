@@ -332,7 +332,7 @@ function fangtaLanding(){
  fluted(-7.136,18.212,3.976,7.382,1.271)
  sealMark(-9.722,18.282,4.572)
  lettering(-6.539,18.324,4.608,'方塔食堂',5.28,.908,0xfffaff,false,true)
- // 第一跑自东侧走到平台，第二跑沿着斜灯箱到上层。内外是两道细钢条栏杆。
+ // 第一跑自北侧走到平台，第二跑沿着斜灯箱到上层。内外是两道细钢条栏杆。
  B(1.447,16.218,.51,2.306,3.038,1.967,0xc48854,68)
  B(1.447,16.413,2.353,2.591,3.196,.137,mid,6)
  B(-.485,15.645,.509,1.432,1.799,1.082,0xb38357,68)
@@ -388,7 +388,7 @@ function fangtaLanding(){
  B(-.461,17.204,1.66,.394,.031,.13,0xad4e34,69)
  B(-.135,17.208,1.309,.04,.064,.157,seal)
  B(-.459,16.889,2.041,.993,.639,.067,0x516a58,6)
- // 靠东的白檐、米黄贴砖墙和二楼餐厅字样。
+ // 靠北的白檐、米黄贴砖墙和二楼餐厅字样。
  B(5.625,14.602,.508,13.624,.346,4.996,0xc68b55,68)
  B(4.886,14.837,3.32,11.472,.594,1.202,0xf4f1e6,48)
  B(6.339,15.916,3.68,10.663,2.997,.196,0xe3e3da,stone)
@@ -8550,7 +8550,7 @@ function qianZhuangHomes(n){
  for(let s of duo)for(let t of duo)B(s*(hw-.12),t*(hd-.12),y0,.14,.14,wallH,0xb2b8bc,0)
 }
 
-// 南侧餐厅、中央高跨与北侧厨房三段。主入口与斜梯在南面独立建模。
+// 局部 +Z 朝东。临街门廊、中央高跨与西侧厨房连在一起。
 function fangtaBody(){
  const plaster=0xe5e3d8,grey=0xaeaba2,tile=0x464749,trim=0x9c493e,glass=0x38494f
  function ridge(x,z,w,d,y,rise,col,n=9){
@@ -8565,7 +8565,7 @@ function fangtaBody(){
  }
  cover(0,-3.74,30.99,33.54)
  B(0,-3.74,0,30.87,33.49,.385,0x87847c,stone)
- // 北侧平顶：厨房顶的风管、设备与防护矮墙
+ // 西侧平顶：厨房顶的风管、设备与防护矮墙
  B(0,-15.65,.5,30.64,9.38,7.447,0xe6e2d6,stone)
  B(0,-15.65,7.947,30.97,9.55,.333,0xbebbb1,roof)
  for(let s of duo){
@@ -8582,7 +8582,7 @@ function fangtaBody(){
   B(x,-15.719,8.27,2.334,2.5,1.37,0x97968e,condenser)
   B(x,-17.305,8.28,.84,1.88,1.03,0xb0aa9d,6)
  }
- // 南面雨棚内有玻璃门厅，西侧也开着门。二层楼板下保留可走的餐厅。
+ // 东面雨棚内有玻璃门厅，南侧也开着门。二层楼板下保留可走的餐厅。
  B(0,-1.04,5.053,30.524,20.311,6.077,0xdee0d7,48)
  B(0,-1.04,10.94,31.26,20.77,.37,grey,cornice)
  for(let s of duo){
@@ -8611,7 +8611,7 @@ function fangtaBody(){
  B(-15.101,-5.611,.502,.319,1.211,4.571,plaster,48)
  B(-15.101,8.232,.501,.319,2.406,4.578,plaster,48)
  ridge(0,-1.04,32.12,21.69,11.39,3.026,tile,12)
- // 门厅低屋面与东端高出一层的窄楼。屋檐交接处露出高窗。
+ // 门厅低屋面与北端高出一层的窄楼。屋檐交接处露出高窗。
  B(-6.394,11.783,4.175,10.452,5.561,3.122,plaster,48)
  B(-13.421,11.756,.497,3.832,5.655,6.821,plaster,48)
  B(-13.551,14.594,2.06,1.879,.199,1.596,glass,51,.284)
@@ -8634,7 +8634,7 @@ function fangtaBody(){
  }
  at(13.651,11.826,0,()=>gable(4.239,5.989,8.61,1.299,0xf2efe7,0x777269,0x69625e,7))
  fangtaDining()
- fangtaWest()
+ fangtaSouthDoor()
  fangtaGlazing()
 }
 
@@ -19612,7 +19612,7 @@ function eastTrackPair(isTwo){
  }
 }
 
-// 三步石阶和两边窄斜板。水槽在台阶西面，供水黑管贴着临街一侧。
+// 三步石阶和两边窄斜板。水槽在台阶南面，供水黑管贴着临街一侧。
 function fangtaPorch(){
  const keep=seed
  B(-.104,17.158,.012,30.79,5.722,.498,0xb6b2a9,stone)
@@ -19674,13 +19674,13 @@ function fangtaPorch(){
  }
  B(-9.087,21.685,.007,12.081,1.275,.084,0x738146,2)
  for(let i=0;i<18;i++)B(-14.732+i*.664,21.528+.121*sin(i),.066,.745,.814,.107+.082*sin(i*2.441),0x738648,2)
- parkedCycle(-4.761,22.572,.291,0x974548,false)
+ parkedCycle(-4.761,22.722,H-.061,0x974548,false)
  for(let [x,z,h] of [[-15.897,20.345,15.266],[15.899,20.379,14.965]]){
-  tree(x,z,h,.309,{crown:.89,trunk:.621})
+  tree(x,z,h,.309,{crown:.89,trunk:.621,evergreen:false})
   B(x,z,.03,.749,.73,1.413,0xd2d1c4)
   ring(x,z,.025,.781,.176,.207,0xaaa89d,6,12)
  }
- // 横向伸展的枝干从西端掠过台阶上方，留出斜招牌的视线。
+ // 横向伸展的枝干从南端掠过台阶上方，留出斜招牌的视线。
  function limb(points,width){
   for(let i=1;i<points.length;i++)overheadBar(...points[i-1],...points[i],width*(1-.135*i),0x544134)
  }
@@ -19717,7 +19717,7 @@ function fangtaPorch(){
 
 function fangtaBack(){
  const iron=0x65645e,cap=0xadaea2
- // The steel ladder runs up to the low kitchen parapet by the north-west return.
+ // The steel ladder runs up to the low kitchen parapet by the south-west return.
  at(-15.308,-16.685,-H,()=>{
   for(let x of duo){
    B(x*.448,.617,.747,.095,.1,9.823,iron)
@@ -23460,7 +23460,7 @@ function fangtaBasin(){
  B(3.0645,0,.207,.119,.024,.024,clampCol)
 }
 
-// 南侧一层的长玻璃间。玻璃活动扇敞开，内外两道门都留净宽。
+// 东侧一层的长玻璃间。玻璃活动扇敞开，内外两道门都留净宽。
 // 实拍从台阶下看能穿过这层门窗，最深处还露出第一排灯和售餐窗。
 function fangtaGlazing(){
  const lit=69,frame=0xcac8bd,dark=0x494e4c,al=0xe7e5db
@@ -23535,7 +23535,7 @@ function fangtaGlazing(){
  B(-6.381,14.611,3.684,2.547,.128,.094,0xa19d93,lit)
  B(-6.381,14.562,.515,2.189,1.18,.021,0x626866,lit)
  at(-6.381,14.499,0,fangtaFoyerDetails,.451)
- // 斜跑底下是两架小立牌。从南门进来，行人从牌子右边折向玻璃门。
+ // 斜跑底下是两架小立牌。从东门进来，行人从牌子右边折向玻璃门。
  at(-2.589,15.459,-.177,()=>{
   for(let s of duo){
    B(s*.357,0,.51,.053,.486,.062,0x343639)
@@ -23551,7 +23551,7 @@ function fangtaGlazing(){
  B(-4.948,14.988,1.516,.738,.038,.301,0xfad99a,69)
  for(let i=0;i<3;i++)B(-4.948,14.986,1.897+i*.08,.362+i*.079,.029,.037,0xece0ba,69)
 }
-function fangtaWest(){
+function fangtaSouthDoor(){
  const snow=0xeeede2,al=0xb8bcb7,dk=0x573933
  at(-15.185,1,-H,()=>{
   for(let s of duo){
@@ -23645,7 +23645,7 @@ function fangtaDining(){
  }
  current.hallSeats=[]
  function table(x,z,i){
-  current.hallSeats.push(dot(x,z))
+  current.hallSeats.push([...dot(x,z),A])
   B(x,z,.513,2.912,2.228,.009,0xb7afa5,69)
   B(x,z,.521,2.615,1.966,.009,0xa59e95,69)
   // 白椅靠背上方的提手开口，以及一对金属弯腿。

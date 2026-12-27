@@ -283,8 +283,8 @@ function fangtaGuests(){
  current.meals=groups.map((seats,group)=>{
   boxes=[]
   for(let [i,a,s,j] of seats){
-   let [x,z]=current.hallSeats[i]
-   at(x+a*.667,z+s*(.842+.063*sin(i+a+4*s)),s>0?PI:0,()=>sitting(j))
+   const [x,z,angle]=current.hallSeats[i]
+   at(x,z,angle,()=>at(a*.667,s*(.842+.063*sin(i+a+4*s)),s>0?PI:0,()=>sitting(j)))
   }
   if(group===0&&current.diningStaff){boxes.push(...current.diningStaff);delete current.diningStaff}
   // 三座东区餐厅共用饭点。椅背和餐具沿桌边朝向放置，避免占用桌间过道。

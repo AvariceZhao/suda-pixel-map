@@ -38,11 +38,11 @@
 
 ## 去方塔食堂吃饭
 
-[从南门前出发](https://avaricezhao.github.io/suda-pixel-map/#tcz/fangta/walk)。上三步石阶，沿洗手槽往左走。穿过两道门，前面一排是售餐窗口。左手边靠窗的桌上有一碗馄饨。走到售餐窗前左转，沿窗边过道能从食堂西门出去。
+[从纵横楼对面的食堂东门出发](https://avaricezhao.github.io/suda-pixel-map/#tcz/fangta/walk)。上三步石阶，沿洗手槽往左走。穿过两道门，前面一排是售餐窗口。左手边靠窗的桌上有一碗馄饨。走到售餐窗前左转，沿窗边过道能从食堂南门出去。
 
 | [台阶和斜梯](https://avaricezhao.github.io/suda-pixel-map/atlas.html#fangta/street) | [拖动对比午餐前和午餐时](https://avaricezhao.github.io/suda-pixel-map/atlas.html#fangta/street/5) |
 | --- | --- |
-| ![台阶西侧的水槽和通向二楼的斜梯](docs/atlas/fangta_v1.webp) | ![方塔食堂红吊灯下的餐桌与售餐窗口](docs/atlas/fangta_v5.webp) |
+| ![台阶南侧的水槽和通向二楼的斜梯](docs/atlas/fangta_v1.webp) | ![方塔食堂红吊灯下的餐桌与售餐窗口](docs/atlas/fangta_v5.webp) |
 
 一楼参考[苏大膳食的门面、餐厅和餐点照片](https://sdss.suda.edu.cn/60/5b/c15296a680027/page.htm)。桌距、后厨、门厅布局和人流时段为场景设定。二楼只建了外观。
 
@@ -102,7 +102,7 @@
 | --- | --- |
 | ![雪熊、长椅与浅折阳台](docs/atlas/eHome9_v1.webp) | ![分道数字和蓝色看台](docs/atlas/field_v3.webp) |
 
-[2018 年的雪后照片](https://www.suda.edu.cn/home/scene/201801/151989af-7b1e-4ee5-9b77-2dae45846689.jsp)里，草坪上有一只用树枝做手臂的小熊。地图里积雪后才能见到它。旁边的看台参考了[2026 年校运会](https://www.suda.edu.cn/suda_news/sdyw/202610/2182a051-7d80-4ac9-bd71-6ab654dbbed9.html)，春秋两季会挂出横幅。未来校区的[方院和连廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hallway/street)依据施工影像、校图和沙盘推定，部分楼的外墙仍待竣工实景核对。
+[2018 年的雪后照片](https://www.suda.edu.cn/home/scene/201801/151989af-7b1e-4ee5-9b77-2dae45846689.jsp)里，草坪上有一只用树枝做手臂的小熊。在地图里选「雪」才能见到它。旁边的看台参考了[2026 年校运会](https://www.suda.edu.cn/suda_news/sdyw/202610/2182a051-7d80-4ac9-bd71-6ab654dbbed9.html)，春秋两季会挂出横幅。未来校区的[方院和连廊](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hallway/street)依据施工影像、校图和沙盘推定，部分楼的外墙仍待竣工实景核对。
 
 ## 鸿远楼的树下，东区的窗边
 
@@ -220,7 +220,7 @@
 - 点建筑、地名或底部图标查看近景。「建筑」可按片区、分类和别名查找地点。试试输入「本十三」，或选「生活」再筛选「宿舍」「食堂」。
 - 在[方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta)可以看到本新5、本15、本14和本13。方塔食堂在纵横楼西侧，文星阁位于它的东南方。
 - 点右上角的时间，拖动时间条或设置每 1、2、5 分钟循环一天。「跟随苏州时间」使用设备时间换算到 UTC+8，按月份选择季节。
-- 四季和晴、阴、雨、雪、雾可以自由组合。天气为模拟效果，无需定位。点「拍照」保存隐藏界面的 PNG。
+- 四季和晴、阴、雨、雪、雾可以自由组合。切到冬季会保留当前天气。只有飘雪时，地面、树梢和屋顶才有积雪。自动天气在冬季偶尔会下雪。天气为模拟效果，无需定位。点「拍照」保存隐藏界面的 PNG。
 - 数字键 1 到 4 切换校区，斜杠打开搜索，T 调节时间，R 回到全景，H 隐藏界面，K 拍照，Esc 返回。操作指南里还可以启动自动游览。
 
 ## 本地构建

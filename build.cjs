@@ -80,8 +80,10 @@ const css=esbuild.transformSync(read('src/style.css'),{loader:'css',minify:true,
 const hash = data=>createHash('sha256').update(data).digest('hex').slice(0,10)
 const poster=JSON.parse(read('src/posters.json'))
 for(const [key,entry] of Object.entries(poster)){
-  if(!/^\d{3}$/.test(key)||!fs.existsSync('docs/'+entry[3]))throw Error('Missing fallback '+key)
+  if(!/^[0-3][0-3]s?[01]$/.test(key)||!fs.existsSync('docs/'+entry[3]))throw Error('Missing fallback '+key)
 }
+// Four campuses, four seasons, dry or snowy, each in daylight and at night.
+if(Object.keys(poster).length!==64)throw Error('Incomplete fallback maps')
 const html=read('src/index.html')
   .replace('{{placeCount}}',String(atlas.length))
   .replace('</head>','<link rel="license" href="./LICENSE.txt">\n</head>')

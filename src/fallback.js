@@ -10,6 +10,7 @@ function loadFlat(){
 function changeFlat(){
  if(!posterStore)return
  let key=''+site+season
+ if(skyType===3&&posterStore[key+'s0'])key+='s'
  if(flatKey===key)return
  flatKey=key
  let list=[0,1].map(i=>{

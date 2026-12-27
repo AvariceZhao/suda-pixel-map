@@ -471,7 +471,8 @@ void main(){
    }else if(c.g>c.r*1.075&&c.g>c.b*1.1){
      if(quarter<.5)c*=vec3(.962,1.09,1.16);
      else if(quarter<1.5)c*=vec3(.801,.99,1.12);
-     if(quarter>2.5)c*=vec3(1.014,.979,1.106);if(ice>0.)c=mix(c,vec3(.87,.94,.978)*min(1.,c.g*1.22),.91*ice);
+     else if(quarter>2.5)c*=vec3(1.115,.952,1.045);
+     if(ice>0.)c=mix(c,vec3(.87,.94,.978)*min(1.,c.g*1.22),.91*ice);
    }else if(c.b>c.r*1.28&&c.b>c.g*.93&&c.g>c.r*1.28&&abs(c.b-c.g)<.121){
      water=1.;vec2 w=floor(wp.xz*vec2(.4,.68));
      float q=hash(vec2(floor((w.x+floor(w.y*.8))/4.),w.y));
@@ -613,7 +614,8 @@ void main(){
    lumin=.04+.23*f;
  }else if(k==8.){lumin=.18;}
  else if(k==10.){
-   if(quarter>2.5)c=vec3(.82,.91,.955);
+   if(quarter>2.5)c*=vec3(1.115,.952,1.045);
+   if(ice>0.)c=mix(c,vec3(.82,.91,.955),ice);
    // The grass terraces on Cherry Hill rise above the main terrain.
    if(top>.91&&wp.y>0.&&wp.y<6.1){
      vec2 uv=vec2(.5)+(wp.xz-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
