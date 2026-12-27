@@ -2,9 +2,21 @@
 
 [打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [逐栋看建筑与依据](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
 
-从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 358 处建筑、校门、运动场和景观。
+从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 360 处建筑、校门、运动场和景观。
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
+
+## 去方塔食堂吃饭
+
+[从南门前出发](https://avaricezhao.github.io/suda-pixel-map/#tcz/fangta/walk)。上三步石阶，沿洗手槽往左走。穿过两道门，前面一排是售餐窗口。左手边靠窗的桌上有一碗馄饨。走到售餐窗前左转，沿窗边过道能从食堂西门出去。
+
+| [台阶和斜梯](https://avaricezhao.github.io/suda-pixel-map/atlas.html#fangta/street) | [拖动对比午餐前和午餐时](https://avaricezhao.github.io/suda-pixel-map/atlas.html#fangta/street/5) |
+| --- | --- |
+| ![台阶西侧的水槽和通向二楼的斜梯](docs/atlas/fangta_v1.webp) | ![方塔食堂红吊灯下的餐桌与售餐窗口](docs/atlas/fangta_v5.webp) |
+
+一楼参考[苏大膳食的门面、餐厅和餐点照片](https://sdss.suda.edu.cn/60/5b/c15296a680027/page.htm)。桌距、后厨、门厅布局和人流时段为场景设定。二楼只建了外观。
+
+[独墅湖七食堂圆厅](https://avaricezhao.github.io/suda-pixel-map/atlas.html#seven/street)和[八食堂彩梯](https://avaricezhao.github.io/suda-pixel-map/atlas.html#seven/street/2)在同一栋楼。再去看[独 B08、B09 的院子](https://avaricezhao.github.io/suda-pixel-map/atlas.html#dHomeB08/street)、[北区丝绸实验楼的六角气窗](https://avaricezhao.github.io/suda-pixel-map/atlas.html#textile/street/2)或[东区文成楼的内院](https://avaricezhao.github.io/suda-pixel-map/atlas.html#wenc/street/3)。
 
 ## 从十梓街进西门
 

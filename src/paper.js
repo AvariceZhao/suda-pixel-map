@@ -27,13 +27,16 @@ function blocksMesh(arr,material=mainMat){
  for(let j=0,i=0;j<count;j++,i+=11){
   let an=arr[i+9],co=cos(an),si=sin(an),w=arr[i+3],d=arr[i+4],col=arr[i+6]
   const solar=arr[i+7]===solarCollector,brace=solar||arr[i+7]===overheadSteel
-  if(brace){
-   const a=cos(arr[i+8]),b=sin(arr[i+8]),h=arr[i+5]
+  // The integer is the glyph tile. A fractional part tilts a letter with a stair fascia.
+  const letter=arr[i+7]===16||arr[i+7]===17
+  if(brace||letter&&arr[i+8]!==round(arr[i+8])){
+   const pitch=letter?(arr[i+8]-round(arr[i+8]))*PI:arr[i+8]
+   const a=cos(pitch),b=sin(pitch),h=arr[i+5]
    mat4.set(w*co*a,-h*co*b,d*si,arr[i], w*b,h*a,0,arr[i+2], -w*si*a,h*si*b,d*co,arr[i+1], 0,0,0,1)
   }else mat4.set(w*co,0,d*si,arr[i], 0,arr[i+5],0,arr[i+2], -w*si,0,d*co,arr[i+1], 0,0,0,1)
   mesh.setMatrixAt(j,mat4)
   tone[j*4]=(col>>16)/255;tone[j*4+1]=(col>>8&255)/255;tone[j*4+2]=(col&255)/255;tone[j*4+3]=solar?31:brace?cornice:arr[i+7]
-  code[j*2]=arr[i+10];code[j*2+1]=brace?0:arr[i+8]
+  code[j*2]=arr[i+10];code[j*2+1]=brace?0:letter?round(arr[i+8]):arr[i+8]
  }
  geo.setAttribute('tone',new T.InstancedBufferAttribute(tone,4))
  geo.setAttribute('code',new T.InstancedBufferAttribute(code,2))

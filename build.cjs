@@ -45,7 +45,7 @@ for(const item of atlas){
   }
   const views=new Set(item.keep?'bwt':'abwt')
     for(const [name,prev,now] of item.street||[]){
-      if(!name||!/^p[0-9]*$/.test(prev)||!/^(w|v[0-9]+)$/.test(now))
+      if(!name||!/^(?:p[0-9]*|early[0-9]+)$/.test(prev)||!/^(w|v[0-9]+)$/.test(now))
         throw Error('Invalid street comparison '+item.path)
       views.add(prev)
       views.add(now)

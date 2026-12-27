@@ -878,7 +878,7 @@ void main(){
    win=(1.-metal)*(.65+.15*part)*step(.5,v);
  }else if(k==16.||k==17.){
    float cell=floor(v+.5);
-   vec2 tx=(vec2(mod(cell,32.),15.-floor(cell/32.))+st)/vec2(32.,16.);
+   vec2 tx=(vec2(mod(cell,32.),31.-floor(cell/32.))+st)/vec2(32.);
    float glyph=texture2D(tLetters,tx).a;
    if(glyph<.36||panelSize.x<0.)discard;
    if(k==17.)lumin=.92;
@@ -1061,6 +1061,12 @@ void main(){
  vec3 base=c*light+vec3(.008,.012,.021)*(1.-sh);
  base=mix(base,c*(light*.65+vec3(.39,.38,.36)),water*.71*(1.-night));
  if((k==3.||k==14.||k==15.)&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
+ // Warm-white ceiling strips and bounce light inside a roofed dining hall.
+ if(k==69.){
+   float shade=.87+.109*n.y+.057*n.x+.036*n.z;
+   vec3 room=c*shade*mix(vec3(1.05,1.026,1.009),vec3(1.025,.941,.827),night);
+   base=mix(base,room,.765);
+ }
  if(k==60.)base+=c*vec3(.14,.23,.27)*(1.-night);
  if(night>0.){
    float e=night*(win+lumin);

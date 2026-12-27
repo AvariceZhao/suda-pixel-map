@@ -148,6 +148,7 @@ function actor(type,path,speed,fn,offset=ran(),lane=0){
  actors.push({type,path,st,end:boxes.length,length,segments,speed,offset,lane})
 }
 function setupLife(){
+ if(!site)fangtaGuests()
  actors=[];let original=boxes;boxes=[]
  for(let [x,z,y,m] of flags)actor('flag',[[x,z,y],[x+.01,z,y]],0,()=>{
   // 每个色块与所在的布条一起摆动。旗杆一侧固定，外侧幅度较大。
@@ -199,6 +200,7 @@ function setupLife(){
 }
 function life(t){
  if(!moving||flat)return
+ if(current.meals)diningHours()
  const arr=dynamicBoxes
  for(let o of actors){
   let phase=o.offset+t*o.speed/(o.length*2);phase%=1
@@ -220,4 +222,79 @@ function life(t){
   }
  }
  moving.instanceMatrix.needsUpdate=true
+}
+
+// 按餐桌实际坐标落座。三批实例只在进餐时段显示，沿用桌椅的碰撞范围。
+function fangtaGuests(){
+ if(!current.hallSeats)return
+ const old=boxes,hair=[0x312a2b,0x513b32,0x35292a,0x27283a],jackets=[0xe8c680,0x497381,0xd88569,0x43625d,0xf4eee4,0x88849f,0x405169,0xb1534a]
+ function sitting(style){
+  const coat=jackets[style%jackets.length],skin=style%3?0xefb68c:0xe3a575,cap=hair[style%4]
+  const ink=0x382b24,lit=69,leg=style%2?0x2e4152:0x635d57
+  // 面向局部 +Z，椅背在身后。两手在餐桌前。
+  B(0,.043,1.303,.612,.437,.656,coat,lit)
+  B(0,.063,1.919,.634,.448,.122,coat,lit)
+  B(0,.102,2.006,.23,.222,.165,skin,lit)
+  for(let s of duo){
+   B(s*.146,.316,1.171,.244,.727,.203,leg,lit)
+   B(s*.146,.602,.591,.234,.234,.676,leg,lit)
+   B(s*.146,.666,.511,.253,.405,.149,0xeee0c6,lit)
+   B(s*.327,.112,1.659,.169,.306,.327,coat,lit)
+   B(s*.309,.339,1.681,.151,.497,.135,skin,lit)
+   B(s*.26,.572,1.697,.193,.126,.143,skin,lit)
+  }
+  at(0,.067,(style%3-1)*.266,()=>{
+   B(0,.076,2.067,.68,.612,.529,skin,lit)
+   B(0,-.016,2.496,.754,.726,.248,cap,lit)
+   B(0,-.093,2.713,.643,.529,.094,cap,lit)
+   B(0,-.218,style%2?1.972:2.19,.719,.219,style%2?.669:.471,cap,lit)
+   B(-.162,.328,2.426,.443,.114,.16,cap,lit)
+   B(.244,.321,2.478,.23,.112,.163,cap,lit)
+   for(let s of duo){
+    B(s*.167,.398,2.273,.069,.037,.107,ink,lit)
+    B(s*.349,.052,2.329,.055,.432,.283,cap,lit)
+   }
+   if(style%3===2){
+    B(0,-.371,2.337,.281,.225,.326,cap,lit)
+    B(.043,-.461,2.071,.204,.186,.328,cap,lit)
+    B(0,-.356,2.489,.245,.179,.084,0xb95e3a,lit)
+   }
+  })
+  // 白碗与两根并排的筷子。
+  B(.067,.805,1.621,.419,.387,.071,0xd8dad2,lit)
+  B(.067,.805,1.686,.52,.405,.053,0xfff5df,lit)
+  B(.064,.818,1.736,.42,.322,.083,style%2?0xb75930:0xd4913d,lit)
+  B(-.027,.853,1.798,.226,.174,.068,0x73924b,lit)
+  for(let s of duo)B(-.218,.736+s*.024,1.831,.381,.023,.025,0x85552a,lit,0,-.45)
+ }
+ const groups=[
+  [[5,1,-1,1],[7,-1,-1,2],[10,1,1,6],[2,-1,-1,4]],
+  [[2,1,1,3],[11,-1,1,0],[11,1,-1,7],[4,1,-1,4],[14,1,1,1]],
+  [[0,-1,-1,0],[6,-1,-1,3],[10,-1,-1,5],[13,1,-1,2],[15,1,1,5],[3,1,-1,7]]
+ ]
+ current.meals=groups.map(seats=>{
+  boxes=[]
+  for(let [i,a,s,j] of seats){
+   let [x,z]=current.hallSeats[i]
+   at(x+a*.667,z+s*(.842+.063*sin(i+a+4*s)),s>0?PI:0,()=>sitting(j))
+  }
+  let diners=blocksMesh(boxes)
+  diners.layers.set(1);diners.frustumCulled=true;diners.computeBoundingSphere()
+  world.add(diners)
+  return diners
+ })
+ boxes=old
+}
+function diningHours(){
+ // 表现饭点的人流。时段是场景设定，与实际营业时间无关。
+ let now=floor(minutes)
+ if(current.mealMinute===now)return
+ current.mealMinute=now
+ let crowd=0
+ for(const [start,end] of [[390,540],[655,795],[995,1145]]){
+  if(minutes<start||minutes>=end)continue
+  let margin=min(minutes-start,end-minutes)
+  crowd=margin>38?3:margin>17?2:1
+ }
+ current.meals.forEach((mesh,i)=>mesh.visible=i<crowd)
 }

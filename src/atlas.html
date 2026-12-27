@@ -314,19 +314,22 @@ function view(){
   }
   points.append(b)
  })
+ const mealtime=item&&item[1].startsWith('early')
  const live=img(entry,item?item[2]:walking?'w':'b')
  if($('current').getAttribute('src')!==live)$('current').src=live
- $('current').alt=entry.name+(item?' · '+item[0]+'现版':walking?'步行视角':'俯瞰图')
+ $('current').alt=entry.name+(item?' · '+item[0]+(mealtime?'午餐时':'现版'):walking?'步行视角':'俯瞰图')
  $('pair').hidden=!c
  if(c){
   const prev=img(entry,item?item[1]:'a')
   if($('past').getAttribute('src')!==prev)$('past').src=prev
-  $('past').alt=entry.name+(item?' · '+item[0]+'更新前的步行画面':'更新前的地图')
-  $('oldLabel').textContent=item?'上版':entry.added?'原位置':'改前'
+  $('past').alt=entry.name+(item?' · '+item[0]+(mealtime?'午餐前':'更新前的步行画面'):'更新前的地图')
+  $('sweep').setAttribute('aria-label',mealtime?'调整午餐前的画面占比':'调整改前画面占比')
+  $('newLabel').textContent=mealtime?'午餐时':'现在'
+  $('oldLabel').textContent=mealtime?'午餐前':item?'上版':entry.added?'原位置':'改前'
   badge()
  }
  $('hint').hidden=!c
- if(c)$('hint').textContent=item?'左右拖动分界线，对照这次更新前后的步行画面。两边都是同一地点、同一角度的像素模型。':'左右拖动分界线。'+(entry.added?'此处在新版中可以单独定位。':'')+'两版均为像素模型，部分取景随楼体位置和大小调整。'
+ if(c)$('hint').textContent=mealtime?'左右拖动分界线，看看同一张餐桌在午餐前和午餐时的样子。人流随地图时间变化。':item?'左右拖动分界线，对照这次更新前后的步行画面。两边都是同一地点、同一角度的像素模型。':'左右拖动分界线。'+(entry.added?'此处在新版中可以单独定位。':'')+'两版均为像素模型，部分取景随楼体位置和大小调整。'
  const code=entry.key+(road?'/street'+(stopIndex?'/'+(stopIndex+1):''):walking?'/walk':c?'/compare':'')
  if(location.hash!=='#'+code)history.replaceState(null,'','#'+code)
 }
