@@ -2213,8 +2213,9 @@ function hongYuanLane(){
  ]){
   treeCount++
   busy.push([x,z,1.624])
+  const growth=crownRoot(x,z,2.33,.694);growth.russet=true
   cedarApproach(x,z,h,t)
-  soft(x,z,3.519,3.118,0,.914)
+  crownTips(growth)
  }
  reserve(-77.14,-267.76,20.46,6.885)
  reserve(-74.21,-255.18,28.442,7.979)
@@ -2244,7 +2245,9 @@ function hongYuanLane(){
  function limb(a,b,w,c=0x544436){
   overheadBar(a[0],a[1],a[2],b[0],b[1],b[2],w,c)
  }
+ let branchTree=null
  function cluster(x,z,h,r,t,dir,tone=0xf6f1e2){
+  const first=boxes.length
   const xx=cos(dir)*r,zz=sin(dir)*r
   B(x,z,h-r*.216,1.13*r,.993*r,.493*r,tint(tone,.887),56,t)
   B(x+xx*.16,z+zz*.192,h+r*.147,.997*r,.954*r,.462*r,tone,56,t+.028)
@@ -2258,6 +2261,10 @@ function hongYuanLane(){
    let u=x+.602*cos(a)*r,b=z+.566*sin(a)*r,y=h+(.049+.282*f)*r
    B(u,b,y-s*.61,2.473*s,2.198*s,1.505*s,tint(tone,.925+f*.142),56,t+f*.141,a*.18)
    if(f<.214)B(u+1.516*s*cos(a),b+1.257*s*sin(a),y-s*.45,s*1.324,s*1.406,s*1.092,tint(tone,.908),56,t-.063)
+  }
+  if(branchTree){
+   if(r>.71)twigFork(x,z,h,dir,r*.779,.075)
+   crownTips(branchTree,first,[x,z,h],r<.85)
   }
  }
  function crown(root,branches){
@@ -2279,7 +2286,7 @@ function hongYuanLane(){
  }
  const base=[-35.049,-219.203,.057],fork=[-34.829,-220.741,4.874]
  treeCount++
- soft(base[0],base[1],5.33,4.516,0,.731)
+ branchTree=crownRoot(base[0],base[1],3.946,.664)
  B(base[0],base[1],.003,.341,.361,.517,0x655139)
  limb(base,[-35.002,-219.426,1.223],.302,0xdddbd0)
  limb([-35.002,-219.426,1.177],fork,.212,0x56473a)
@@ -2308,6 +2315,7 @@ function hongYuanLane(){
   [[-35.393,-220.391,6.592],.082,.913,.657,.412],
   [[-33.367,-220.639,7.691],.062,1.224,.473,.883]
  ])
+ branchTree=null
  // The much smaller evergreen between the two lower windows.
  const stem=[-35.993,-221.542,3.883]
  limb([-35.931,-221.671,.011],stem,.176,0x58402d)
@@ -2322,7 +2330,7 @@ function hongYuanLane(){
  // A leaning trunk between the bicycle and the two stacked condensers.
  const root=[-35.682,-227.462,.027],split=[-35.444,-228.063,3.714],elbow=[-35.137,-228.619,4.147],high=[-34.982,-229.781,8.274]
  treeCount++
- soft(root[0],root[1],3.746,3.958,0,.772)
+ branchTree=crownRoot(root[0],root[1],3.118,.653)
  limb(root,split,.239,0x584639)
  limb(split,elbow,.213,0x46382c)
  limb(elbow,high,.19)
@@ -2335,6 +2343,7 @@ function hongYuanLane(){
   [[-33.296,-229.531,11.936],.104,1.772,.192,2.813,0xb7ca9e],
   [[-33.536,-230.966,12.932],.139,1.49,.236,1.064,0xd1debb]
  ])
+ branchTree=null
  for(let [x,z,h,t] of [[-35.341,-226.686,2.478,.471],[-35.221,-232.846,1.758,.358],[-35.738,-219.871,2.026,.322]]){
   const mid=[x+.213*sin(z*2.151),z-.088,h*.48]
   limb([x-.241,z+.187,0],mid,.044)
@@ -2348,6 +2357,7 @@ function hongYuanLane(){
   }
  }
  // Higher leaves approach the pavement from the row at the right edge.
+ branchTree=crownRoot(-32.431,-226.338,2.387,.566)
  const over=[-31.475,-227.972,10.009]
  limb(high,over,.163)
  crown(over,[
@@ -2365,7 +2375,7 @@ function hongYuanLane(){
  // Move the farther trees out of the door's sightline.
  for(let [x,z,h,t] of [[-34.882,-238.035,12.467,.272],[-34.174,-246.915,11.637,.73]]){
   treeCount++
-  soft(x,z,4.834,4.468,.015,.711)
+  branchTree=crownRoot(x,z,2.736,t,t<.283)
   const y=h*.422,p=[x+.761,z-1.416,y+.493]
   limb([x,z,0],[x,z,y],.454,bark)
   limb([x,z,y-.41],p,.346)
@@ -8187,11 +8197,13 @@ function cedarApproach(x,z,h=20.5,v=.26){
     let rotOff=(sig(200+idx)-.5)*.48
     let col=uBase>.58?(k%2?cTop:cLit):uBase>.32?(k===0?cLit:cMid):(k===0?cMid:cDeep)
     let [r,cy]=tuft(ang,dist,by,bw,bd,bh,col,rotOff)
+    if(!hasBough)overheadBar(0,0,cy-.287,cos(ang)*r,sin(ang)*r,cy+.291,.076,0x754931)
 
     if(hasBough){
      let bR=max(.45,r+bw*.12)
      let bY1=max(5.12,cy-.38-sig(240+t)*.22)
      let bY2=max(bY1+.24,cy+bh*.32)
+     twigFork(cos(ang)*bR,sin(ang)*bR,bY2,ang,bw*.416,.053,true)
      overheadBar(cos(ang)*.06,sin(ang)*.06,bY1,cos(ang)*bR,sin(ang)*bR,bY2,.122-t*.011,t%2?0x6b402c:0x744631)
     }
    }
@@ -8214,6 +8226,15 @@ function cedarApproach(x,z,h=20.5,v=.26){
   tuft(a2+1.2,.08,y0+span*.924,.56,.50,clamp(span*.058,.70,.95),cLit,.42)
   let tipH=clamp(span*.060,.74,1.05)
   B(0,0,h-tipH,.32,.30,tipH,cTop,leaf,v,-a2-.25)
+  overheadBar(0,0,yTop-.221,.016,.034,h-.087,.079,0x795644)
+  // Upper whorls grow shorter with height.
+  for(let j=0;j<15;j++){
+   const a=baseRot+j*2.397,f=(j+.61)/15,q=y0+span*f
+   let R=maxR*(1.-.801*f)*(.563+.281*sig(500+j))
+   let xx=cos(a)*R,zz=sin(a)*R
+   overheadBar(0,0,q-.485,xx,zz,q,.092-.043*f,0x79523d)
+   twigFork(xx,zz,q,a,.541-.369*f,.047)
+  }
  })
 }
 
@@ -8399,8 +8420,9 @@ function zhiYuanGreen(){
  ]){
   treeCount++
   busy.push([x,z,1.624])
+  const growth=crownRoot(x,z,2.414,.644);growth.russet=true
   cedarApproach(x,z,h,v)
-  soft(x,z,3.55,2.97,0,.839)
+  crownTips(growth)
  }
  for(let x of [-68.711,-59.334]){
   hedge(x,-289.833,x,-282.961,1.066,1.02,0x527835)
@@ -8416,6 +8438,7 @@ function zhiYuanGreen(){
  }
  // Two small broadleaf trees flank the steps, lower than the tall cedars.
  for(let [x,z,s] of [[-67.861,-245.215,-1],[-58.018,-245.724,1]]){
+  const growth=crownRoot(x,z,2.081,.553)
   B(x,z,0,.334,.346,2.116,0x6b5743)
   overheadBar(x,z,1.965,x+s*.86,z-.677,7.186,.283,0x674a35)
   overheadBar(x+.374*s,z-.235,4.063,x+2.126*s,z+.79,6.031,.214,0x654937)
@@ -8423,7 +8446,7 @@ function zhiYuanGreen(){
   for(let [dx,dz,y,b,t] of [[1.374,.577,5.461,1.884,.55],[.837,-.368,6.671,4.253,.399],[.883,-.298,7.616,3.216,.227],[-.862,-1.145,6.191,2.346,.314],[2.156,.106,6.013,2.865,.246],[.593,.638,8.655,1.986,.781]])
    B(x+s*dx,z+dz,y,b,b*.82,1.339,t>.3?0xd4e2c8:0xbdd2b1,leaf,t)
   treeCount++
-  soft(x,z,4.44,3.477,0,.891)
+  crownTips(growth)
  }
  // The east-side line of cycles continues south, grouped away from the door.
  for(let i=0;i<2;i++){
@@ -9391,7 +9414,7 @@ function courtShade(x,z,height,radius,width,turn,hue,base='soil'){
  let [u,v]=dot(x,z)
  busy.push([u,v,.736*r])
  treeCount++
- soft(x,z,r*1.861,r*1.743,turn,1.23)
+ const growth=crownRoot(x,z,r,hue,hue<.275)
  soft(x,z,w*2.43,w*2.43,0,1.37)
  at(x,z,turn,()=>{
   const c=0x66513d,light=0x81654b,deep=0x513d31
@@ -9409,12 +9432,14 @@ function courtShade(x,z,height,radius,width,turn,hue,base='soil'){
   }
   // 树心和四周交错的叶丛。下层偏冷，上层枝梢颜色较亮。
   function clump(x,z,y,m,t,ang,k){
+   const first=boxes.length
    const pale=(k+.56),th=max(.381,t*.49)
    B(x,z,y,m*1.46,m*1.427,t*.802,tint(0xd3d9d2,pale),1,hue,ang)
    B(x+m*.165,z-m*.135,y+.213*t,1.786*m,1.536*m,th,tint(0xe3efe1,pale),1,hue,ang-.06)
    B(x-.112*m,z+.058*m,y+.703*t,1.042*m,1.23*m,.296*t,0xfffeed,1,hue,ang+.058)
    B(x-.748*m,z+.358*m,y+.322*t,.561*m,.517*m,.397*t,tint(0xe8edd7,pale),1,hue,ang+.214)
    B(x+.761*m,z-.641*m,y+.398*t,.416*m,.538*m,.465*t,0xebeeda,1,hue,ang)
+   crownTips(growth,first,[x,z,y+t*.286])
   }
   let topStart=max(fork+.136,h*.636)
   overheadBar(0,0,fork-.192,-r*.118,r*.094,topStart+.88,w*.552,c)
@@ -9425,14 +9450,17 @@ function courtShade(x,z,height,radius,width,turn,hue,base='soil'){
    const tx=r*dx*(.639+.05*p),tz=r*dz*(.599+.06*p),ty=fork+.481*(h-fork)+.284*p
    let y=max(fork+.243,ty-.116*h+.461*sin(j*4.66+turn))
    let y0=max(1.643,fork-.114-(base==='house'?0:.863)*(1-cos(p+turn+j))*.776)
+   twigFork(tx,tz,ty,a,r*.297,w*.138,true)
    overheadBar(.09*w*dx,.1*w*dz,y0,mx,mz,my,w*(.395+.027*p),j%2?c:deep)
    overheadBar(mx,mz,my,tx,tz,ty,w*.258,deep)
    let xx=tx+.264*r*dz,zz=tz-.264*r*dx
    overheadBar(mx,mz,my,xx,zz,ty+.341,w*.155,light)
    clump(tx,tz,y,r*(.386+.077*p),min(.374*h,h-y-.039),.176*p,.332+.055*p)
+   const first=boxes.length
    B(xx,zz,ty-.296,r*.424,r*.36,.197*h,0xd3dacf,1,hue,.125*p)
    B(xx+.106*r*dx,zz+.024*r,ty+.032*h,r*.45,r*.418,.116*h,0xf7f7ec,1,hue,.039*p)
    if(j%2===0)B(tx+.142*r*dx,tz+.175*r*dz,y-.19,.36*r,.312*r,.456,0xadbfa4,1,hue,.245*p)
+   crownTips(growth,first,[xx,zz,ty+.341],true)
   }
  })
 }

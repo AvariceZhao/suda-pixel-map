@@ -88,11 +88,12 @@ function finishTerrain(){
  uni.tLand.value=tex
  current.texture=tex
  courtIndex()
+ woodlandMap()
 }
 function begin(ind,info){
  site=ind;seed=7892432+(site+1)*593;part=0;boxes=[]
  X=Z=A=Y=bb=0;aa=1
- current={...info,courts:[]};spots=[];by={};facets={p:[],n:[],c:[],i:[],uv:[],code:[]}
+ current={...info,courts:[],wood:[],buds:new Map()};spots=[];by={};facets={p:[],n:[],c:[],i:[],uv:[],code:[]}
  roads=[];shadows=[];rivers=[];blocks=[];groves=[];waters=[];lamps=[];busy=[];motions=[];flags=[];dials=[];fx=[];hot=[];treeCount=0
  let N=mobile?2048:3072
  ground=canvas(N);pen=ground.getContext('2d',{alpha:false})
@@ -201,6 +202,7 @@ function buildScene(index){
  if(current){
   if(current.texture)current.texture.dispose()
   if(current.courtTexture)current.courtTexture.dispose()
+  if(current.woodTexture)current.woodTexture.dispose()
   world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();if(o.material&&o.material!==mainMat&&o.material!==terrainMat)o.material.dispose()})
   world.clear()
  }

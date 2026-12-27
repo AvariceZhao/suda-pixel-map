@@ -302,6 +302,7 @@ function approachCeiling(x,z,lo,hi,limit){
    let cells=current.walkCells.get(i+4096*j)
    if(!cells)continue
    for(let o of cells){
+    if(o.dormant)continue
     let gap=o.base+slopeOffset(o,x,z)-lo-pad
     if(gap<0||gap>=span*limit)continue
     let u=x-o.x,v=z-o.z

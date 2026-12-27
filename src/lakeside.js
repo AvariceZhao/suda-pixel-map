@@ -13551,7 +13551,7 @@ function dushuRenovatedLobby(w, d, plaque) {
 function archBlossom(x,z,h,turn){
  const scaled=h/7.87,tone=0x5e453b
  treeCount++;busy.push([x,z,1.794*scaled])
- soft(x,z,4.998*scaled,4.846*scaled,turn,.875)
+ const growth=crownRoot(x,z,2.953*scaled,.659)
  soft(x,z,.982,.983,0,.83)
  const twig=(a,b,w,col=tone)=>overheadBar(a[0],a[1],a[2],b[0],b[1],b[2],w,col)
  at(x,z,turn,()=>{
@@ -13560,6 +13560,7 @@ function archBlossom(x,z,h,turn){
   const origin=[0,0,1.892],fork=[-.258,.151,h*.476]
   twig(origin,fork,.224)
   function bunch(point,r,dir,c){
+   const first=boxes.length
    const [u,v,y]=point,L=cos(dir)*r,R=sin(dir)*r
    B(u,v,y-r*.352,1.452*r,1.268*r,.751*r,0xddd7d5,59,c)
    B(u+.226*L,v+.236*R,y+.092*r,1.14*r,1.23*r,.619*r,0xf9f7f2,59,c*.841)
@@ -13570,6 +13571,7 @@ function archBlossom(x,z,h,turn){
     B(j,k,y+r*(.113*f-.212),q,q*.894,r*(.533+.096*f),i%2?0xfff6f4:0xe4dfdb,59,.93*c,a)
     B(j+.172*L,k+.233*R,y-.421*r+.151*f,.36*r,.366*r,.337*r,0xf4edee,59,c*.593)
    }
+   crownTips(growth,first,point,r<.665)
   }
   for(let i=0;i<6;i++){
    let dir=.853+i*1.046,co=cos(dir),si=sin(dir),sign=i%2?1:-1

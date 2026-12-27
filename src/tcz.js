@@ -301,14 +301,19 @@ function oldNeighbourhood(){
  // 从东吴桥向西，几棵细长的水杉从两座旧楼之间露出。
  for(let [x,z,h,t] of [[66.173,93.226,20.912,.217],[66.068,98.103,23.612,.42],[66.116,104.611,19.441,.318],[66.119,108.432,22.312,.298],[72.92,89.428,21.59,.268],[66.436,112.967,20.983,.397],[77.144,94.332,19.001,.501]]){
   B(x,z,0,.557,.552,h*.887,0x634830)
-  soft(x,z,2.228,2.076)
+  const growth=crownRoot(x,z,1.619,.67);growth.russet=true
   busy.push([x,z,1.443]);treeCount++
   for(let j=0;j<7;j++){
    let level=.394+j*.09,k=level*h,y=h*.125,w=k<16?1.304:max(1.27,(1-level)*12.83)
    if(x<67&&k<14.1)continue
+   for(let side of duo){
+    let q=j*2.381+side*1.57
+    overheadBar(x,z,k-.383,x+.56*w*cos(q),z+.582*w*sin(q),k+.736,.073,0x66432d)
+   }
    B(x,z,k,w,w*1.127,y,j%2?0xc5d7bf:0xe2ebd4,leaf,t)
    B(x+.118,z-.152,k+.311,w*.673,w*1.469,y*.662,0xd0d7be,leaf,t)
   }
+  crownTips(growth)
  }
  tree(98.048,121.572,13.62,.24)
  tree(96.874,127.714,8.317,.371)
@@ -1225,7 +1230,6 @@ for(let [x,z,n,desc] of [
  // 实拍中柳冠垂在桥东头南侧，过路树枝从桥面以上开始分叉。
  at(360.179,59.783,0,()=>{
   eastBankWillow()
-  soft(-.881,-1.426,10.441,9.614,0,1.045)
   soft(0,0,1.784,1.722)
  })
  busy.push([360.179,59.783,5.932]);treeCount++
@@ -1361,8 +1365,8 @@ function northSide(){
  function foodTree(tx,tz,lean){
   const girth=lean?.28:.173,trunk=lean?0x5b4737:0x624537
   busy.push([tx,tz,lean?1.184:1.012]);treeCount++
+  const growth=crownRoot(tx,tz,1.741,.541)
   at(tx,tz,-H,()=>{
-   soft(.066,.171,2.707,2.217,0,1.127)
    soft(0,0,.726,.679,0,.935)
    const split=lean?[.556,.196,3.221]:[-.155,.142,3.018]
    B(0,0,0,girth,girth,lean?.728:1.047,trunk)
@@ -1403,6 +1407,7 @@ function northSide(){
     B(u-.212,v+.212,y-.227,.537,.536,.398,0xc0c899,leaf,.408)
    }
   })
+  crownTips(growth)
  }
  foodTree(534.653,-812.516,false)
  foodTree(534.23,-807.821,true)
@@ -1468,7 +1473,7 @@ function northSide(){
   const x=north?690.89:690.396,root=0x674a34,mid=[x-.475,z+.147,h*.356]
   treeCount++
   busy.push([x,z,r*.826])
-  soft(x,z,r*1.798,r*1.613,0,1.223)
+  const growth=crownRoot(x,z,r,.585)
   soft(x,z,.881,.972,0,1.117)
   B(x,z,.011,.26,.255,.985,north?0xe0ded1:root)
   overheadBar(x,z,.906,...mid,.223,root)
@@ -1480,9 +1485,11 @@ function northSide(){
    overheadBar(...mid,...k,.128,root)
    overheadBar(...k,u,v,l,.079,root)
    const w=b*r*(i<7?.921:.976),t=(north?.272:.339)+.038*b
+   const first=boxes.length
    B(u,v,l-w*.377,w,w*.889,w*.639,0xc3c8a5,leaf,t)
    B(u+.162,v-.114,l+w*.176,w*.733,w*.791,w*.409,0xe5eacd,leaf,t)
    B(u-.207,v+.154,l-w*.465,w*.642,w*.758,w*.449,0xabbaa1,leaf,t)
+   crownTips(growth,first,[u,v,l])
   }
   for(let side of duo){
    B(690.762,z+side*3.15,.016,7.037,.223,.18,0xaaa89c,stone)
@@ -1565,7 +1572,7 @@ function northSide(){
    const r=h*.267,bend=vary(-.37,.382),bark=tint(0x67432e,vary(.82,1.061))
    const low=h*.247,axis=[x+bend,z+.18,h*.401]
    busy.push([x,z,r*.857]);treeCount++
-   soft(x,z,1.927*r,1.553*r,0,1.152)
+   const growth=crownRoot(x,z,r,t,t<.216)
    soft(x,z,1.431,1.37,0,1.166)
    B(x,z,.016,.458,.427,low,bark)
    overheadBar(x,z,low-.143,...axis,.344,bark)
@@ -1585,6 +1592,7 @@ function northSide(){
    overheadBar(...axis,x,z,.734*h,.217,bark)
    B(x,z,.66*h,1.158*r,1.083*r,.278*h,0xe2e6d3,leaf,t)
    B(x+bend,z+.165,.869*h,.773*r,.722*r,.127*h,0xf2f4df,leaf,t)
+   crownTips(growth)
   }
   // 2020 年球赛照片能看到矮绿栏后还有黑色竖栅。仅在西段树前
   // 画分开的两节，缺口对应球场出口，不顺整条路延伸。
@@ -1753,7 +1761,6 @@ function northSide(){
  // 从桥上向北看，东岸垂柳下方有一片浮叶。
  at(495.802,-710.239,0,()=>{
   eastBankWillow()
-  soft(-.881,-1.426,9.962,9.431,0,1.066)
   soft(0,0,1.624,1.698)
  })
  busy.push([495.802,-710.239,5.691]);treeCount++

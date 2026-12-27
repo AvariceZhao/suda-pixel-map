@@ -19,7 +19,7 @@ const moods=[
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
  shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
- tShadow:{value:null},tLetters:{value:null},tLand:{value:null},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
+ groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -59,6 +59,7 @@ function relight(update=true){
  uni.hazeCol.value.set(...rgb(m.c[1]))
  uni.sunDir.value.copy(s);uni.ambient.value.copy(m.av);uni.sunColor.value.copy(m.dv)
  post.material.uniforms.bloom.value=night
+ if(refreshCanopies())update=true
  if(!update&&uni.tShadow.value)return
  let {cx,cz,radius}=current,cam=lightCam
  // Orthographic light. Convert an offset of one shadow texel on a plane
@@ -195,6 +196,28 @@ vec3 foliage(float t){
 float joint(float x,float halfWidth){
  float dd=max(.001,fwidth(x));
  return (1.-smoothstep(halfWidth,halfWidth+dd*.72,abs(fract(x+.5)-.5)))*(1.-smoothstep(.12,.43,dd));
+}
+uniform sampler2D tWood,tLitter;
+uniform vec3 groveUV;
+void woodSurface(inout vec3 c,vec2 uv,bool allow,float water){
+   // The leaf layer is part of the terrain: no decal plane, depth offset
+   // or screen-space noise. Sample both mip chains before a surface test.
+   vec3 woods=texture2D(tWood,uv).rgb;
+   float shadeAmount=quarter<.5?.128:quarter<1.5?.257:quarter<2.5?.174:.017;
+   if(water<.5)c*=1.-shadeAmount*woods.b;
+   if(quarter>1.5&&quarter<2.5){
+     vec4 leafInk=texture2D(tLitter,wp.xz/18.5);
+     float red=clamp(woods.g/max(.001,woods.r),0.,1.);
+     float scatter=smoothstep(.036,.732,woods.r);
+     // Lower tones stay visible in wet weather. The leaf texture uses
+     // premultiplied alpha so the distant edges never develop black halos.
+     if(allow&&water<.5&&scatter>0.){
+       vec3 ink=leafInk.rgb*mix(vec3(1.135,1.123,.899),vec3(1.105,.641,.79),red);
+       float amount=(1.-.96*ice)*scatter;
+       c=c*(1.-amount*leafInk.a)+amount*ink;
+       c=mix(c,c*vec3(1.069,.901,.751),woods.r*(1.-ice)*.57);
+     }
+   }
 }
 #ifdef LANDING
 uniform highp sampler2D tCourt;
@@ -462,8 +485,8 @@ void main(){
      float pat=hash(cell)-.5;
      float fall=1.-smoothstep(12.,68.,distance(wp,cameraPosition));
      c+=(pat*(.043+blade*.058)+.017*(hash(floor(wp.xz*1.55))-.5))*fall;
-     if(!court&&blade>.5&&hash(cell)>.986&&quarter>1.5&&quarter<2.5)c=mix(c,vec3(.96,.598,.167),.62*fall);
    }
+   woodSurface(c,st,!court,water);
    if(wet>0.){
      float rem=hash(floor(wp.xz*vec2(.46,1.14)));
      c=mix(c,mix(c,c.bgr,.227)*(.80+rem*.135),wet);
@@ -589,7 +612,14 @@ void main(){
    c*=.88+.25*f;
    lumin=.04+.23*f;
  }else if(k==8.){lumin=.18;}
- else if(k==10.){c=k==10.&&quarter>2.5?vec3(.82,.91,.955):c;}
+ else if(k==10.){
+   if(quarter>2.5)c=vec3(.82,.91,.955);
+   // The grass terraces on Cherry Hill rise above the main terrain.
+   if(top>.91&&wp.y>0.&&wp.y<6.1){
+     vec2 uv=vec2(.5)+(wp.xz-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+     woodSurface(c,uv,true,0.);
+   }
+ }
  else if(k==11.||k==12.||k==46.||k==68.){
    // Horizontal brick courses, or larger ashlar panels.
    bool brick=k!=12.;

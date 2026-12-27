@@ -6,6 +6,14 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 十梓街的四季
+
+[从十梓街走向本部西门](https://avaricezhao.github.io/suda-pixel-map/#tcz/west/walk)，点右上角的时间切换季节。春天的枝杈间能看见天空，夏天，两侧树冠在路中央相接。秋叶落在树下和路边，冬天落叶树露出细枝，松树和香樟仍然常绿。
+
+[![从同一位置看十梓街的春、夏、秋、冬](docs/seasons.jpg)](https://avaricezhao.github.io/suda-pixel-map/#tcz/west/walk)
+
+四个校区都可以换季。也可以去[情人坡](https://avaricezhao.github.io/suda-pixel-map/#tcz/hill)看早樱，或从[致远楼前](https://avaricezhao.github.io/suda-pixel-map/#tcz/zhi/walk)看水杉。树种分布和换季时的疏密按场景模拟。
+
 ## 东区三座食堂
 
 从[四食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/e4/walk)、[五食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/e5/walk)或[七食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/e7/walk)门口出发，靠近玻璃门，沿桌间过道走到取餐窗。把地图时间调到中午十二点，可以看到同学们用餐。入夜后再抬头看看三座食堂不同的灯。

@@ -3,33 +3,292 @@ function inLane(x,z,extra=0){
  for(let r of roads)if(!r.deck)for(let j=1;j<r.ps.length;j++)if(distLine(x,z,...r.ps[j-1],...r.ps[j])<r.w*.46+extra)return true
  return false
 }
+// Growth is anchored to the trunk, not the order in which the campus is drawn.
+// Keep the road, building and garden random stream independent of the new twigs.
+// Taper a sawn-looking end into irregular, upturned forks. The final
+// timbers meet at the same tip as the leaves, also in the long winter shadows.
+function twigFork(x,z,y,angle,length,width,rich=false){
+ const signal=sin(2.379*x-1.58*z+3.19*y)
+ const dx=cos(angle),dz=sin(angle)
+ const L=length*(.912+.182*signal),t=.204*signal
+ const X=x+L*(.554*dx-t*dz),Z=z+L*(.554*dz+t*dx),Y=y+L*(.615+.127*signal)
+ overheadBar(x,z,y,X,Z,Y,width,0x6c4e39)
+ overheadBar(X,Z,Y,X+L*(.297*dx+.247*dz),Z+L*(.297*dz-.247*dx),Y+L*(.51-.11*signal),width*.618,0x785a41)
+ if(rich){
+  const q=angle+1.062+.26*signal
+  overheadBar(X,Z,Y,X+cos(q)*L*.56,Z+sin(q)*L*.56,Y+.29*L,.476*width,0x75563f)
+  const x1=x+L*(dx*.177+.485*dz),z1=z+L*(dz*.177-.485*dx)
+  overheadBar(x,z,y,x1,z1,y+.21*L,.756*width,0x674e3c)
+  overheadBar(x1,z1,y+.21*L,x1+.29*dx*L,z1+.29*dz*L,y+.58*L,.467*width,0x785c41)
+ }
+}
+
+function treeSeed(x,z,salt=0){
+ let n=Math.imul(round(x*113),0x9e3779b1)^Math.imul(round(z*113),0x85ebca77)^Math.imul(salt,0x27d4eb2d)
+ n=Math.imul(n^(n>>>16),0x7feb352d)
+ n=Math.imul(n^(n>>>15),0x846ca68b)
+ return (n^(n>>>16))>>>0
+}
+function crownRoot(x,z,r,hue,green=false){
+ const [u,v]=dot(x,z),key=treeSeed(u,v,site+17),p=(key&255)/255,q=(key>>>8&255)/255
+ const tree={u,v,r,hue,green,key,start:boxes.length,
+  spring:green?.908+.073*p:.49+.219*p,
+  autumn:green?.895+.082*q:.54+.334*q,
+  winter:green?.838+.104*q:0}
+ current.wood.push(tree)
+ return tree
+}
+// A bud, a set of leaves or a whole tuft contracts towards the place where
+// its twig ends. One entry also tracks the map picking and pedestrian bounds.
+function crownTips(tree,start=tree.start,pivot=null,thin=false,dyed=false){
+ if(flat)return
+ let anchor
+ if(pivot)anchor=[...dot(pivot[0],pivot[1]),Y+pivot[2]]
+ const bounds=part?spots[part-1]?.boxes:null
+ const n=bounds?bounds.length-(boxes.length-start)/11:0
+ for(let i=start,j=n;i<boxes.length;i+=11,j++){
+  const k=boxes[i+7]
+  if(k!==1&&k!==56&&k!==59&&k!==65&&!(dyed&&k===64))continue
+  const f=treeSeed(boxes[i],boxes[i+1],tree.key+round(boxes[i+2]*73))/4294967296
+  const s=tree.spring,a=tree.autumn
+  const shoot=thin&&!tree.green
+  let spring=clamp(s+(f-.5)*.126,.38,1),autumn=clamp(a+(.5-f)*.159,.32,1)
+  if(shoot&&f<.39)spring=0
+  if(shoot&&f>tree.autumn-.128)autumn=0
+  const russet=tree.russet?.677+.151*(tree.key%163)/162+.086*f:0
+  current.buds.set(i,{spring,autumn,winter:tree.winter,anchor,russet,hit:bounds?.[j]})
+ }
+}
 function tree(x,z,h=12,t=-1,o={}){
  let c=t<0?ran():t,n=c<.124||o.pine,r=h*(n?.186:.316)*(o.crown??1)*vary(.86,1.10),a=tint(0x815437,vary(.74,1.04)),s=round(h*.084*4)*.25*(o.trunk??1)
  if(o.strict&&!allows(x,z,r*.56,true))return
  let [u,v]=dot(x,z);if(!part&&inLane(u,v,.41))return
  busy.push([u,v,r*.79]);treeCount++
- B(x,z,0,s,s,h*.61,a)
- soft(x,z,r*1.89,r*1.79,0,1.31);soft(x,z,s*2,s*2,0,1.09)
+ soft(x,z,s*2,s*2,0,1.09)
  if(n){
+  B(x,z,0,s,s,h*.61,a)
+  soft(x,z,r*1.89,r*1.79,0,1.31)
   let c=pick([0x287951,0x3c8651,0x2b7860,0x4e9147,0x397d57])
   for(let i=0;i<4;i++){
    let d=r*(2.26-i*.437)
    B(x,z,h*(.22+i*.188),d,d,h*.23,tint(c,.82+i*.118),2)
   }
   B(x,z,h*.957,r*.57,r*.57,h*.097,tint(c,1.33),2)
- }else{
-  let k=ran(),w=r*1.84,d=r*vary(1.58,1.98),j=h*.37
-  B(x,z,j,w*.78,d*.79,h*.57,0xdcd9d5,1,c)
-  B(x,z,j+h*.11,w,d,h*.32,0xfffef5,1,c)
-  B(x-r*.044,z+r*.039,j+h*.41,w*.85,d*.83,h*.135,0xfafaf8,1,c)
-  B(x+r*.051,z,j+h*.521,w*.57,d*.62,h*vary(.09,.17),0xffffff,1,c)
-  for(let sign of duo){
-   let dz=pick(duo),t=k>.51?.76:.87
-   B(x+sign*t*r,z+dz*r*.24,j+h*vary(.049,.21),w*.43,d*.64,h*vary(.21,.34),sign===1?0xdadcd5:0xf5f6f3,1,c)
-   if(h>11)B(x+sign*dz*r*.34,z+sign*t*r,j+h*vary(.03,.16),w*.53,d*.39,h*vary(.29,.39),sign===-1?0xe8e1dc:0xffffff,1,c)
-  }
-  if(h>10)B(x-r*.52,z+r*.54,h*.805,r*.78,r*.74,h*.135,0xfffceb,1,c)
+  return
  }
+ // The old stepped crown drew nine values, plus two per tall side lobe.
+ for(let j=0;j<(h>11?13:9);j++)ran()
+ const resume=seed,green=o.evergreen??(c<.285||c<.52&&(treeSeed(u,v,14)&7)===0)
+ const g=crownRoot(x,z,r,c,green)
+ if(green)soft(x,z,1.547*r,1.581*r,0,1.086)
+ seed=g.key
+ const turn=ran()*TAU,lean=r*vary(.049,.166),wide=vary(.897,1.064)
+ const br=green?5:4+(h>11?1:0),dark=tint(a,.84),light=tint(a,1.126)
+ const shape=c>=.54&&c<.775?1:c>=.775?2:0
+ const bloom=!green&&c>.57&&((g.key>>>22)%4===0||o.blossom)
+ const type=bloom?59:65
+ const pigment=green?.16+.106*ran():bloom?min(1,(c-.217)/.57):c
+ const leafLevel=vary(.953,1.012)
+ const crotch=max(min(3.17,h*.457),vary(.327,.413)*h)
+ const joint=[x,z,crotch],lead=[x+lean*cos(turn),z+lean*sin(turn),h*.651]
+ const cap=[x+lean*1.33*cos(turn+.451),z+lean*1.33*sin(turn+.451),h*.838*leafLevel]
+ const base=max(.16,s*.774)
+ function limb(b,e,width,tone=a){overheadBar(...b,...e,base*width,tone)}
+ function tuft(v,radius,height,q,small=false){
+  let [px,pz,py]=v
+  const t=boxes.length,al=radius*wide,az=radius*vary(.88,1.036),tone=pigment+vary(-.022,.022)
+  const dx=cos(q)*radius,dz=sin(q)*radius
+  B(px,pz,py-height*.427,al,az,height,small?0xd7dfd0:0xdce3d3,type,tone)
+  if(!small){
+   B(px+dx*.054,pz+dz*.06,py+height*.428,al*.724,az*.787,height*.461,0xfafbed,type,tone+.012)
+   B(px+dx*.259,pz+dz*.233,py-height*.172,al*.781,az*.805,height*.552,0xeff2e6,type,tone-.013)
+  }
+  crownTips(g,t,v,small)
+ }
+ B(x,z,0,base,base,crotch+.047,a)
+ B(x,z,.008,s,s,h*.068,dark)
+ limb(joint,lead,.675,dark)
+ limb(lead,cap,.415)
+ let summit=[cap[0]+r*.104*cos(turn),cap[1]+r*.157*sin(turn),cap[2]+h*.117]
+ limb(cap,summit,.157,light)
+ limb(cap,[cap[0]-.246*r*cos(turn),cap[1]-.27*r*sin(turn),cap[2]+h*.077],.138)
+ tuft(lead,1.47*r,.27*h,turn+.833)
+ tuft(cap,(shape===1?.87:1.075)*r,.184*h,turn)
+ for(let j=0;j<br;j++){
+  const angle=turn+TAU*(j+vary(-.132,.132))/br
+  const dx=cos(angle),dz=sin(angle),bias=(j%2?1:-1)*vary(.097,.266)
+  const f=j/(br-1),len=r*vary(.669,.825)*(shape===1?.876:1)
+  const low=joint[2]+f*(lead[2]-joint[2])*.69
+  const from=[x+(lead[0]-x)*f*.69,z+(lead[1]-z)*f*.69,low]
+  const bend=[x+len*(.578*dx-bias*dz),z+len*(.578*dz+bias*dx),max(low+h*.078,h*(.464+f*.177))]
+  const endY=h*clamp(.562+f*.185+vary(-.026,.035),.55,.801)
+  const end=[x+len*dx,z+len*dz,endY]
+  const toe=[end[0]+r*(dx*.212+bias*dz),end[1]+r*(dz*.214-bias*dx),endY+h*vary(.065,.131)]
+  const fork=[bend[0]+r*(.17*dx+.4*dz),bend[1]+r*(.17*dz-.4*dx),endY+h*vary(.048,.116)]
+  limb(from,bend,vary(.323,.43),dark)
+  limb(bend,end,.239)
+  limb(end,toe,.132,light)
+  limb(bend,fork,.167,a)
+  const last=[fork[0]+r*(.24*dx-.109*dz),fork[1]+r*(.24*dz+.109*dx),fork[2]+h*.077]
+  limb(fork,last,.101,light)
+  if(!green){
+   twigFork(...toe,angle+bias,r*.213,base*.088)
+   if(j%2===0)twigFork(...last,angle-.841,r*.164,base*.074)
+  }
+  if(j%2===0)limb(end,[end[0]+r*(.296*dx-.162*dz),end[1]+r*(.296*dz+.162*dx),endY+.023*h],.118)
+  tuft(end,r*vary(.876,1.087),h*vary(.181,.249),angle)
+  tuft(fork,r*vary(.675,.871),h*vary(.149,.181),angle+.7,true)
+ }
+ seed=resume
+}
+
+// Canopies are a separate, spatially culled batch. Keep the original summer
+// transforms for reversibility. Compact the live instances instead of hiding
+// the winter crown in the fragment shader (which would still cast a shadow).
+function makeCanopies(tiles){
+ current.crowns=[]
+ for(const {arr,buds} of tiles.values()){
+  const mesh=blocksMesh(arr)
+  mesh.frustumCulled=true
+  mesh.computeBoundingSphere()
+  // A detached leaf edge can move inwards by part of a bough's length.
+  mesh.boundingSphere.radius+=6
+  const t=mesh.geometry.attributes
+  const data={mesh,buds,matrix:mesh.instanceMatrix.array.slice(),tone:t.tone.array.slice(),code:t.code.array.slice()}
+  current.crowns.push(data);world.add(mesh)
+ }
+ current.buds=null
+}
+function refreshCanopies(){
+ if(!current?.crowns||current.grown===season)return false
+ const changed=new Set()
+ for(let {mesh,buds,matrix,tone,code} of current.crowns){
+  const target=mesh.instanceMatrix.array,attrs=mesh.geometry.attributes
+  const colors=attrs.tone.array,ids=attrs.code.array
+  let dest=0
+  for(let i=0;i<buds.length;i++){
+   const b=buds[i],a=i*16
+   let f=season===1?1:season===0?b.spring:season===2?b.autumn:b.winter
+   const x=matrix[a+12],y=matrix[a+13],z=matrix[a+14],p=b.anchor
+   const u=p?lerp(p[0],x,f):x,v=p?lerp(p[1],z,f):z,h=p?lerp(p[2],y,f):y
+   const o=b.solid,hit=b.hit
+   if(o||hit){
+    const base=h-matrix[a+5]*.5*f
+    if(o){
+     o.x=u;o.z=v;o.base=base;o.top=h*2-base;o.dormant=!f
+     o.w=b.halfWidth*f;o.d=b.halfDepth*f
+    }
+    if(hit){
+     hit[0]=u;hit[1]=v;hit[2]=base;hit[8]=!f
+     hit[3]=b.halfWidth*f;hit[4]=b.halfDepth*f;hit[5]=matrix[a+5]*f
+     changed.add(code[i*2])
+    }
+   }
+   if(!f)continue
+   const d=dest*16
+   for(let j=0;j<12;j++)target[d+j]=matrix[a+j]*f
+   target[d+12]=u;target[d+13]=h;target[d+14]=v;target[d+15]=1
+   for(let j=0;j<4;j++)colors[dest*4+j]=tone[i*4+j]
+   ids[dest*2]=code[i*2];ids[dest*2+1]=season===2&&b.russet?b.russet:code[i*2+1]
+   dest++
+  }
+  mesh.count=dest;mesh.visible=dest!==0
+  mesh.instanceMatrix.needsUpdate=attrs.tone.needsUpdate=attrs.code.needsUpdate=true
+ }
+ for(let id of changed)if(id>0)spots[id-1].lims=null
+ current.grown=season
+ return true
+}
+
+// A small repeating texture for the individual leaves. The large-scale
+// distribution, windward piles and colour are different around every trunk.
+function leafPrint(){
+ if(uni.tLitter.value)return
+ const saved=seed
+ seed=610773
+ const N=1024,page=canvas(N),ctx=page.getContext('2d')
+ const shapes=[
+  ['...###...','..#####..','.#######.','#########','###.#####','.#.###.#.','...###...','....#....','....#....'],
+  ['....#....','....#....','.#.###.#.','.#######.','#########','.#######.','..#####..','..#.#.#..','....#....','....#....'],
+  ['...#...','..###..','..####.','.#####.','.######','#######','.#####.','.#####.','..###..','...#...','...#...'],
+  ['..####..','.######.','########','###..###','#######.','.######.','..####..','...##...','...#....','...#....']
+ ]
+ const colors=[0xe9a520,0xe69817,0xffc63b,0xfab329,0xffd85a,0xf78c22,0xdc6425,0xb84c21,0xc57d2e,0xf0c256,0xd6481e]
+ const leaves=[]
+ for(let i=0;i<268;i++){
+  const cx=ran()*N,cz=ran()*N
+  const count=i%11===0?7:i%4===0?4:1
+  for(let j=0;j<count;j++){
+   const x=(cx+(j?vary(-44,44):0)+N)%N,y=(cz+(j?vary(-33,33):0)+N)%N
+   leaves.push([x,y,vary(1.28,2.931),ran()*TAU,pick(shapes),pick(colors)])
+  }
+ }
+ for(let [x,y,k,a,shape,col] of leaves){
+  for(let dx of x<26?[0,N]:x>N-26?[0,-N]:[0])for(let dy of y<26?[0,N]:y>N-26?[0,-N]:[0]){
+   ctx.save();ctx.translate(x+dx,y+dy);ctx.rotate(a);ctx.scale(k,k)
+   ctx.translate(-shape[0].length/2,-shape.length/2)
+   const m=shape[0].length>>1
+   for(let j=0;j<shape.length;j++){
+    const line=shape[j],b=line.indexOf('#'),e=line.lastIndexOf('#')
+    ctx.fillStyle='rgba(70,36,12,.37)';ctx.fillRect(b+.36,j+.65,e-b+1,1.11)
+    for(let i=b;i<=e;i++){
+     if(line[i]!=='#')continue
+     const tone=i===m&&j>2?.702:i<m?1.074:.936
+     ctx.fillStyle=hx(tint(col,tone))
+     ctx.fillRect(i,j,1.23,1.21)
+    }
+   }
+   ctx.restore()
+  }
+ }
+ seed=saved
+ const tex=new T.CanvasTexture(page)
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.anisotropy=4;tex.premultiplyAlpha=true
+ uni.tLitter.value=tex
+}
+function woodlandMap(){
+ leafPrint()
+ uni.groveUV.value.set(current.cx,current.cz,1/current.texSize)
+ const n=1024,scale=n/current.texSize,buf=new Uint8Array(n*n*4)
+ // R: dispersed litter, G: local red-leaf proportion, B: diffuse shade.
+ // Write in terrain UV order. Geometry beyond the island is clipped by the land.
+ function brush(x,z,r,level,red,shade){
+  const u=(x-current.cx)*scale+n*.5-.5,v=(current.cz-z)*scale+n*.5-.5
+  const d=r*scale,inv=1/(d*d)
+  for(let j=max(0,ceil(v-d));j<=min(n-1,v+d);j++){
+   const dz=(j-v)**2
+   for(let i=max(0,ceil(u-d));i<=min(n-1,u+d);i++){
+    let f=1-((i-u)**2+dz)*inv
+    if(f<=0)continue
+    const b=(i+j*n)*4,w=f*f
+    if(level){
+     const a=level*w
+     buf[b]=min(255,buf[b]+a)
+     buf[b+1]=min(255,buf[b+1]+a*red)
+    }
+    buf[b+2]=min(255,buf[b+2]+w*shade)
+   }
+  }
+ }
+ const saved=seed
+ for(let {u,v,r,hue,key,green} of current.wood){
+  seed=key
+  const red=clamp((hue-.57)*2.7,.05,1),l=max(2.15,r)
+  brush(u,v,r*1.7,0,0,green?0:201)
+  if(green)continue
+  brush(u+.64*l,v-.28*l,l*2.42,145,red,0)
+  // Occasional drifts reach out over the closest pavement.
+  for(let i=0;i<6;i++){
+   const q=ran()*TAU,rad=l*vary(.54,1.53)
+   brush(u+cos(q)*rad+l*.289,v+sin(q)*rad-.12*l,l*vary(.48,1.31),vary(107,239),red,0)
+  }
+ }
+ seed=saved
+ const tex=new T.DataTexture(buf,n,n)
+ tex.generateMipmaps=true;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter
+ tex.needsUpdate=true
+ current.woodTexture=uni.tWood.value=tex
 }
 function hedge(x,z,u,v,w=2,h=1.75,c=0x6a9e46){
  stroke(x,z,u,v,0,w,h,c,2)
@@ -88,6 +347,7 @@ function lampRow(x,z,u,v,d=32){
 
 // 东吴桥东侧尽头垂柳：棕色分叉主干与多层次垂落柳帘，西偏北满，底清高>=3.97m
 function eastBankWillow(){
+ const willowStart=boxes.length
  const barkDark=0x4e3727,barkMid=0x5b412e,barkLight=0x6a4d37
  // 树叶以近似白色调控明暗，t 严格限定在 0.22..0.54（绝不超过0.55）
  const cSun=0xfffded,cBright=0xf4f9e6,cMid=0xe2eee0,cSoft=0xe0e7d4,cShade=0xd3dfd0,cDeep=0xc5d2c2
@@ -265,6 +525,22 @@ function eastBankWillow(){
   [4.35,-.45,4.68,.32,.32,4.25,cSoft,.33]
  ]
  for(const [x,z,y,w,d,h,c,t] of tips)B(x,z,y,w,d,h,c,1,t)
+ // The long whips of the willow still hang from the old forks after the leaves fall.
+ const willow=crownRoot(-.87,-1.4,5.61,.57)
+ willow.start=willowStart
+ willow.autumn=.803;willow.spring=.713
+ for(const [x,z,hi,lo] of outer){
+  let fork=limbs[0],best=Infinity
+  for(let b of limbs){
+   const d=(x-b[3])**2+(z-b[4])**2+(hi-b[5])**2
+   if(d<best){best=d;fork=b}
+  }
+  const mx=x+.115*cos(z),mz=z+.163*sin(x),m=lerp(hi,lo,.597)
+  overheadBar(fork[3],fork[4],fork[5],x,z,hi,.085,0x68533c)
+  overheadBar(x,z,hi,mx,mz,m,.076,0x80623c)
+  overheadBar(mx,mz,m,x+.171,z-.131,lo,.051,0x86683d)
+ }
+ crownTips(willow)
 }
 
 // 王健法学院弧廊庭院百年老香樟单株：短粗白涂根基、起伏暗褐主干、三根不规则粗枝与侧枝、宽平伞盖分层叶冠

@@ -1497,7 +1497,7 @@ function northDormShadeTree(x,z,h,tone){
  const bark=0x66503e,size=.349+.038*cos(x*1.58),radius=h*.163
  busy.push([x,z,radius*.816])
  treeCount++
- soft(x,z,radius*2.07,radius*1.865,0,1.316)
+ const growth=crownRoot(x,z,radius,tone,tone<.25)
  at(x,z,0,()=>{
   B(0,0,.006,size+.02,size+.02,1.308,0xe1e0d3,stone)
   B(0,0,1.307,size,size,h*.467-1.297,bark)
@@ -1516,6 +1516,7 @@ function northDormShadeTree(x,z,h,tone){
   B(.147,-.091,h*.856,radius*1.133,radius*1.088,h*.097,0xffffff,leaf,tone)
   B(.314,-.314,h*.933,radius*.694,radius*.626,h*.078,0xfdfaf2,leaf,tone)
  })
+ crownTips(growth)
 }
 
 // 从大台阶方向回望，树的下段刷白，黑立杆靠在植池边上。两侧树池都在步行带以外。
@@ -3115,11 +3116,12 @@ function northMachinePlaza(){
   const bark=near?0x544634:0x4d402f,reach=h*(near?.157:.207),lean=.264*sin(x)
   const shift=near?.393:.132,split=3.349+.472*sin(k*2.544)+(near?0:.319)
   treeCount++
+  const growth=crownRoot(x,z,reach,t)
   busy.push([x,z,reach*.772])
-  soft(x,z,reach*2.29,reach*2.011,0,1.124)
   soft(x,z,width*2.46,width*2.387,0,1.048)
   function leaves(u,v,y,r,s,q){
    const a=cos(q)*r,b=sin(q)*r
+   const first=boxes.length
    B(u,v,y-.197*r,1.47*r,1.274*r,.558*r,0xbac699,56,s)
    B(u+.161*a,v-.228*b,y+.233*r,1.261*r,1.199*r,.486*r,0xd4dfb4,56,s+.019)
    B(u-.379*a,v+.284*b,y+.592*r,.939*r,.857*r,.385*r,0xe6ead0,56,s+.074)
@@ -3129,6 +3131,8 @@ function northMachinePlaza(){
     B(u+dx,v+dz,yy,.684*r,.761*r,.434*r,j%2?0xc6d2ac:0xe4edca,56,s+.11*sc)
     B(u+dx*1.33,v+dz*1.18,yy-r*.181,.462*r,.439*r,.337*r,0xc4cfaa,56,s-.142*sc)
    }
+   twigFork(u,v,y,q,r*.772,.061,true)
+   crownTips(growth,first,[u,v,y])
   }
   at(x,z,0,()=>{
    const base=near?0xdcdacf:0x61513f
@@ -3841,20 +3845,22 @@ function northShopYard(){
  // 红枫的枝梢沿低翼的窗边伸出，树冠分成几片，林下还能看见竖栅。
  function smallMaple(x,z){
   treeCount++
+  const growth=crownRoot(x,z,2.184,.91)
   busy.push([x,z,1.086])
-  soft(x,z,3.996,3.733,0,1.105)
   B(x,z,.008,.209,.214,1.417,0x665141)
   for(let j=0;j<6;j++){
    const a=2.396*j,c=cos(a),s=sin(a),r=1.371-.119*(j%3)
    const y=3.28+.831*sin(j*1.071),u=x+r*c,v=z+r*s
    overheadBar(x,z,1.016+j*.059,x+.653*c,z+.609*s,2.086+.58*sin(a),.108,0x594737)
    overheadBar(x+.653*c,z+.609*s,2.086+.58*sin(a),u,v,y+.052,.077,0x574738)
+   const first=boxes.length
    B(u,v,y-.214,1.689,1.245,.62,0xa94632,64,.521+j*.122)
    B(u-.331*c,v-.288*s,y+.29,1.524,1.221,.424,0xab4a39,64,.441+j*.088)
    for(let i=0;i<4;i++){
     const b=i*1.637+a
     B(u+.746*sin(b),v+.57*cos(b),y-.291+.219*sin(b),.827,.693,.496,i%2?0x923a32:0xb55339,64,.577+i*.09)
    }
+   crownTips(growth,first,[u,v,y],false,true)
   }
  }
  smallMaple(592.467,-842.535)
@@ -4653,7 +4659,7 @@ function northCourtVerges(){
  for(let [x,z,h,t] of [[320.343,-785.175,9.272,.473],[373.26,-785.031,10.644,.323]]){
   busy.push([x,z,2.243])
   treeCount++
-  soft(x,z,4.159,3.917,0,1.362)
+  const growth=crownRoot(x,z,2.14,t)
   B(x,z,.006,.293,.296,1.046,0xe8e7df,stone)
   B(x,z,1.051,.264,.257,h*.673,0x594635)
   B(x,z,h*.723,.137,.167,h*.201,0x66503d)
@@ -4667,6 +4673,7 @@ function northCourtVerges(){
   B(x,z,h*.451,1.916,1.961,h*.274,0xe4e8db,leaf,t)
   B(x,z,h*.701,1.625,1.784,h*.201,0xf4f4e9,leaf,t+.041)
   B(x,z,h*.829,1.215,1.246,h*.139,0xfaf8f1,leaf,t-.023)
+  crownTips(growth)
  }
  // 知行楼西望的照片中，最西篮板外还有一根白色双球灯柱。
  at(303.471,-782.528,.06,()=>{

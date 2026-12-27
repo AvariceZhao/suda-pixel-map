@@ -5044,8 +5044,8 @@ function westCourtTrees(){
  const old=seed
  function tall(x,z,h,r,f,lean=0){
   const t=(x+z)*.445,g=min(.521,h*.026)
+  const growth=crownRoot(x,z,r,.627)
   cover(x,z,g+.338,g+.338,0,.19)
-  soft(x,z,2.087*r,1.826*r,0,1.139)
   soft(x,z,g*2.461,g*2.743,0,1.076)
   const yy=h*.326
   B(x,z,0,g,g,1.382,0xdad7c4)
@@ -5063,6 +5063,7 @@ function westCourtTrees(){
     if((m+k)%2===1)B(cx+1.201*dx,cz+1.198*dz,high+.091*h,j*.569,j*.66,h*.076,0xf7f6e1,65,f+.061,a*.32)
    }
   }
+  crownTips(growth)
  }
  tall(-188.683,-229.327,20.913,2.283,.38,.625)
  tall(-175.807,-229.683,15.682,2.897,.623,.287)
@@ -5369,17 +5370,20 @@ function boYuanBlossoms(){
  reserve(57.83,-326.438,5.81,5.185)
  rect(57.419,-326.631,7.79,4.214,'#78954a',0,.36)
  at(58.528,-326.596,0,()=>{
+  const growth=crownRoot(.26,0,2.833,.667)
   B(0,0,0,.565,.559,3.81,0x604636)
-  soft(.26,0,5.266,4.114)
   for(let j=0;j<6;j++){
    let a=j*2.253,dx=sin(a)*1.71,dz=cos(a)*1.52,y=3.68+(j*7%5)*.681
    overheadBar(0,0,1.864,dx,dz,y,.219,0x6c4a32)
+   const start=boxes.length
+   twigFork(dx,dz,y,H-a,.923,.084,true)
    B(dx,dz,y-.228,2.37,2.059,1.236,0xe7e9d8,leaf,.634)
    for(let k=-1;k<=1;k++){
     let u=dx+.96*k,v=dz+.731*cos(a+k),b=y+(k===0?1.08:.566)
     B(u,v,b,1.225,1.224,.92,0xffffff,leaf,j%3?.617:.881)
     B(u+.564,v+.438,b-.13,.614,.749,.71,0xfff7f7,leaf,.594)
    }
+   crownTips(growth,start,[dx,dz,y])
   }
   for(let j=-1;j<=1;j++)bush(j*1.517,-1.21,1.741)
  })
@@ -18974,13 +18978,13 @@ function cherryHill(){
   const t=(j*3+1)/13,x=34.06-t*12.05,z=k*4.487+(j%2)*.842
   at(x,z,0,()=>{
    let h=5.686+((k+5)*13+j*3)%7*.326
-   tree(0,0,h,(k+j)%3?.842:.638)
+   tree(0,0,h,(k+j)%3?.842:.638,{blossom:true})
    B(0,0,0,.555,.555,1.071,0xe7dfcf)
   },.412*(2+j*3)-.045)
  }
  for(let j=0;j<8;j++){
   const x=-29.485+j*8.193+(j>3?1.25:-1.453)+(j===4?2.201:j===3?-1.451:0)
-  tree(x,24.635,8.043+j%3*.281,j%2?.622:.733)
+  tree(x,24.635,8.043+j%3*.281,j%2?.622:.733,{blossom:true})
   B(x,24.635,0,.611,.611,1.222,0xe8e5d6)
  }
  for(let s of duo){
@@ -19322,7 +19326,7 @@ function overseasLawn(){
   const bark=0x694e3c,c=.178+.381*(1+cos(i*6.809))
   treeCount++
   busy.push([x,z,radius*.697])
-  soft(x,z,radius*1.92,radius*1.747,0,1.139)
+  const growth=crownRoot(x,z,radius,c)
   B(x,z,.012,.421,.487,h*.443,bark)
   B(x-.027,z+.055,.021,.589,.574,.598,bark)
   B(x-.016,z+.042,.467,.494,.534,.586,0x694733)
@@ -19346,6 +19350,7 @@ function overseasLawn(){
   B(x-.047,z,h*.681,radius*1.178,radius*1.051,h*.214,0xcfdabd,65,c)
   B(x+.154,z+.073,h*.758,radius*1.261,radius*.874,h*.166,0xdadad5,65,c-.069,.527)
   B(x-.187,z+.041,h*.895,radius*.726,radius*.634,h*.112,0xeaf2d9,65,c,.628)
+  crownTips(growth)
  }
 }
 
@@ -19684,9 +19689,11 @@ function fangtaPorch(){
  limb([[-5.128,20.334,6.061],[-4.359,20.736,6.64],[-3.175,20.724,7.344],[-1.213,20.539,7.19],[.281,20.598,6.52]],.151)
  for(let [x,z,y,r] of [[-11.399,20.922,5.847,3.894],[-8.639,22.46,6.206,3.194],[-7.824,21.766,6.993,3.24],[-4.111,20.685,6.992,2.873],[-2.272,20.229,6.701,2.841],[-1.075,20.099,6.187,2.514],[.417,20.656,5.82,1.92],[-3.47,21.832,6.367,2.765],[-6.298,20.336,6.126,2.86],[-8.499,19.472,5.775,2.966]])crown(x,z,y,r)
  function crown(x,z,y,r){
+  const growth=crownRoot(x,z,r*.49,.56)
   B(x,z,y,r,r*.82,r*.57,0xc6d8ab,56,.411)
   B(x+.12,z-.293,y+r*.479,r*.826,r*.678,r*.35,0xc9dbb7,56,.416)
   B(x+r*.35,z+r*.238,y-.26,r*.591,r*.579,r*.433,0xb3c9a5,56,.402)
+  crownTips(growth,growth.start,[x,z,y])
  }
  const st=5.757
  B(st,20.61,.178,.26,.28,2.616,0x605143)
@@ -20987,6 +20994,7 @@ function westStreetPlan(){
 
 function shiziPlane(x,z,h,p,ang=0){
  // 十梓街的悬铃木。树干下半截涂白，枝杈从车道上空伸出去。
+ const growth=crownRoot(x,z,h*.349,p)
  at(x,z,ang,()=>{
   const g=h*.084,a=0x827363
   cover(0,0,1.52,1.46,0,.487)
@@ -21001,17 +21009,26 @@ function shiziPlane(x,z,h,p,ang=0){
    B(t*.107,t*g*.484,1.36,.328,.11,.43,0xc4bdaa)
    B(t*g*.46,-t*.15,2.06,.102,.271,.43,0x9e8b75)
    let d=.37+.027*t
+   const twigs=boxes.length
+   const end=[t*h*.24,t*h*d*.24,h*.639]
+   twigFork(...end,t===1?.516:3.462,h*.151,.113,true)
+   overheadBar(t*h*.164,t*h*.083,h*.433,t*h*.184,-t*h*.149,h*.603,g*.276,0x7b6048)
+   twigFork(t*h*.184,-t*h*.149,h*.603,-t*H,h*.157,.131,true)
    overheadBar(0,0,h*.245,t*h*.164,t*h*.083,h*.433,g*.576,0x796b5c)
    overheadBar(t*h*.164,t*h*.083,h*.433,t*h*.24,t*h*d*.24,h*.639,g*.411,0x887563)
    B(t*h*.204,t*h*.065,h*d,h*.343,h*.383,h*.312,t===1?0xf4f4dd:0xd9dbc9,leaf,p)
    B(t*h*.176,t*h*.061,h*(d+.118),h*.427,h*.434,h*.156,0xf4f5e8,leaf,p)
    B(t*h*.158,-t*h*.111,h*(d+.149),h*.292,h*.326,h*.27,0xf6f7e4,leaf,p)
+   crownTips(growth,twigs,[t*h*.204,t*h*.065,h*.54])
   }
+  overheadBar(0,0,h*.276,.235,-.077,h*.687,g*.476,0x816556)
+  twigFork(.235,-.077,h*.687,.295*h,h*.197,.185,true)
+  const tip=boxes.length
   B(0,0,h*.496,h*.509,h*.636,h*.247,0xe9ebda,leaf,p)
   B(0,-.249,h*.678,h*.617,h*.541,h*.167,0xfffbec,leaf,p)
   B(0,.178,h*.818,h*.417,h*.374,h*.098,0xfffff0,leaf,p)
   B(-.631,.275,h*.889,h*.237,h*.254,h*.073,0xfffceb,leaf,p)
-  soft(0,0,h*.716,h*.66,0,1.632)
+  crownTips(growth,tip,[0,0,h*.701])
  })
 }
 
@@ -21175,6 +21192,7 @@ function westStreetRow(x,z,a,w,d,n,clay,paint,order=0){
 // 十梓街的悬铃木。主干在车顶以上分成数杈，侧枝从两边的人行道伸向街心。
 function shiziAvenuePlane(x,z,h,p,ang=0){
  let variant=x*.737+z*.382,side=z<-110?1:-1
+ const growth=crownRoot(x,z,h*.344,p)
  at(x,z,ang,()=>{
   let g=h*(.038+.004*sin(variant)),base=0x786853,bark=0x685547
   cover(0,0,1.435,1.368,0,.443)
@@ -21200,6 +21218,7 @@ function shiziAvenuePlane(x,z,h,p,ang=0){
    B(a*.28,d*.713+s*g*.454,1.784,g*.456,.118,.216,0x9f8b75)
   }
   function leafy(u,v,y,r,j,tone){
+   const start=boxes.length
    let b=variant+.683*j,k=65
    function bunch(i,m,n,w,l,q,color,turn){
     B(u+i*r,v+m*r,y+n*r,w*r,l*r,q*r,tint(color,tone),k,p+.024*sin(j+turn)+.008*i,b+turn)
@@ -21213,6 +21232,7 @@ function shiziAvenuePlane(x,z,h,p,ang=0){
     if(x>-166||q%2)
      bunch(.85*cos(m+.274),.861*sin(m+.274),-.164+.179*sin(5*b+q),.498,.649,.677,0xf2f8e1,.484+q)
    }
+   crownTips(growth,start,[u,v,y])
   }
   let forks=[[-.328,.109,.613],[-.166,.431,.643],[.094,.529,.653],[.298,.208,.577],[.071,-.015,.827],[.346,.443,.785],[-.323,.348,.832]]
   if(x<-167)forks=forks.slice(0,5)
@@ -21228,9 +21248,12 @@ function shiziAvenuePlane(x,z,h,p,ang=0){
    let e=u+.93*r*cos(variant+j),f=v-.814*r*sin(variant+j)
    overheadBar(m,n,q,e,f,y-.356*r,g*.173,0x5e4f41)
    leafy(u,v,y,r,j,.873+.029*j)
+   twigFork(u,v,y,atan2(v-n,u-m),r*.826,g*.153,true)
+   twigFork(e,f,y-.356*r,atan2(f-n,e-m),r*.548,g*.099)
+   const spur=boxes.length
    B(e,f,y-.614*r,r*.779,r*.793,r*.751,0xd8debf,65,p+.03,j*.29)
+   crownTips(growth,spur,[e,f,y-.356*r],true)
   }
-  soft(0,side*h*.267*openSky,h*.778*spread,h*(.349+.321*openSky),0,1.267)
  })
 }
 
@@ -22010,11 +22033,13 @@ function alumniGateBooth(){
 // Above the alumni gate the trees frame the view across the avenue.
 // Forks are in world space. Place the clumps on the tips, with open sky between the limbs.
 function alumniPlane(x,z,h,r,variant,hue,spread,leanZ,wet=false){
+ const growth=wet?null:crownRoot(x,z,r,hue)
  const bark=0x625142,light=0x786249,a=variant*1.665,d=Math.sign(x)
  const height=h*.314,w=h*.029,tx=x-.294*d,tz=z-.324*sin(a)
  const root=[x,z,1.25],fork=[tx,tz,height]
  function limb(v,t,g,c=bark){overheadBar(...v,...t,g,c)}
  function tuft(x,z,y,s,j,dir,top){
+  const start=boxes.length
   const u=s*cos(dir),v=s*sin(dir),k=wet?64:65
   const t=hue+.035*sin(7.216*j+a)+.049*top
   let col=wet?0x488542:0xd4dec5
@@ -22033,6 +22058,10 @@ function alumniPlane(x,z,h,r,variant,hue,spread,leanZ,wet=false){
   if(j%3){
    spray(.537,.836,-.479,.54,.541,.319,.921,.639)
    spray(-.113,-.937,.265,.641,.573,.477,1.053,.194)
+  }
+  if(growth){
+   twigFork(x,z,y,dir,s*.796,.054+s*.034,true)
+   crownTips(growth,start,[x,z,y],s<1.142)
   }
  }
  B(x,z,.016,w*1.46,w*1.346,.309,0xb3ab92)
@@ -22070,7 +22099,7 @@ function alumniPlane(x,z,h,r,variant,hue,spread,leanZ,wet=false){
    tuft(...u,.218*r,6+i,a+i*.69,.441)
   }
  }
- treeCount++;soft(x,z,r*1.325,r*1.134,.11,.865);soft(x,z,w*2.141,w*2.013,0,.817)
+ treeCount++;if(wet)soft(x,z,r*1.325,r*1.134,.11,.865);soft(x,z,w*2.141,w*2.013,0,.817)
  busy.push([x,z,r*.574])
 }
 function alumniAvenue(){
@@ -22131,6 +22160,7 @@ function alumniAvenue(){
 function clineCourt(){
  function lawnTree(x,z,i,h,r,big=false){
   const c=big?.557:.461,a=i*1.733,d=.27*(big?1.336:1)
+  const growth=crownRoot(x,z,r,.546)
   const tx=x+.173*sin(a),tz=z+.213*cos(a)
   B(x,z,.019,d*1.618,d*1.496,.245,0x927e69)
   B(x,z,.229,d*1.095,d*1.066,1.157,0xe2decd)
@@ -22147,6 +22177,7 @@ function clineCourt(){
     const cx=x1+cos(p)*r*.319,cz=z1+sin(p)*r*.262
     const y=y1+(k-1)*r*.302
     overheadBar(xm,zm,y1-.55,cx,cz,y,.076,0x584637)
+    twigFork(cx,cz,y,p,R*.62,.054)
     const v=i%2?.396:.288
     B(cx,cz,y-.513*R,1.637*R,1.42*R,1.114*R,0xc9d0b4,65,v+.039*j,p)
     B(cx+.12*R,cz,y+.473*R,1.239*R,1.264*R,.767*R,0xe7eccc,65,v+.026*j,p+.44)
@@ -22162,7 +22193,7 @@ function clineCourt(){
     }
    }
   }
-  soft(x,z,r*1.81,r*1.684,.037,.931);soft(x,z,d*3.351,d*3.289,.185,1.03)
+  soft(x,z,d*3.351,d*3.289,.185,1.03)
   if(i===1||i===4){
    let d=Math.sign(x)
    for(let j=0;j<3;j++){
@@ -22176,6 +22207,7 @@ function clineCourt(){
     }
    }
   }
+  crownTips(growth)
   let [u,v]=dot(x,z);busy.push([u,v,r*.418]);treeCount++
  }
  // Trees along the grass follow the curb. The northernmost covers the outer stair.
@@ -22890,6 +22922,7 @@ function westLanePlanting(){
  seed=72330271
  function narrowTree(x,z,h,u,w,s){
   at(x,z,0,()=>{
+   const growth=crownRoot(0,0,w*.57,.592)
    cover(0,0,1.173,1.394)
    let trunk=.024*h,base=[0,0,.317],lean=cos(x+z)*.27
    B(0,0,.012,1.035,1.263,.125,0x675742,stone)
@@ -22916,7 +22949,7 @@ function westLanePlanting(){
     }
    }
    B(.041,.12,h*.926,w*.154,w*.16,h*.094,0xeaeedc,65,u+.052)
-   soft(0,0,w*1.4,w*1.62,0,.921)
+   crownTips(growth)
   })
  }
  for(let [x,z,h,u,w] of [[-122.687,-128.467,16.21,.253,4.346],[-122.537,-135.163,14.152,.318,4.13],[-122.726,-142.429,15.472,.247,4.18],[-122.419,-149.5,13.731,.381,4.36],[-133.847,-140.517,11.312,.344,4.11],[-133.451,-152.043,12.554,.438,4.63]])narrowTree(x,z,h,u,w,.313*z)

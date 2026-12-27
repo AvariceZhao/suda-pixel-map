@@ -5,7 +5,7 @@ let walkState=null,walkCam=new T.PerspectiveCamera(63,1,.095,720)
 walkCam.layers.enableAll()
 const walkKey=(x,z)=>floor(x/14)+floor(z/14)*4096
 function buildWalkWorld(arr){
- let tiles=new Map(),cutouts=[],cells=new Map(),bridgePart=by.bridge?.num||-1
+ let canopies=new Map(),tiles=new Map(),cutouts=[],cells=new Map(),bridgePart=by.bridge?.num||-1
  function addObstacle(o){
   const {x,z,w,d,c,s}=o,sx=w*abs(c)+d*abs(s)+1,sz=w*abs(s)+d*abs(c)+1
   for(let u=floor((x-sx)/14);u<=floor((x+sx)/14);u++)for(let v=floor((z-sz)/14);v<=floor((z+sz)/14);v++){
@@ -62,11 +62,22 @@ function buildWalkWorld(arr){
   let kind=arr[i+7],n=arr[i+10]
   const seasonal=kind>=37&&kind<=39||kind===57||kind===61||kind===62||kind===67
   let batch=kind===35||kind===45||kind===52||kind===53||seasonal?cutouts:tiles.get(key)
+  const bud=current.buds.get(i)
+  if(bud){
+   const tile=floor(x/210)+4096*floor(z/210)
+   if(!canopies.has(tile))canopies.set(tile,{arr:[],buds:[]})
+   const crown=canopies.get(tile)
+   bud.halfWidth=w;bud.halfDepth=d
+   crown.buds.push(bud);batch=crown.arr
+  }
   for(let j=0;j<11;j++)batch.push(arr[i+j])
   if(kind===24||kind===45||seasonal||kind===overheadSteel||kind===solarCollector||cy-h>16||cy+h<.12||w+d<.17)continue
   let a=arr[i+9]
-  addObstacle({x,z,w,d,base:cy-h,top:cy+h,c:cos(a),s:sin(a),kind,n,deck:n===bridgePart})
+  const solid={x,z,w,d,base:cy-h,top:cy+h,c:cos(a),s:sin(a),kind,n,deck:n===bridgePart}
+  if(bud)bud.solid=solid
+  addObstacle(solid)
  }
+ makeCanopies(canopies)
  if(cutouts.length){
   const wire=blocksMesh(cutouts);wire.layers.set(1);world.add(wire)
  }
@@ -124,6 +135,7 @@ function bridgeLevel(x,z,y,normal=null){
  return height
 }
 function inTile(o,x,z,r){
+ if(o.dormant)return false
  let u=x-o.x,v=z-o.z
  let a=abs(o.c*u-o.s*v)-o.w,b=abs(o.s*u+o.c*v)-o.d
  return a<r&&b<r&&(a<=0||b<=0||a*a+b*b<r*r)

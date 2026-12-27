@@ -188,6 +188,7 @@ function pickAt(sx,sy){
  let ox=x+c*u+s*v,oz=z-s*u+c*v,dx=s*cos(e)/sin(e),dz=c*cos(e)/sin(e)
  let top=-Infinity,name=''
  function test(id,o){
+  if(o[8])return
   let [x,z,b,w,d,h,c,s]=o
   let xx=(ox-x)*c-(oz-z)*s,zz=(ox-x)*s+(oz-z)*c,vx=dx*c-dz*s||1e-9,vz=dx*s+dz*c||1e-9
   let h1=(w-xx)/vx,h2=(-w-xx)/vx,k1=(d-zz)/vz,k2=(-d-zz)/vz
