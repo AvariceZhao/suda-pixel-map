@@ -100,8 +100,8 @@ function tree(x,z,h=12,t=-1,o={}){
  const br=green?5:4+(h>11?1:0),dark=tint(a,.84),light=tint(a,1.126)
  const shape=c>=.54&&c<.775?1:c>=.775?2:0
  const bloom=!green&&c>.57&&((g.key>>>22)%4===0||o.blossom)
- const type=bloom?59:65
- const pigment=green?.16+.106*ran():bloom?min(1,(c-.217)/.57):c
+ const type=o.darkLeaf?65:bloom?59:65
+ const pigment=o.darkLeaf?2.43:green?.16+.106*ran():bloom?min(1,(c-.217)/.57):c
  const leafLevel=vary(.953,1.012)
  const crotch=max(min(3.17,h*.457),vary(.327,.413)*h)
  const joint=[x,z,crotch],lead=[x+lean*cos(turn),z+lean*sin(turn),h*.651]

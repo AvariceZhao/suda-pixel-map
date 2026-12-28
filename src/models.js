@@ -377,7 +377,7 @@ function outdoorCourt(x,z,w,d,mode='green',a=0){
  pen.restore()
  at(x,z,a,()=>{
   if(basketball){
-   for(let s of duo)at(0,s*min(e+.372,d/2-.99),s===1?PI:0,()=>mode==='wenxing'&&z>-440?wenxingHoop():dushuHoop(color[3]))
+   for(let s of duo)at(0,s*min(e+.372,d/2-.99),s===1?PI:0,()=>mode==='wenxing'?(z>-440?wenxingHoop():graduateHoop()):dushuHoop(color[3]))
   }else{
    let h=tennis?1.026:2.354
    for(let s of duo)B(s*(b+.487),0,0,.141,.156,h+.269,color[3])

@@ -543,6 +543,7 @@ void main(){
    float rim=abs(n.y)>.5?.99:mix(.865,1.026,st.y);
    vec3 leafColour=k==64.?vec3(1.):foliage(v);
    if(k==65.&&quarter<.5)leafColour=foliage(v*.55+.083);
+   if(k==65.&&v>2.15)leafColour=quarter<.5?vec3(.951,.636,.689):quarter<1.5?vec3(.427,.201,.228):vec3(.708,.246,.142);
    if(k==59.){
     if(quarter<.5)leafColour=mix(vec3(1.,.941,.899),vec3(.981,.67,.767),v*.648);
     else leafColour=foliage(v*.57+.217);
@@ -1065,6 +1066,72 @@ void main(){
    c=mix(mix(vec3(.30,.36,.388),vec3(.984,.992,.999),f),c,.194)*tone;
    c=mix(c,vec3(.903,.942,.948),bar*.88)*(1.-.264*holes);
    sn=ice*(top*.84+.09);
+ }else if(k==78.){
+   // 莘园餐厅。灯膜朝下，云朵、青山和木格栅都沿着实际吊顶分带。
+   vec2 pos=vec2(wp.z+453.,79.-wp.x);
+   if(n.y<-.7&&v<1.5){
+    vec2 a=floor(pos*18.)/18.;
+    if(v<.5){
+     vec2 p=a*vec2(.81,.733);
+     vec2 f=fract(p),g=f*f*(3.-2.*f),b=floor(p);
+     float vapour=mix(mix(hash(b),hash(b+vec2(1.,0.)),g.x),mix(hash(b+vec2(0.,1.)),hash(b+vec2(1.,1.)),g.x),g.y);
+     vapour+=.168*hash(floor(a*4.));
+     c=mix(vec3(.167,.462,.832),vec3(.423,.739,.964),.4+.28*sin(a.x*2.5-a.y*.471));
+     c=mix(c,vec3(.994,.993,.998),.953*smoothstep(.598,.941,vapour));
+    }else{
+     float shore=st.x+.076*sin(pos.y*2.452)+.09*sin(pos.y*.857);
+     float range=shore+.12*sin(pos.y*1.852+.553);
+     float hill=1.-smoothstep(.1,.28,range);
+     float wash=1.-smoothstep(.451,.671,shore);
+     c=mix(vec3(.992,.976,.864),vec3(.65,.811,.964),wash*.88);
+     c=mix(c,vec3(.187,.321,.579),.822*hill+.716*(1.-smoothstep(.003,.094,abs(shore-.448))));
+    }
+   }else if(v>2.5&&n.y<-.6){
+     float x=pos.x*6.53;
+     float fade=1.-smoothstep(.174,.874,fwidth(x));
+     c*=.829+.07*hash(vec2(floor(x),floor(pos.y*.313)))*fade+(.133-.669*joint(x,.093))*fade;
+   }else if(v>1.5&&v<2.5){
+     vec2 p=st-.5;
+     float rib=joint(4.*p.x,.027);
+     c*=1.-.257*rib;
+     float lotus=length((p-vec2(.01,.056))*vec2(1.,1.46));
+     c=mix(c,vec3(.849,.483,.523),.594*(1.-smoothstep(.06,.185,lotus)));
+     c=mix(c,vec3(.487,.684,.418),.692*(1.-smoothstep(.087,.193,length((p+vec2(.23,.103))*vec2(.8,1.4)))));
+   }
+ }else if(k==79.&&n.y>.75){
+   // 粗磨石面与上方灯膜的漫反射。靠墙和桌椅底部加深，避免家具像是悬空。
+   vec2 p=vec2(wp.z+453.,79.-wp.x);
+   vec2 tile=(p+.271)/1.421;
+   float aa=max(fwidth(tile.x),fwidth(tile.y));
+   float grain=(hash(floor(75.*p))-.5)*(1.-smoothstep(.006,.043,aa));
+   float seam=max(joint(tile.x,.007),joint(tile.y,.007));
+   c*=1.+(.033*(hash(floor(tile))-.5)-.173*seam)*(1.-smoothstep(.094,.39,aa))+.152*grain;
+   vec3 r=reflect(normalize(wp-cameraPosition),n);
+   vec2 s=p+vec2(r.z,-r.x)*(4.15/max(.064,r.y));
+   float edge=min(min(14.4-abs(p.x),p.y+10.637),12.3-p.y);
+   float shade=.193*(1.-smoothstep(.06,1.03,edge));
+   if(v<.5){
+    float dx=min(min(abs(p.x+6.789),abs(p.x+1.649)),min(abs(p.x-6.989),abs(p.x-11.818)));
+    float dz=abs(abs(p.y-.588)-3.77);
+    vec2 foot=max(vec2(dx-1.264,dz-2.223),vec2(0.));
+    shade+=.271*(1.-smoothstep(.037,.796,length(foot)))+.179*(1.-smoothstep(.375,1.85,dx))*(1.-smoothstep(1.591,2.888,dz));
+    float glow=(1.-smoothstep(.94,1.876,abs(fract((s.x-.741)/5.083+.5)-.5)*5.083))*(1.-smoothstep(9.4,12.8,abs(s.y)));
+    c=mix(c,vec3(.898,.951,.998),.193*glow);
+   }else{
+    float dx=min(min(abs(p.x+6.961),abs(p.x+1.897)),min(abs(p.x-5.23),abs(p.x-10.812)));
+    float dz=abs(fract((p.y+.117)/4.077+.5)-.5)*4.077;
+    shade+=.352*(1.-smoothstep(.021,.736,length(max(vec2(dx-1.33,dz-1.178),vec2(0.)))))*((1.-smoothstep(8.461,9.52,abs(p.y)))*smoothstep(-6.81,-5.96,p.y));
+   }
+   c*=1.-min(.667,shade);
+ }else if(k==80.&&abs(n.z)>.82){
+   // 木椅背的竖孔。距离增大时并回木色，避免斜看成条纹。
+   float slits=v<.5?5.:4.;
+   vec2 p=vec2((fract(st.x*slits)-.5)/slits,max(0.,abs(st.y-.566)-.234));
+   float fade=1.-smoothstep(.023,.14,fwidth(st.x));
+   float d=length(p);
+   c*=1.-.51*(1.-smoothstep(.026,.047,d))*fade;
+   c*=.973+.037*hash(floor(st*vec2(22.,4.)))*fade;
+   if(d<.021*fade)discard;
  }else if(k==77.){
    // 张弦连廊和弧廊的银色点支幕墙。通过枝叶分布图估计树荫，
    // 明暗随视点、天气和面板折角变化，扣件在远景平滑消隐。
@@ -1249,7 +1316,7 @@ void main(){
  base=mix(base,c*(light*.65+vec3(.39,.38,.36)),water*.71*(1.-night));
  if((k==3.||k==14.||k==15.)&&night<.9)base+=vec3(.017,.046,.065)*(1.-night);
  // Warm-white ceiling strips and bounce light under a roof.
- if(k>=69.&&k<=76.){
+ if((k>=69.&&k<=76.)||k==79.||k==80.){
    float shade=.87+.109*n.y+.057*n.x+.036*n.z;
    vec3 room=c*shade*mix(vec3(1.05,1.026,1.009),vec3(1.025,.941,.827),night);
    base=mix(base,room,.765);
@@ -1278,6 +1345,21 @@ void main(){
    }
    if(water>.1)base+=vec3(.016,.067,.071)*(.7+.36*sin(floor(wp.z)*2.+time));
  }
+ if(k==78.){
+   if(v<2.5)base=c*mix(vec3(1.005,1.032,1.06),vec3(.925,.931,.917),night);
+   else base=mix(base,c*vec3(.887,.836,.731),.67);
+ }
+ #ifdef LANDING
+ if(k==20.&&v==0.&&night>.005){
+   // 本研两片球场各用一对侧灯。亮斑沿灯杆朝向落在边线内，边缘平滑收暗。
+   vec2 court=abs(wp.xz-vec2(32.042,-465.471));
+   if(court.x<19.3&&court.y<18.1){
+    vec2 d=(court-vec2(10.39,8.48))/vec2(10.82,9.88);
+    float flood=(.129+.489*exp(-dot(d,d)))*(1.-smoothstep(15.84,19.3,court.x))*(1.-smoothstep(14.91,18.1,court.y));
+    base+=night*flood*(c*vec3(.798,.734,.557)+vec3(.033,.034,.028));
+   }
+ }
+ #endif
  if(id.x>.5&&preview<.5){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);
    else if(abs(activeID-id.x)<.4)base+=vec3(.027,.017,.004);

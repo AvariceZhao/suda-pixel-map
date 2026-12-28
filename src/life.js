@@ -9,12 +9,8 @@ function lightMap(){
 }
 function lamplights(){
  let tex=lightMap(),lights=[...lamps]
- for(let p of spots){
-  if(p.entry&&p.cat!=='风景'&&p.cat!=='校门'){
-   let x=p.entry[0],z=p.entry[1]
-   for(let s of duo)lights.push([x+s*5,.58,z,7])
-  }
- }
+ // 光源随模型上的灯具定位。地标的寻路坐标可能落在球场或马路中央。
+
  if(!site){
   for(let s of [-1,0,1])lights.push([s*9,3.94,14.5,18],[s*7,1,-102,11])
   lights.push([0,39.95,2,16],[-51,7,48,15],[-46,26,-414,16])
@@ -29,7 +25,7 @@ function lamplights(){
  lamplight=new T.InstancedMesh(new T.PlaneGeometry(),m(),lights.length);halllight=new T.InstancedMesh(new T.PlaneGeometry(),m(),lights.length)
  for(let obj of [lamplight,halllight]){obj.layers.set(1);obj.frustumCulled=false;world.add(obj)}
  lights.forEach(([x,y,z,size=10],i)=>{
-  halllight.setMatrixAt(i,mat4.makeRotationX(-H).scale(V(size*1.69,size*1.69,1)).setPosition(x,.32,z))
+  halllight.setMatrixAt(i,mat4.makeRotationX(-H).scale(V(size*1.69,size*1.69,1)).setPosition(x,.082,z))
  })
  lamplight.userData.list=lights
 }
@@ -87,7 +83,7 @@ function lightUpdate(cam){
  if(!lamplight)return
  lamplight.visible=halllight.visible=k>.03
  if(k<.03)return
- lamplight.material.opacity=.38*k;halllight.material.opacity=.32*k
+ lamplight.material.opacity=.38*k;halllight.material.opacity=(walkState?.19:.287)*k
  lamplight.userData.list.forEach(([x,y,z,size=10],i)=>{
   let m=size*(walkState?.66:clamp((camera.top-camera.bottom)/570,.82,2.1))
   lamplight.setMatrixAt(i,mat4.makeRotationFromQuaternion(cam.quaternion).scale(V(m,m,1)).setPosition(x,y,z))

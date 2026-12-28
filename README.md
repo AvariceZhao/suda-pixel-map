@@ -6,6 +6,21 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从本研球场去莘园食堂
+
+从[本研篮球场](https://avaricezhao.github.io/suda-pixel-map/#tcz/gradCourt/walk)往东，穿过绿篱中间的缺口就能看见两根白柱。[莘园食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/dining/walk)右边的门敞着，直走是取餐台。进门左转，走到尽头再右转，沿楼梯上二楼。
+
+| [天赐庄 · 莘园食堂](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining/3) | [独墅湖 · 一期一食堂](https://avaricezhao.github.io/suda-pixel-map/#dsh/dOne/walk) |
+| --- | --- |
+| ![一楼灯膜下的长桌和木椅](docs/changes/dining-r31-inside.webp) | ![门口的绿牌和彩阶](docs/atlas/dOne_v4.webp) |
+| [阳澄湖 · 后勤楼](https://avaricezhao.github.io/suda-pixel-map/#ych/yLogistics/walk) | [未来 · 四号公寓](https://avaricezhao.github.io/suda-pixel-map/#wl/fFlat4/walk) |
+| ![后勤楼西面的台阶和绿篱](docs/atlas/yLogistics_v5.webp) | ![朝向草坪的白墙和连桥](docs/atlas/fFlat4_v2.webp) |
+
+一楼的灯具和桌椅依据[苏大膳食管理科的照片](https://sdss.suda.edu.cn/60/58/c15296a680024/page.htm)绘制。二楼的档口参照[2026 年改造报道](https://guozw.suzhou.gov.cn/gzw/flmtgz/202609/c4080bee0b114049baf9f0b798dd1d64.shtml)，木格顶和彩灯沿用旧照。楼梯位置、桌椅数量和通道宽度按步行需要估绘。
+
+<details>
+<summary>展开往期路线与四校区预览</summary>
+
 ## 走过北区的空中连廊
 
 从[北区学术报告厅](https://avaricezhao.github.io/suda-pixel-map/#tcz/nHall/walk)的双塔间进门，靠左绕过长凳，沿画墙上二楼，转过平台就能看到连桥。过桥可到[逸扬楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/yiyang/walk)的白色外廊。楼下另有一条穿过桥洞的小路，向北通往[遐思楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/xiasi/walk)。
@@ -213,6 +228,8 @@
 [看 34 秒步行预览](https://avaricezhao.github.io/suda-pixel-map/water-park.mp4) · [从木栈道出发](https://avaricezhao.github.io/suda-pixel-map/#dsh/water/third) · [双亭和汀步](https://avaricezhao.github.io/suda-pixel-map/atlas.html#water/street/2) · [一期球场和取件点](https://avaricezhao.github.io/suda-pixel-map/atlas.html#dNorthBall/street/4)
 
 沿西岸的铁链栏杆往南，转上木桥。走到小岛后向右看，石板一直铺到两座木亭前。直走过第二段桥，能接上东岸的红色跑道。桥长和岸线按手绘图比例缩短。
+
+</details>
 
 ## 四个校区
 
