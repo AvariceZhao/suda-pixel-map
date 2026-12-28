@@ -19,7 +19,7 @@ const moods=[
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
  shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
- groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
+ groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},moatView:{value:null},moatBanksMap:{value:null},moatProj:{value:new T.Matrix4()},moatPixel:{value:new T.Vector2()},moatSkiff:{value:new T.Vector4(-999,-999,0,1)},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -82,6 +82,7 @@ function paint(){
  if(flat){flatPaint();return}
  uni.time.value=stepTime;let cam=walkState?walkCam:camera
  uni.roaming.value=walkState?1:0;lightUpdate(cam)
+ drawMoatView(cam)
  renderer.setRenderTarget(rt);renderer.render(world,cam)
  const u=post.material.uniforms
  u.perspective.value=walkState?1:0
@@ -131,6 +132,7 @@ uniform float shadowSlope;
 uniform vec3 practiceRoom;
 uniform vec4 practiceMotion;
 uniform sampler2D tLand;
+uniform vec2 moatPixel;
 uniform sampler2D tLetters;
 uniform mat4 depthMatrix;
 uniform vec3 hazeCol;
@@ -220,6 +222,124 @@ void woodSurface(inout vec3 c,vec2 uv,bool allow,float water){
    }
 }
 #ifdef LANDING
+uniform sampler2D moatView,moatBanksMap;
+uniform mat4 moatProj;
+uniform vec4 moatSkiff;
+
+// 一条反射光线先与按当前视线选择的岸相交，再用交点的纵坐标修正河湾位置。
+float moatRange(vec2 p,vec2 ray){
+ vec2 side=texture2D(moatBanksMap,vec2((p.y+688.)*.00125,.5)).rg;
+ float x=ray.x>0.?180.+63.75*side.g:132.+42.5*side.r;
+ return max(.01,min(abs(x-p.x)/max(.001,abs(ray.x)),(ray.y>0.?131.-p.y:687.+p.y)/max(.001,abs(ray.y))));
+}
+vec4 moatSee(vec3 q){
+ vec4 v=moatProj*vec4(q,1.);
+ vec2 uv=v.xy/max(.0001,v.w)*vec2(.435,.354)+.5;
+ float inside=step(.0001,v.w)*step(max(abs(uv.x-.5),abs(uv.y-.5)),.498);
+ return texture2D(moatView,uv)*inside;
+}
+// 水对空气的折射率取 1.333。波面以厘米量级起伏，只求坡度，不推动河岸的几何。
+vec3 moatSurface(vec3 c){
+ vec3 p=vec3(wp.x,0.,wp.z);
+ vec3 eye=normalize(mix(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),cameraPosition-p,roaming));
+ float mu=clamp(eye.y,.0004,1.);
+ vec2 axis=-eye.xz/max(.00001,length(eye.xz));
+ vec2 crossway=vec2(-axis.y,axis.x);
+ float t=time*.934;
+ float pitch=length(fwidth(p.xz));
+ vec2 g=p.xz;
+ float rippleAA=1.-smoothstep(.48,1.78,pitch);
+ float first=cos(dot(g,vec2(2.69,1.083))-5.321*t+.46*sin(.746*g.y-.79*t));
+ float second=cos(dot(g,vec2(-1.342,4.345))-6.656*t);
+ float shortWave=cos(dot(g,vec2(8.965,-2.261))-9.505*t)*(1.-smoothstep(.084,.43,pitch));
+ vec2 slope=vec2(.0102,.0041)*first+vec2(-.0038,.0123)*second+vec2(.0126,-.0032)*shortWave;
+ float wave=(first*.36+.34*second)*rippleAA+.30*shortWave;
+ float capillary=cos(dot(g,vec2(12.15,5.947))-11.492*t)*(1.-smoothstep(.055,.282,pitch));
+ slope=slope*rippleAA+vec2(.0075,.0037)*capillary;
+ // 固定在河面上的小波。镜头转动时，波峰不会跟着视野重排。
+ vec2 cells=floor(g*vec2(7.47,1.935));
+ float a=mix(.5,hash(cells),.35+.65*rippleAA);
+ float b=mix(.5,hash(floor(g*vec2(2.435,11.15))),.35+.65*rippleAA);
+ float fine=1.-smoothstep(.08,.82,pitch);
+ float flicker=sin(t*2.183+6.283*a+2.916*b);
+ float ripple=.57*wave+.43*flicker;
+ slope+=vec2((a-.5)*.036+.016*flicker,(b-.5)*.026+.008*ripple)*(.34+.66*fine);
+ slope*=1.+.55*wet;
+ float range=moatRange(g,axis);
+ vec2 bank=texture2D(moatBanksMap,vec2((g.y+axis.y*range+688.)*.00125,.5)).rg;
+ float wall=axis.x>0.?180.+63.75*bank.g:132.+42.5*bank.r;
+ range=max(.05,min(max(abs(wall-g.x)/max(.0001,abs(axis.x)),.08),(axis.y>0.?131.-g.y:687.+g.y)/max(.001,abs(axis.y))));
+ float sigma=.046+.024*wet;
+ // 对沿观察方向的高斯坡度做重要性采样。只积分岸边可能有窗和灯的高度，
+ // 同时根据浪面斜率估计横向偏折。正视、擦过水面或登桥看，采到的光源会不同。
+ vec3 light=vec3(0.);
+ float shadow=0.;
+ float horizon=sqrt(max(.0,1.-mu*mu));
+ float sigma2=sigma*sigma;
+ float seeEye=2./(mu+sqrt(mu*mu+2.*sigma2));
+ float mean=dot(slope,axis),across=dot(slope,crossway);
+ // 只保留均值两侧约三个标准差内的坡度，近岸与高处俯瞰时不会把采样浪费在天空上。
+ float peak=asin(mu)-2.*mean;
+ float low=max(.0,peak-6.28*sigma),high=min(atan(11.8,range),peak+6.28*sigma);
+ if(high>low){
+  float delta=(high-low)*.125;
+  vec2 segment=vec2(cos(delta),sin(delta));
+  float start=low+delta*clamp(.5+.414*(a-.5)+.162*ripple,.05,.95);
+  vec2 ray=vec2(cos(start),sin(start));
+  float stepWeight=delta*seeEye*.19947114/sigma;
+  for(int j=0;j<8;j++){
+   // 视线与入射光的角平分线就是能反射该光源的微面法线。
+   float h=(ray.x-horizon)/(mu+ray.y);
+   float tilt=1.+h*h;
+   float cosI=max(.0,(mu-h*horizon)*inversesqrt(tilt));
+   float u=(h-mean)/sigma;
+   float smith=2.*ray.y/(ray.y+sqrt(ray.y*ray.y+2.*sigma2));
+   float w=stepWeight*max(.0,mu-h*horizon)*smith*exp(-.5*u*u)*tilt;
+   float acrossSlope=across+sigma*(fract(b+float(j)*.618034)-.5)*3.3;
+   float path=range/max(.01,ray.x);
+   vec2 q=g+axis*range+crossway*(2.*cosI*acrossSlope*path);
+   vec4 sampleLight=moatSee(vec3(q.x,-ray.y*path,q.y));
+   float f=1.-cosI;
+   float fres=.02037+.97963*f*f*f*f*f;
+   light+=sampleLight.rgb*(w*fres);
+   shadow+=w*sampleLight.a;
+   ray=mat2(segment,vec2(-segment.y,segment.x))*ray;
+  }
+ }
+ float sky=.02037+.97963*pow(1.-mu,5.);
+ shadow=clamp(shadow,0.,1.);
+
+ vec3 daylight=c*vec3(.867,.93,.932)+vec3(.04,.052,.067)*(.23+.723*ripple);
+ daylight=mix(daylight,vec3(1.-shadow)*vec3(.534,.704,.812)+c*.216,sky*.593);
+ float glimmer=smoothstep(.47,.8,.36*shortWave+.38*capillary+.26*ripple);
+ daylight+=vec3(.14,.12,.094)*glimmer*roaming;
+ vec3 water=mix(vec3(.019,.043,.083),vec3(.089,.153,.209),.251+.431*sky+.136*ripple+.112*shortWave);
+ water*=1.-.409*shadow;
+ float energy=8.81*exp(-.0023*range);
+ vec3 exposed=1.-exp(-light*energy);
+ water+=sqrt(max(vec3(0.),exposed))*vec3(.972,.867,.689);
+ // 游船沿河心缓行。水纹用船的局部坐标，船身转向时和前进方向保持一致。
+ vec2 skiffDelta=wp.xz-moatSkiff.xy;
+ if(dot(skiffDelta,skiffDelta)<2048.){
+   vec2 p=vec2(dot(skiffDelta,vec2(moatSkiff.w,-moatSkiff.z)),dot(skiffDelta,moatSkiff.zw));
+   float side=abs(p.x);
+   float aft=10.32-p.y;
+   float ridge=abs(side-(1.31+aft*.195)+.11*ripple);
+   float wake=(1.-smoothstep(.16,.612+.062*max(.0,aft),ridge))*smoothstep(.0,5.3,aft)*(1.-smoothstep(6.,49.,aft));
+   float foam=wake*(.59+.18*cos(1.63*aft-2.35*t)+.26*flicker);
+   float stern=exp(-.199*side*side)*smoothstep(9.,13.,-p.y)*(1.-smoothstep(13.,33.,-p.y));
+   foam+=stern*(.43+.238*wave+.229*shortWave);
+   daylight=mix(daylight,vec3(.72,.934,.945),foam*.62);
+   water+=vec3(.17,.239,.292)*foam;
+   float glass=1.-smoothstep(.33,.835,abs(fract((p.y+ripple*.61)/1.763+.5)-.5)*1.81);
+   float sideLight=exp(-.293*pow(abs(side-3.14-.285*wave),2.))*(1.-smoothstep(3.57,6.54,abs(p.y)));
+   water+=vec3(.957,.563,.092)*(.32+.295*glass+.291*flicker+.081*wave)*sideLight;
+ }
+
+ return mix(daylight,water,night);
+}
+
+
 uniform highp sampler2D tCourt;
 float sportStroke(float d,float r,float width){
  float aa=max(.0005,width);
@@ -477,7 +597,10 @@ void main(){
      water=1.;vec2 w=floor(wp.xz*vec2(.4,.68));
      float q=hash(vec2(floor((w.x+floor(w.y*.8))/4.),w.y));
      c+=vec3(.042,.056,.045)*(q-.44);
-     if(q>.945)c+=vec3(.33,.23,.16)*(.5+.5*sin(time*1.57+q*381.+w.y));
+     if(q>.945){
+       float strength=moatPixel.x>0.&&wp.x>136.&&wp.x<237.&&wp.z> -687.&&wp.z<131.?1.-.945*roaming:1.;
+       c+=vec3(.33,.23,.16)*(.5+.5*sin(time*1.57+q*381.+w.y))*strength;
+     }
      // 法学院弧廊的两列石柱。在水面沿反射方向找到柱心所在圆弧，
      // 再看交点是否落在柱身的高度和宽度内。仅处理此处池面。
      if(v==0.&&wp.x>30.&&wp.x<57.5&&wp.z>181.&&wp.z<207.5){
@@ -1350,6 +1473,10 @@ void main(){
    else base=mix(base,c*vec3(.887,.836,.731),.67);
  }
  #ifdef LANDING
+ if(water>.5&&k==20.&&v==0.&&moatPixel.x>0.&&wp.x>136.&&wp.x<237.&&wp.z> -687.&&wp.z<131.){
+   float blend=smoothstep(-687.,-659.,wp.z)*(1.-smoothstep(86.,131.,wp.z));
+   base=mix(base,moatSurface(base),blend);
+ }
  if(k==20.&&v==0.&&night>.005){
    // 本研两片球场各用一对侧灯。亮斑沿灯杆朝向落在边线内，边缘平滑收暗。
    vec2 court=abs(wp.xz-vec2(32.042,-465.471));
@@ -1360,6 +1487,22 @@ void main(){
    }
  }
  #endif
+ if(k==82.){
+   vec3 hue=v<0.?vec3(.218,.656,1.):mix(vec3(1.21,.713,.309),vec3(1.29,1.134,.838),v);
+   base=mix(base,hue,night);
+ }
+ if(k==83.){
+   vec2 pane=st*vec2(max(1.,floor(panelSize.x*1.275+.4)),1.);
+   float frame=max(joint(pane.x,.048),joint(st.y-.789,.022));
+   float sheer=.5+.3*sin(10.*st.y+wp.z*3.)+.2*sin(19.*st.y+wp.x);
+   float paneShade=hash(vec2(floor(pane.x),floor(v*511.)));
+   float lit=(.09+.91*smoothstep(.065,.792,v))*(.559+.19*sheer+.214*st.y)*(.76+.262*paneShade);
+   float drape=smoothstep(.352,.481,abs(fract(pane.x)-.5));
+   lit*=1.-.245*drape;
+   vec3 shop=vec3(1.,.47+.412*v,.12+.475*v)*lit*1.391;
+   base=mix(base,shop,night);
+   base=mix(base,vec3(.221,.144,.092)*(.984-.412*night),.826*frame);
+ }
  if(id.x>.5&&preview<.5){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);
    else if(abs(activeID-id.x)<.4)base+=vec3(.027,.017,.004);
@@ -1367,7 +1510,16 @@ void main(){
  if(roaming>.5){
    float dist=distance(cameraPosition,wp);
    float mist=1.-exp(-dist*(.00161+.029*haze));
-   mist=max(mist,smoothstep(275.,550.,dist));
+   // 站在东吴桥上能望见相门桥。让灯带穿过薄雾，浓雾仍会收掉远岸。
+   float channel=step(113.,cameraPosition.x)*step(cameraPosition.x,241.)*step(-686.,cameraPosition.z)*step(cameraPosition.z,131.)
+        *smoothstep(111.,138.,wp.x)*(1.-smoothstep(253.,272.,wp.x))*(1.-smoothstep(87.,115.,wp.z));
+   channel*=step(0.,moatPixel.x-.0000001);
+   mist=mix(max(mist,smoothstep(275.,550.,dist)),max(mist,smoothstep(671.,822.,dist)),channel);
+   if(k==82.||k==83.||water>.1){
+     float scatter=1.-smoothstep(.004,.235,haze);
+     float reduction=k==82.&&v<0.?.86:water>.1?.38:.57;
+     mist*=1.-reduction*channel*scatter*night;
+   }
    base=mix(base,hazeCol,mist*.97);
  }else if(haze>.01)base=mix(base,hazeCol,haze*(.64+smoothstep(.3,.6,gl_FragCoord.z)*.64));
  gl_FragColor=vec4(base,1.);
@@ -1378,7 +1530,7 @@ uniform sampler2D buf,depth;
 uniform vec2 invSize;
 uniform float unit,bloom,ao,perspective;
 float linearZ(float v){
- return perspective>.5?.095/(1.-v*(1.-.095/720.)):3400.*v;
+ return perspective>.5?.095/(1.-v*(1.-.095/840.)):3400.*v;
 }
 float occ(vec2 uv,float z,float r){
  float d=z-linearZ(textureLod(depth,uv,0.).x);
@@ -1420,3 +1572,123 @@ void main(){
  }
  gl_FragColor=vec4(a,c.a);
 }`
+
+
+// 外城河的倒影只投两岸实景。筛选一次灯、屋面和主要体块，不在每帧重画四十多万方块。
+// 关于水面的镜像由顶点阶段完成；亮窗使用实体窗格的朝向、尺寸和亮灯条件。
+function makeMoatView(arr){
+ if(!current.moatOutline)return
+ const copy=[]
+ for(let i=0;i<arr.length;i+=11){
+  const x=arr[i],z=arr[i+1],y=arr[i+2],w=arr[i+3],d=arr[i+4],h=arr[i+5],k=arr[i+7]
+  if(x<99||x>271||z< -686||z>107||y+h*.5<.135)continue
+  if(k===52||k===35||k===45||k===24||k===57||k===61||k===67||k===dormantTwig)continue
+  const light=k===4||k===82||k===83
+  if(!light&&(max(w,d)*h<1.74&&w*d<4.21||k===1||k===56||k===59))continue
+  if(!light&&x<shoreX(moatWest,z)-26&&max(w,d)<9)continue
+  for(let j=0;j<11;j++)copy.push(arr[i+j])
+ }
+ const material=new T.ShaderMaterial({
+  uniforms:{quarter:uni.quarter,ice:uni.ice},side:T.BackSide,
+  vertexShader:moatVS,fragmentShader:moatFS
+ })
+ const mirror=new T.Scene(),mesh=blocksMesh(copy,material)
+ if(!mesh){material.dispose();return}
+ mesh.layers.set(1);mirror.add(mesh)
+ current.moatView={
+  mirror,mesh,box:new T.Box3(V(135,-1,-689),V(238,.5,133)),frustum:new T.Frustum(),
+  proj:new T.Matrix4(),last:new T.Matrix4(),target:null,season:-1
+ }
+}
+function releaseMoatView(){
+ const r=current?.moatView
+ if(r){r.target?.dispose();r.mesh.geometry.dispose();r.mesh.material.dispose();r.mesh.dispose()}
+ uni.moatView.value=null
+ uni.moatPixel.value.set(0,0)
+}
+function drawMoatView(cam){
+ const r=current.moatView
+ if(!r)return
+ cam.updateMatrixWorld()
+ r.proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+ r.frustum.setFromProjectionMatrix(r.proj)
+ if(!r.frustum.intersectsBox(r.box)){
+  uni.moatPixel.value.set(0,0)
+  return
+ }
+ const scale=min(.93,(mobile?751:1344)/max(rt.width,rt.height))
+ const w=max(1,round(rt.width*scale)),h=max(1,round(rt.height*scale))
+ if(!r.target){
+  r.target=new T.WebGLRenderTarget(w,h,{magFilter:T.LinearFilter,minFilter:T.LinearFilter})
+ }else if(r.target.width!==w||r.target.height!==h){
+  r.target.setSize(w,h);r.lastW=0
+ }
+ uni.moatPixel.value.set(1/rt.width,1/rt.height)
+ uni.moatView.value=r.target.texture
+ uni.moatProj.value.copy(r.proj)
+ // 静止时只更新波面。灯光强度在水面着色时混合，切换时间也能复用同一帧。
+ if(r.lastW===rt.width&&r.lastH===rt.height&&r.last.equals(r.proj)&&r.season===season&&r.ice===uni.ice.value)return
+ r.lastW=rt.width;r.lastH=rt.height
+ r.last.copy(r.proj);r.season=season;r.ice=uni.ice.value
+ renderer.setRenderTarget(r.target)
+ renderer.render(r.mirror,cam)
+}
+const moatVS=`
+attribute vec4 tone;
+attribute vec2 code;
+flat out vec4 tint;
+flat out float variance;
+varying float y0,normalUp;
+void main(){
+ vec4 p=instanceMatrix*vec4(position,1.);
+
+ tint=tone;variance=code.y;
+ normalUp=abs(normal.y);
+ y0=p.y;
+ // 把真实几何关于水面翻转，额外保留视野边缘以供有坡度的水波采样。
+ p.y=-p.y;
+ gl_Position=projectionMatrix*viewMatrix*p;
+ gl_Position.xy*=vec2(.87,.708);
+}`
+const moatFS=`
+flat in vec4 tint;
+flat in float variance;
+varying float y0,normalUp;
+uniform float quarter,ice;
+void main(){
+ if(y0<-.025)discard;
+ float k=tint.w,v=variance;
+ vec3 c=tint.rgb;
+ if(k==2.)c*=quarter>2.5?vec3(.68,.86,.868):vec3(.73,.91,.775);
+ if((k==5.||k==6.)&&ice>0.)c=mix(c,vec3(.91,.925,.987),ice*.81);
+ vec3 sun=c*vec3(.868,.922,.993)*(.763+.182*normalUp);
+ // 辐亮度只来自场景中的窗、屋檐和路灯。暗窗与开灯窗使用正面的同一亮度参数。
+ float power=0.;
+ if(k==82.)power=.837+.163*abs(v);
+ if(k==4.)power=.874;
+ if(k==83.)power=pow(.09+.91*smoothstep(.065,.792,v),2.)*.767;
+ if(k==3.&&v>.46)power=.126;
+ if(k==27.&&v>.55)power=.121;
+ if(k==15.&&v>.734)power=.19;
+ vec3 hue=v<0.?vec3(.068,.54,1.):mix(vec3(1.,.362,.053),vec3(1.,.769,.326),clamp(v,0.,1.));
+ // RGB 只记录实体发光部件，A 记录岸上物体挡住天光的程度，空白处为零。
+ gl_FragColor=vec4(hue*power,1.-.74*dot(sun,vec3(.2126,.7152,.0722)));
+}`
+
+// 逐行缓存两岸的折线和挑水平台。反射方向沿河时，第二次插值随河道弯曲。
+function makeMoatBanksMap(){
+ const n=1024,buf=new Uint8Array(n*4)
+ for(let j=0;j<n;j++){
+  const z=-688+(j+.5)*800/n
+  let east=shoreX(moatEast,z),west=shoreX(moatWest,z)
+  for(const [a,mid,b,d] of current.moatPiers||[])if(abs(z-mid)<d)east=min(east,a)
+  if(min(abs(z+255),abs(z+215))<6.75)west=150.07
+  if(abs(z-moatPavilion()[1])<4.52)west=moatPavilion()[0]+4.07
+  buf[j*4]=round(clamp((west-132)*6,0,255))
+  buf[j*4+1]=round(clamp((east-180)*4,0,255))
+  buf[j*4+3]=255
+ }
+ const tex=new T.DataTexture(buf,n,1)
+ tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true
+ uni.moatBanksMap.value=current.moatBanksMap=tex
+}

@@ -86,6 +86,8 @@ function lightUpdate(cam){
  lamplight.material.opacity=.38*k;halllight.material.opacity=(walkState?.19:.287)*k
  lamplight.userData.list.forEach(([x,y,z,size=10],i)=>{
   let m=size*(walkState?.66:clamp((camera.top-camera.bottom)/570,.82,2.1))
+  // 经过灯箱时把光晕限制在灯周围，避免近景灯片盖住整条河。
+  if(walkState)m*=min(1,hypot(cam.position.x-x,cam.position.y-y,cam.position.z-z)/max(2.6,size*.718))
   lamplight.setMatrixAt(i,mat4.makeRotationFromQuaternion(cam.quaternion).scale(V(m,m,1)).setPosition(x,y,z))
  })
  lamplight.instanceMatrix.needsUpdate=true
@@ -165,13 +167,13 @@ function setupLife(){
   }
  })
  let buses=[
-  [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,165]],[[201,-639],[201,-165],[205,-132],[211.45,-119.2],[222.3,-106.6],[236.4,-97.58],[256.51,-90.62],[265.93,-85.24],[270.78,-77.76],[271.6,-63.416],[270.957,-46.917],[269.19,-8.541],[268.548,9.257],[267.649,26.189],[266.542,32.907],[263.214,40.88],[258.221,49.973],[256.386,56.735],[255.439,64.961],[253.432,98],[251.919,125],[250.475,151],[249.094,175.9]]],
+  [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,165]],[...moatRoad,[271.6,-63.416],[270.957,-46.917],[269.19,-8.541],[268.548,9.257],[267.649,26.189],[266.542,32.907],[263.214,40.88],[258.221,49.973],[256.386,56.735],[255.439,64.961],[253.432,98],[251.919,125],[250.475,151],[249.094,175.9]]],
   [[[-362,106],[376,-25.3]],[[-353,-307],[330,-307]],[[348,-280],[348,-35]]],
   [[[-252,-5],[-117,-5]],[[219,223],[290,218],[299,166],[299,-45]],[[180,228],[66,241],[-240,245]]],
   [[[289,-215],[289,296]],[[-254,-152],[-109,-152],[24,-148]],[[126,-102],[126,142]]]
  ][site]
  for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,1.97)
- if(!site)actor('boat',[[171,-470],[172,-290],[160,-119],[170,-10],[166,45],[168,132],[164,172]],6.15,punt,.329)
+ if(!site)actor('boat',[[181.4,-538],[183.6,-462],[186.6,-332],[184.3,-212],[178.8,-96],[175.2,-13],[170.5,58],[168,132],[164,172]],6.15,punt,.329)
  if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
  let swans=[[[108,6],[110,55]],[[166,-172],[173,-118]],[[115,-44],[131,20]],[[-93,-323.349],[-43,-325.651]]][site]
  for(let j=0;j<4;j++)actor('duck',swans,1.32,()=>swan(j>0),.31-j*.039,j%2===1?-1.38:1.43)
@@ -212,6 +214,10 @@ function life(t){
   let seg=o.segments.find(v=>d<=v.start+v.d)||o.segments[o.segments.length-1],f=clamp((d-seg.start)/seg.d,0,1)
   let a=seg.a+(s<0?PI:0),c=cos(a),b=sin(a),u=lerp(seg.x,seg.u,f)-c*o.lane,w=lerp(seg.z,seg.v,f)+b*o.lane,h=lerp(seg.y,seg.h,f)
   let walk=o.type==='walk',flag=o.type==='flag'
+  if(!site&&o.type==='boat'){
+   if(moving.count>o.st/11)uni.moatSkiff.value.set(u,w,b,c)
+   else uni.moatSkiff.value.set(-999,-999,0,1)
+  }
   if(walk)h+=abs(sin(t*o.speed*2.78+d*.002))*.138
   if(flag){a=-.472+.172*sin(t*.519+u*.004);c=cos(a);b=sin(a)}
   if(walkState&&!flag&&hypot(u-walkState.x,w-walkState.z)<(walk?1.55:7.14)&&abs(h-walkState.y)<3)h-=25

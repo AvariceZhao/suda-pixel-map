@@ -43,6 +43,14 @@ function writeHash(tail=''){
  if(location.hash!==next)try{history.replaceState(null,'',next)}catch{}
 }
 function readLocation(){
+ // 只在首次打开带时间的链接时设置钟点。切换地点保留此后手动调整的时间。
+ if(!current){
+  const input=new URLSearchParams(location.search).get('time')||''
+  if(/^([01]?\d|2[0-3]):[0-5]\d$/.test(input)){
+   const [h,m]=input.split(':').map(Number)
+   setMinute(h*60+m)
+  }
+ }
  const initialURL=location.hash
  let args=initialURL.slice(1).split('/').map(s=>{try{return decodeURIComponent(s)}catch{return ''}})
  let idx=args[0]==='future'?3:max(0,sites.findIndex(s=>s.id===args[0]))

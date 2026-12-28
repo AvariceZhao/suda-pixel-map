@@ -1,7 +1,7 @@
 // Spatial buckets for the pedestrian camera. Geometry and the walkable surface use
 // the same instance transforms. In particular, a ramp and the pavement under it
 // must not be collapsed into one height value.
-let walkState=null,walkCam=new T.PerspectiveCamera(63,1,.095,720)
+let walkState=null,walkCam=new T.PerspectiveCamera(63,1,.095,840)
 walkCam.layers.enableAll()
 const walkKey=(x,z)=>floor(x/14)+floor(z/14)*4096
 function buildWalkWorld(arr){
@@ -112,6 +112,13 @@ function inLoop(poly,x,z){
 function inWater(x,z){
  let lake=current.lotusEdge&&x>531&&x<587&&z>74&&z<105&&inLoop(current.lotusEdge,x,z)
  // 独墅湖一期的外环为岸线，内环为可上岸的小岛。
+ if(!lake&&current.moatOutline&&x>=137&&x<=237&&z<130&&z>=-693){
+  const terrace=x>145.15&&x<150.07&&min(abs(z+255),abs(z+215))<=6.75
+  const [px,pz]=moatPavilion()
+  const perch=typeof moatShen==='function'&&abs(z-pz)<4.52&&x>=px-4.05&&x<=px+3.92
+  const pier=current.moatPiers?.some(([a,mid,b,r])=>x>=a&&x<=b&&abs(z-mid)<r)
+  lake=!pier&&!perch&&!terrace&&inLoop(current.moatOutline,x,z)
+ }
  if(!lake&&current.lakeBounds){
   const b=current.lakeBounds
   if(x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3]){
@@ -199,6 +206,8 @@ function facePlace(p,x,z,y){
 // Keep the side of the building and the clear space behind the walker in sync
 // with the model. Other places fall back to the lane search below.
 const campusArrivals={
+ moat:[143.67,-144.8,1.313,-.053],
+ moatLot:[123.71,-205.836,3.036,-.098],
  public301:[109.878,-57.025,-0.263,0.317],
  // 本部、东区与北区
  clock:[0.16,48.8,-0.003,0.211],
@@ -377,12 +386,12 @@ const campusArrivals={
  yiyang:[618.571,-630.448,-1.587,0.326],
  nHall:[564.881,-604.417,-0.028,0.226],
  // 独墅湖
- bing:[0,-267,3.1416,0.322],
- dGate:[-10.8,-331.92,-3.048,0.041],
- dArch:[125.943,-154.03,1.571,0.218],
- enling:[1.692,-60.923,3.169,0.294],
- music:[-37.841,-22.142,1.887,0.171],
- dGreen:[-6.226,-117.191,0.167,0.245],
+ bing:[-1.243,-264.718,3.127,0.357],
+ dGate:[0.002,-332.893,3.14159,0.081],
+ dArch:[124.698,-154,1.571,0.162],
+ enling:[5.497,-56.383,-3.065,0.276],
+ music:[-39.381,-19.678,-3.093,0.184],
+ dGreen:[-4.927,-119.038,0.224,0.272],
  med401:[118.61,-172.525,-0.625,0.365],
  med:[131.42,-245.787,-1.97,0.382],
  med403:[52.29,-246.77,1.033,0.32],
@@ -412,7 +421,7 @@ const campusArrivals={
  dHome103:[281.419,-94.376,1.34,0.108],
  dHome102:[282.04,-43.976,1.356,0.092],
  dHome101:[334.99,-13.881,-0.6652,0.2635],
- dNorthBall:[183.141,-264.748,-1.58,0.023],
+ dNorthBall:[173.34,-253.519,0.259,0.019],
  material907:[-321,-155,-0.267,0.311],
  d911:[-293,-206.14,-1.571,0.259],
  d912:[-293,-152,0.777,0.563],
@@ -434,7 +443,7 @@ const campusArrivals={
  dTeacher0:[-298,55,0.611,0.161],
  dTeacher1:[-245.7185,-0.4539,-1.4974,0.28],
  dTeacher2:[-260.31,-22.672,-1.403,0.221],
- dPitch:[-275.311,-114.742,-1.379,0.077],
+ dPitch:[-274.5862,-112.3544,-1.7833,0.037],
  dGate2:[-151.71,68.4,2.783,0.062],
  liberal:[-195.132,174.29,-1.711,0.205],
  media:[-218,101.092,-2.3646,0.2705],
@@ -470,18 +479,18 @@ const campusArrivals={
  dHomeB08:[63.407,234.624,-2.947,0.36],
  dHomeB09:[20.735,194.041,2.298,0.504],
  // 阳澄湖
- yGate:[-329,-37.91,2.177,0.137],
+ yGate:[-297.679,8.657,1.997,0.186,0],
  avenue:[-86,-6,1.571,.071],
  ylib:[-11.14,-21.184,2.211,0.306],
- yMain:[-278.116,-83.986,1.579,0.261],
+ yMain:[-279.681,-84.09,1.573,0.361,0],
  metal:[151.953,-210.1,1.483,0.094],
  yOne:[-52.76,-82.144,-2.03,0.251],
- yTwo:[-189.602,61.923,1.582,0.25],
+ yTwo:[-189.602,61.923,1.582,0.25,0],
  traffic:[100.68,-180.631,0.006,0.244],
  machine:[141.023,-129.187,0.9758,0.2964],
  robot:[201,-193.6,1.048,0.34],
  train:[206.67,-190.468,1.588,0.277],
- yField:[-244.014,103.986,3.296,0.04],
+ yField:[-263.473,136.168,-2.893,0.114,0],
  yC1:[-164,111.51,3.141592653589793,0.201,0],
  yC2:[103.881,162.251,2.364,0.305,0],
  yLogistics:[13.079,124.568,1.888,0.071,0],
@@ -492,16 +501,16 @@ const campusArrivals={
  yDorm3:[-54.066,162.247,-0.456,0.241],
  yDorm4:[-136.071,200.615,-1.3921,0.227],
  yDorm:[-141.177,199.785,1.573,0.222,0],
- yDorm6:[5.382,200,-1.571,0.253],
+ yDorm6:[4.979,200.69,-1.536,0.218,0],
  yDorm7:[-201.382,229.168,-1.555,0.255,0],
  yDorm8:[-204.071,233.408,1.169,0.284,0],
  yDorm9:[-65.184,235.29,-1.209,0.234,0],
- yDorm10:[14.146,224.573,-1.737,0.335],
- yCourts:[47.213,219.374,2.689,0.042],
+ yDorm10:[18.646,218.692,-1.901,0.206,0],
+ yCourts:[35.251,202.667,1.896,0.158,0],
  yLake:[110.524,104.106,-0.602,0.062],
  // 未来
- fGate:[277.901,0,-1.5708,0.113],
- fArch:[222.637,0,1.571,0.133],
+ fGate:[277.225,0,-1.571,0.051],
+ fArch:[254.884,0,-1.569,0.127],
  futureCenter:[165.593,-5.743,-0.961,0.272],
  innov:[211.387,-34.822,-2.201,0.387],
  arcade:[195.08,0,-1.5708,0.093],
@@ -509,7 +518,7 @@ const campusArrivals={
  exchange:[211.8,-54.446,0,0.19],
  fGym:[248.074,123.612,3.127,0.119],
  fFood:[193.927,126.47,-1.009,0.187],
- fField:[251.301,284.12,0.007,0.115],
+ fField:[247.414,209.041,0.271,0.036],
  fFlat1:[46,279,1.447,0.221],
  fdorm:[169,236,-3.055,0.257],
  fFlat3:[195.63,205.146,-1.574,0.324],
@@ -518,14 +527,14 @@ const campusArrivals={
  fFlat6:[281,-137,-1.489,0.274],
  fFlat7:[272.2,-209,-2.126,0.272],
  fPower:[213.371,-108.61,-0.582,0.086],
- fTeacher:[-31.883,260.525,0.851,0.578],
- fClinic:[-12.58,258.64,-2.97,0.213],
+ fTeacher:[-36.395,263,0.727,0.312],
+ fClinic:[-19.646,261.885,2.846,0.219],
  fLib:[-141,-69.127,0,0.101],
  fStudy:[-62,-67.093,0,0.103],
  fLab:[-60,76.245,3.14,0.093],
  meeting:[-123.784,4.437,3.141,0.193],
  hallway:[-73.241,40.091,2.234,0.197],
- newClock:[-81.726,210.738,2.199,0.518],
+ newClock:[-81.182,231.467,1.572,0.399],
  fgate:[-61.671,305.27,-0.116,0.134],
  fStudent:[-151.661,-155.49,-0.266,0.332],
  academy:[-294.293,-221.144,1.556,0.362],
@@ -552,8 +561,17 @@ function streetStart(id=''){
   return {x,z,y:stepLevel(x,z,0)??0,yaw,pitch}
  }
  if(id==='bridge'){
+  // 入夜后从北侧栏杆旁看两岸。白天保留向西的原落脚点。
+  if(uni.night.value>.54){
+   const x=167.992,z=78.846
+   return {x,z,y:bridgeLevel(x,z,null),yaw:.095,pitch:-.131}
+  }
   let [x,z]=p.entry
   return {x,z,y:bridgeLevel(x,z,null),yaw:-1.668,pitch:-.127}
+ }
+ // 一号停车场的南段靠校内沿河路。晚上从柳树下往东看，转身就能看到两排车。
+ if(id==='moatLot'&&uni.night.value>.54){
+  return {x:136.39,z:-124.288,y:0,yaw:1.393,pitch:-.036}
  }
  const arrival=campusArrivals[id]
  if(arrival){

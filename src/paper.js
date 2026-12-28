@@ -200,6 +200,9 @@ function distLine(x,z,u,v,a,b){
 function reserve(x,z,w,d,a=0){blocks.push([x,z,w*.5,d*.5,cos(a),sin(a)])}
 function buildScene(index){
  if(current){
+  releaseMoatView()
+  current.moatBanksMap?.dispose()
+  uni.moatBanksMap.value=null
   if(current.texture)current.texture.dispose()
   if(current.courtTexture)current.courtTexture.dispose()
   if(current.woodTexture)current.woodTexture.dispose()
@@ -212,6 +215,7 @@ function buildScene(index){
  cast()
  if(!flat){
   finishTerrain()
+  if(current.moatOutline){makeMoatView(boxes);makeMoatBanksMap()}
   buildWalkWorld(boxes)
   if(typeof setupLife==='function')setupLife()
   relight()

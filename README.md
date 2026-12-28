@@ -2,9 +2,31 @@
 
 [打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [近期改造对照](https://avaricezhao.github.io/suda-pixel-map/updates.html) · [逐栋看建筑与依据](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
 
-从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 360 处建筑、校门、运动场和景观。
+从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 362 处建筑、校门、运动场和景观。
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
+
+## 从柳树下看外城河
+
+[看 16 秒实机预览](https://avaricezhao.github.io/suda-pixel-map/moat-night.mp4) · [停车场边的柳树下](https://avaricezhao.github.io/suda-pixel-map/?time=20:00#tcz/moatLot/walk) · [围栏外的滨河步道](https://avaricezhao.github.io/suda-pixel-map/?time=20:00#tcz/moat/walk) · [从东吴桥向北看](https://avaricezhao.github.io/suda-pixel-map/?time=20:00#tcz/bridge/walk)
+
+三个入口都从晚上八点开始。站在学校这一侧，能透过栏杆看见成片的金色。走近河边，近处的水面变暗，远处留下一道道窗灯。上桥后，两岸的倒影收在驳岸旁。打开时间面板，可以试试日落、雨天和雾天。
+
+| [窗灯与水波](https://avaricezhao.github.io/suda-pixel-map/updates.html#moat/1) | [沿河路和两排车位](https://avaricezhao.github.io/suda-pixel-map/updates.html#moatLot/1) |
+| :---: | :---: |
+| [![外城河西岸的灯影](docs/atlas/moat_v1.webp)](https://avaricezhao.github.io/suda-pixel-map/atlas.html#moat/street) | [![存菊堂东侧的停车场](docs/atlas/moatLot_b.webp)](https://avaricezhao.github.io/suda-pixel-map/atlas.html#moatLot/compare) |
+
+从[停车场北口](https://avaricezhao.github.io/suda-pixel-map/#tcz/moatLot/walk)往南，靠校内小河的石板路通向白墙花瓶门。围栏外边的步道连接东吴廊和慎明亭。沿街店面、车位和植栽按航拍与实景估绘，店铺灯光由地图的昼夜系统控制。
+
+## 另外三个校区的步行入口
+
+| [独墅湖 · 炳麟图书馆](https://avaricezhao.github.io/suda-pixel-map/#dsh/bing/walk) | [阳澄湖 · 第二教学楼](https://avaricezhao.github.io/suda-pixel-map/#ych/yTwo/walk) | [未来 · 二期钟楼](https://avaricezhao.github.io/suda-pixel-map/#wl/newClock/walk) |
+| :---: | :---: | :---: |
+| [![图书馆的弧形玻璃幕墙](docs/atlas/bing_v3.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#bing/1) | [![第二教学楼的西廊与内院](docs/atlas/yTwo_b.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#yTwo/5) | [![钟楼正面的石阶与红砖墙](docs/atlas/newClock_v3.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#newClock/1) |
+
+- 在独墅湖，从图书馆北阶进入大厅，也可以从[水公园](https://avaricezhao.github.io/suda-pixel-map/#dsh/water/walk)沿木栈道走向湖心亭。
+- 在阳澄湖，从二教西廊穿到圆花坛，再从平顶附楼旁绕回校道。[南区篮球场](https://avaricezhao.github.io/suda-pixel-map/#ych/yCourts/walk)旁的小路通往宿舍。
+- 在未来校区，沿钟楼的红砖拱廊走到转角。[西侧食堂](https://avaricezhao.github.io/suda-pixel-map/#wl/westMeal/walk)临河一侧的外楼梯可以走到二楼门廊。
 
 ## 从本研球场去莘园食堂
 
@@ -235,7 +257,7 @@
 
 | 校区 | 收录地点 | 片区与地标 |
 | --- | ---: | --- |
-| [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 181 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
+| [天赐庄](https://avaricezhao.github.io/suda-pixel-map/#tcz) | 183 | [本部](https://avaricezhao.github.io/suda-pixel-map/#tcz/~main) · [东区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~east) · [北区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~north) · [东吴旧址](https://avaricezhao.github.io/suda-pixel-map/#tcz/~old) |
 | [独墅湖](https://avaricezhao.github.io/suda-pixel-map/#dsh) | 105 | [一期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~first) · [二期](https://avaricezhao.github.io/suda-pixel-map/#dsh/~second) · [炳麟图书馆](https://avaricezhao.github.io/suda-pixel-map/#dsh/bing) |
 | [阳澄湖](https://avaricezhao.github.io/suda-pixel-map/#ych) | 29 | [教学区](https://avaricezhao.github.io/suda-pixel-map/#ych/~study) · [生活区](https://avaricezhao.github.io/suda-pixel-map/#ych/~halls) |
 | [未来](https://avaricezhao.github.io/suda-pixel-map/#wl) | 43 | [西侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~west) · [东侧](https://avaricezhao.github.io/suda-pixel-map/#wl/~east) · [东北公寓](https://avaricezhao.github.io/suda-pixel-map/#wl/~north) |
