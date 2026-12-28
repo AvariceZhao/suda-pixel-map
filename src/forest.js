@@ -5,21 +5,32 @@ function inLane(x,z,extra=0){
 }
 // Growth is anchored to the trunk, not the order in which the campus is drawn.
 // Keep the road, building and garden random stream independent of the new twigs.
-// Taper a sawn-looking end into irregular, upturned forks. The final
-// timbers meet at the same tip as the leaves, also in the long winter shadows.
+// Bare twigs run beyond the leaf anchors. Keep them in their own static
+// winter batch, so they disappear in both the colour and shadow passes.
+// The load-bearing arms of the tree still reach the centres of the tufts.
+const dormantTwig=-3
+function winterBar(...args){
+ if(flat)return
+ const i=boxes.length
+ overheadBar(...args)
+ if(boxes.length===i)return
+ boxes[i+7]=dormantTwig
+ const bounds=part?spots[part-1]?.boxes:null
+ if(bounds)(current.twigHits??=[]).push(bounds[bounds.length-1])
+}
 function twigFork(x,z,y,angle,length,width,rich=false){
  const signal=sin(2.379*x-1.58*z+3.19*y)
  const dx=cos(angle),dz=sin(angle)
  const L=length*(.912+.182*signal),t=.204*signal
  const X=x+L*(.554*dx-t*dz),Z=z+L*(.554*dz+t*dx),Y=y+L*(.615+.127*signal)
- overheadBar(x,z,y,X,Z,Y,width,0x6c4e39)
- overheadBar(X,Z,Y,X+L*(.297*dx+.247*dz),Z+L*(.297*dz-.247*dx),Y+L*(.51-.11*signal),width*.618,0x785a41)
+ winterBar(x,z,y,X,Z,Y,width,0x6c4e39)
+ winterBar(X,Z,Y,X+L*(.297*dx+.247*dz),Z+L*(.297*dz-.247*dx),Y+L*(.51-.11*signal),width*.618,0x785a41)
  if(rich){
   const q=angle+1.062+.26*signal
-  overheadBar(X,Z,Y,X+cos(q)*L*.56,Z+sin(q)*L*.56,Y+.29*L,.476*width,0x75563f)
+  winterBar(X,Z,Y,X+cos(q)*L*.56,Z+sin(q)*L*.56,Y+.29*L,.476*width,0x75563f)
   const x1=x+L*(dx*.177+.485*dz),z1=z+L*(dz*.177-.485*dx)
-  overheadBar(x,z,y,x1,z1,y+.21*L,.756*width,0x674e3c)
-  overheadBar(x1,z1,y+.21*L,x1+.29*dx*L,z1+.29*dz*L,y+.58*L,.467*width,0x785c41)
+  winterBar(x,z,y,x1,z1,y+.21*L,.756*width,0x674e3c)
+  winterBar(x1,z1,y+.21*L,x1+.29*dx*L,z1+.29*dz*L,y+.58*L,.467*width,0x785c41)
  }
 }
 
@@ -53,8 +64,10 @@ function crownTips(tree,start=tree.start,pivot=null,thin=false,dyed=false){
   const s=tree.spring,a=tree.autumn
   const shoot=thin&&!tree.green
   let spring=clamp(s+(f-.5)*.126,.38,1),autumn=clamp(a+(.5-f)*.159,.32,1)
-  if(shoot&&f<.39)spring=0
-  if(shoot&&f>tree.autumn-.128)autumn=0
+  // Keep a small core on a sparse shoot: the supporting arm ends here.
+  const core=i===start&&anchor
+  if(shoot&&f<.39)spring=core?.31:0
+  if(shoot&&f>tree.autumn-.128)autumn=core?.32:0
   const russet=tree.russet?.677+.151*(tree.key%163)/162+.086*f:0
   current.buds.set(i,{spring,autumn,winter:tree.winter,anchor,russet,hit:bounds?.[j]})
  }
@@ -109,9 +122,10 @@ function tree(x,z,h=12,t=-1,o={}){
  B(x,z,.008,s,s,h*.068,dark)
  limb(joint,lead,.675,dark)
  limb(lead,cap,.415)
- let summit=[cap[0]+r*.104*cos(turn),cap[1]+r*.157*sin(turn),cap[2]+h*.117]
- limb(cap,summit,.157,light)
- limb(cap,[cap[0]-.246*r*cos(turn),cap[1]-.27*r*sin(turn),cap[2]+h*.077],.138)
+ if(!green){
+  winterBar(...cap,cap[0]+r*.104*cos(turn),cap[1]+r*.157*sin(turn),cap[2]+h*.117,base*.157,light)
+  winterBar(...cap,cap[0]-.246*r*cos(turn),cap[1]-.27*r*sin(turn),cap[2]+h*.077,base*.138,a)
+ }
  tuft(lead,1.47*r,.27*h,turn+.833)
  tuft(cap,(shape===1?.87:1.075)*r,.184*h,turn)
  for(let j=0;j<br;j++){
@@ -127,15 +141,17 @@ function tree(x,z,h=12,t=-1,o={}){
   const fork=[bend[0]+r*(.17*dx+.4*dz),bend[1]+r*(.17*dz-.4*dx),endY+h*vary(.048,.116)]
   limb(from,bend,vary(.323,.43),dark)
   limb(bend,end,.239)
-  limb(end,toe,.132,light)
   limb(bend,fork,.167,a)
-  const last=[fork[0]+r*(.24*dx-.109*dz),fork[1]+r*(.24*dz+.109*dx),fork[2]+h*.077]
-  limb(fork,last,.101,light)
   if(!green){
+   const last=[fork[0]+r*(.24*dx-.109*dz),fork[1]+r*(.24*dz+.109*dx),fork[2]+h*.077]
+   winterBar(...end,...toe,base*.132,light)
+   winterBar(...fork,...last,base*.101,light)
    twigFork(...toe,angle+bias,r*.213,base*.088)
-   if(j%2===0)twigFork(...last,angle-.841,r*.164,base*.074)
+   if(j%2===0){
+    twigFork(...last,angle-.841,r*.164,base*.074)
+    winterBar(...end,end[0]+r*(.296*dx-.162*dz),end[1]+r*(.296*dz+.162*dx),endY+.023*h,base*.118,a)
+   }
   }
-  if(j%2===0)limb(end,[end[0]+r*(.296*dx-.162*dz),end[1]+r*(.296*dz+.162*dx),endY+.023*h],.118)
   tuft(end,r*vary(.876,1.087),h*vary(.181,.249),angle)
   tuft(fork,r*vary(.675,.871),h*vary(.149,.181),angle+.7,true)
  }
@@ -145,7 +161,15 @@ function tree(x,z,h=12,t=-1,o={}){
 // Canopies are a separate, spatially culled batch. Keep the original summer
 // transforms for reversibility. Compact the live instances instead of hiding
 // the winter crown in the fragment shader (which would still cast a shadow).
-function makeCanopies(tiles){
+function makeCanopies(tiles,twigs){
+ current.twigMeshes=[]
+ for(const arr of twigs.values()){
+  const mesh=blocksMesh(arr)
+  mesh.frustumCulled=true
+  mesh.computeBoundingSphere()
+  current.twigMeshes.push(mesh)
+  world.add(mesh)
+ }
  current.crowns=[]
  for(const {arr,buds} of tiles.values()){
   const mesh=blocksMesh(arr)
@@ -161,6 +185,8 @@ function makeCanopies(tiles){
 }
 function refreshCanopies(){
  if(!current?.crowns||current.grown===season)return false
+ for(const mesh of current.twigMeshes)mesh.visible=season===3
+ for(const hit of current.twigHits||[])hit[8]=season!==3
  const changed=new Set()
  for(let {mesh,buds,matrix,tone,code} of current.crowns){
   const target=mesh.instanceMatrix.array,attrs=mesh.geometry.attributes
@@ -404,7 +430,11 @@ function eastBankWillow(){
   [-.85,-1.55,9.65,-2.35,-1.45,11.75,.17,barkLight],
   [-.85,-1.55,9.65,.85,-2.15,11.55,.17,barkMid]
  ]
- for(const [x,z,y,u,v,h,g,c] of limbs)overheadBar(x,z,y,u,v,h,g,c)
+ // Small leaf clusters cap the high forks, even when the curtains shrink.
+ for(const [x,z,y,u,v,h,g,c] of limbs){
+  overheadBar(x,z,y,u,v,h,g,c)
+  if(g<.3)B(u,v,h-.386,.96,.88,.816,cMid,leaf,.36)
+ }
 
  // 3. 树冠内芯暗绿团块（留出下部枝干空隙，赋予内部体量遮挡）
  const core=[
@@ -536,9 +566,9 @@ function eastBankWillow(){
    if(d<best){best=d;fork=b}
   }
   const mx=x+.115*cos(z),mz=z+.163*sin(x),m=lerp(hi,lo,.597)
-  overheadBar(fork[3],fork[4],fork[5],x,z,hi,.085,0x68533c)
-  overheadBar(x,z,hi,mx,mz,m,.076,0x80623c)
-  overheadBar(mx,mz,m,x+.171,z-.131,lo,.051,0x86683d)
+  winterBar(fork[3],fork[4],fork[5],x,z,hi,.085,0x68533c)
+  winterBar(x,z,hi,mx,mz,m,.076,0x80623c)
+  winterBar(mx,mz,m,x+.171,z-.131,lo,.051,0x86683d)
  }
  crownTips(willow)
 }

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="license" href="./LICENSE.txt">
+<meta name="theme-color" content="#f5f5ed">
+<title>四校区改造对照 · 苏大像素地图</title>
+<style>
+*{box-sizing:border-box}html{--paper:#f6f5ed;--ink:#173e35;--deep:#125345;--gray:#587268;--line:#d3dbcd;--soft:#e3ecdb;--gold:#e6b74e;background:var(--paper);color:var(--ink);font:15px/1.58 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}body{margin:0}a,button,select{font:inherit;color:inherit}button,select{cursor:pointer;border:none;background:transparent;padding:0}a{text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d49822;outline-offset:2px}svg{display:block;flex:none}h1,h2,p{margin:0}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:hover,a:hover{color:#087863}.icon{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.shell{width:min(94vw,1380px);margin:0 auto}.bar{border-bottom:1px solid var(--line)}header,.brand,.nav,.map,.head,.actions,.foot,.row,.arrows,.selector,.flip,.tabs,.pager{display:flex;align-items:center}header{justify-content:space-between;gap:20px;min-height:82px}.brand{gap:12px}h1{font-size:22px;font-family:"Songti SC",STSong,SimSun,serif;letter-spacing:1px;font-weight:900;line-height:1.35}.brand small{display:block;letter-spacing:3.2px;font-size:11px;color:var(--gray);font-weight:600}.nav{gap:5px}.nav button{font-weight:650;min-height:40px;padding:7px 17px;border-radius:20px}.nav button span{margin-left:6px;font:12px Consolas,monospace;opacity:.7}.nav button:hover,.chip:hover,.item:hover,.sq:hover{background:var(--soft)}.nav button[aria-pressed=true],.go,.current{color:#fff;background:var(--deep)}.nav button[aria-pressed=true] span{color:#ffda85;opacity:1}.map{font-size:14px;gap:8px;padding:8px 16px;border:1px solid #b8c9bb;border-radius:11px;font-weight:650}.map:hover{background:#fff}.map .icon,.actions .icon{width:16px;height:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,372px);gap:clamp(20px,2.2vw,36px);margin-top:clamp(18px,3.5vh,48px);align-items:stretch}
+.showcase,.aside{min-width:0}
+#photo{background:#dbe5d9;position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:16px;isolation:isolate;--cut:43%;user-select:none;box-shadow:0 2px 4px #233c2d1a}
+#photo img,#newSide,#slider{inset:0;width:100%;height:100%;border:none;margin:0;position:absolute;display:block}
+#photo img{object-fit:cover;pointer-events:none}#newSide{clip-path:inset(0 0 0 var(--cut))}#slider{opacity:0;z-index:3;cursor:ew-resize;touch-action:pan-y;appearance:none;-webkit-appearance:none}#slider::-webkit-slider-thumb{width:2px;height:100%;appearance:none;-webkit-appearance:none}#slider::-moz-range-thumb{width:2px;height:100%;border:none}
+.badge{position:absolute;top:16px;left:16px;color:#fff;border-radius:9px;background:#152b29d9;box-shadow:0 2px 4px #102b3d22;font-size:13px;font-weight:650;letter-spacing:1px;padding:6px 12px;pointer-events:none}
+#afterTag{left:auto;right:16px;background:#0d5143ed;color:white}.divider{position:absolute;top:0;bottom:0;left:var(--cut);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px #1a3c3888;pointer-events:none}.grip{display:flex;align-items:center;justify-content:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:var(--deep);box-shadow:0 3px 11px #163c3544;border-radius:50%;width:44px;height:44px}#slider:focus-visible~.divider .grip{outline:4px solid #f7c767}
+#expand{position:absolute;bottom:16px;right:16px;z-index:4;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#102e29cc;color:white}#expand:hover{background:var(--deep)}
+.angles{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;align-items:center}.chip{padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:#ffffff69;font-size:14px;font-weight:550}.chip[aria-pressed=true]{background:var(--soft);border-color:#93ac93;color:#174f39}.spark{fill:var(--gold);width:15px;height:15px;margin-right:5px}
+.foot{margin-top:16px;justify-content:space-between;gap:12px;color:var(--gray);font-size:12.5px}.flip{flex:none;background:#ebece2;border-radius:8px;padding:3px}.flip button{height:28px;padding:0 13px;font-size:12px;border-radius:6px;font-weight:650}.flip button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #102e2918}
+.aside{display:flex;flex-direction:column;min-height:0}.head{gap:10px;justify-content:space-between;margin:0 0 11px}.headline{font-size:clamp(21px,2vw,30px);line-height:1.35;font-family:"Songti SC",STSong,SimSun,serif;font-weight:900;letter-spacing:.5px}.arrows{gap:6px;flex:none}.sq{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line)}.sq .icon{width:17px;height:17px}
+#note{font-size:14px;line-height:1.9;color:#3f574e;text-align:justify}#tip{display:flex;gap:7px;color:#355f50;margin:12px 0 0;font-size:13px;letter-spacing:.1px}#tip .icon{color:#ac7620;width:17px;height:17px;margin-top:2px}
+.actions{margin:17px 0 20px;gap:10px}.actions a{justify-content:center;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.4;padding:11px 10px;border-radius:10px;font-weight:650;flex:1;border:1px solid #becfc2}.actions .go{border-color:var(--deep);color:white}.actions .go:hover{background:#0a6852}.actions #source:hover{background:white}
+.row{border-top:1px solid var(--line);padding:15px 0 8px;justify-content:space-between;font-size:13px;letter-spacing:1px}.row b{font-weight:650}.row span{font:13px/1.6 Consolas,monospace;color:var(--gray)}
+#places{overflow-y:auto;overscroll-behavior:contain;flex:1 1 0;height:0;min-height:154px;padding:0 5px 0 0;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c2d0bc transparent}
+.item{width:100%;display:grid;grid-template-columns:72px minmax(0,1fr) 15px;gap:12px;align-items:center;text-align:left;padding:8px 10px;border-radius:11px}.item+.item{margin-top:3px}.item b,.item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item small{font-size:12px;color:var(--gray);margin-top:2px}.item[aria-current=true]{background:var(--soft);color:var(--deep)}.item img{width:72px;height:45px;border-radius:6px;display:block;object-fit:cover}.item .icon{width:15px;opacity:.6}.item[aria-current=true] .icon{opacity:1}
+.selector{display:none}dialog{width:min(96vw,148vh);max-width:none;border:0;background:transparent;padding:0;overflow:visible}dialog::backdrop{background:#081915e8}dialog #photo{max-height:93dvh;border-radius:11px;width:auto;margin:auto}dialog #photo img{object-fit:contain}footer{border-top:1px solid var(--line);margin:24px 0 0;padding:14px 0 24px;font-size:12px;color:#60766d;display:flex;justify-content:space-between;gap:10px}
+@media(min-width:981px) and (max-height:860px){.shell{width:min(95vw,calc(115vh + 333px))}header{min-height:72px}main{margin-top:19px}.foot,.angles{margin-top:12px}}
+@media(max-width:1100px){.nav button{padding:7px 12px}.brand{gap:9px}.brand h1{font-size:20px}.actions{margin:12px 0}.row{padding:10px 0 6px}}
+@media(max-width:980px){.shell{width:min(94vw,810px)}header{gap:10px;min-height:65px}.brand svg{width:34px}.brand h1{font-size:18px}.brand small{font-size:10px;letter-spacing:2px}.map{font-size:13px;padding:7px 10px}.nav button{font-size:14px;padding:6px 12px;min-height:34px}.nav button span{display:none}main{display:flex;flex-direction:column;gap:0;margin-top:14px}.selector{display:flex;gap:9px;margin-bottom:12px}.selector select{flex:1;text-align:center;text-align-last:center;min-width:0;font-weight:700;font-size:17px;min-height:38px}.selector .sq{height:38px;width:42px}.aside h2,.head,.row,#places{display:none}.aside{margin-top:16px}.actions{margin:16px 0 0}.actions a{min-height:44px}.angles{gap:7px;margin-top:12px}.chip{padding:6px 11px}.foot{margin-top:10px}.flip button{padding:0 10px}footer{margin-top:17px;flex-wrap:wrap}.grip{width:37px;height:37px}}
+@media(max-width:675px){.shell{width:93vw}header{flex-wrap:wrap;min-height:0;padding:10px 0 9px}.brand{gap:8px}.brand h1{font-size:18px}.brand small{font-size:10px;letter-spacing:2.7px}.nav{width:100%;order:4;gap:3px}.nav button{flex:1;padding:6px 1px;font-size:14px;min-height:37px}.nav button span{display:inline;font-size:11px;margin-left:4px}.map{font-size:12px}main{margin-top:10px}.badge,#afterTag{font-size:11px;top:9px;padding:4px 9px;border-radius:7px}.badge{left:9px}#afterTag{right:9px}.selector{margin-bottom:10px}.chip{font-size:13px;padding:7px 10px}.foot{flex-wrap:wrap;gap:8px;font-size:12px}.flip{margin-left:auto}.foot span{flex:1;min-width:120px}.flip button{height:30px;padding:0 8px}#expand{width:33px;height:33px;bottom:8px;right:8px}#photo{border-radius:11px}.aside{margin-top:13px}.aside #note{font-size:14px}footer{display:block;font-size:11px}footer span{display:block;margin-bottom:5px}}
+@media(max-width:370px){.nav button span{display:none}.flip button{padding:0 6px}.actions a{padding:10px 4px}.brand svg{width:30px}.angles{gap:5px}.chip{font-size:12px}}
+#retry{display:none}#photo.failed #retry{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;background:white;padding:12px 16px;border-radius:10px;text-wrap:nowrap}
+#photo.failed img,#photo.failed .divider,#photo.loading img,#photo.loading .divider{visibility:hidden}
+#photo.loading::after{content:'载入画面中…';position:absolute;inset:0;display:grid;place-items:center;color:var(--gray)}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></symbol>
+<symbol id="footstep" viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="1.9"/><path d="m5 12 1.5-3 5-2 4 4.5 3.5.8M12 8l-2 6 4.5 2.5 1 5M10 14l-1 4-4 3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+</defs></svg>
+<div class="bar"><header class="shell"><div class="brand"><svg aria-hidden="true" width="41" height="45" viewBox="0 0 36 40" shape-rendering="crispEdges">
+<path fill="#315c51" d="M1 34V21h2v-3h7v-7h2V8h2V6h2V2h1V0h2v2h1v4h2v2h2v3h2v7h7v3h2v13z"/>
+<path fill="#bc6843" d="M2 34V23h10V12h12v11h10v11zm12-14h8v-9h-8z"/>
+<path fill="#df9561" d="M4 24h6v10H4zM26 24h6v10h-6zM13 13h10v21H13z"/>
+<path fill="#fff7d8" d="M12 11h12v2H12zm2 4h1v-1h6v1h1v6h-1v1h-6v-1h-1zm-2 8h12v2H12zm3 11v-6h1v-1h4v1h1v6z"/>
+<path fill="#224f46" d="M17 15h1v3h3v1h-4zM5 26h2v5H5zm3 0h2v5H8zm18 0h2v5h-2zm3 0h2v5h-2zm-13 8v-5h1v-1h2v1h1v5z"/>
+<path fill="#5c8953" d="M0 35v-6h1v-3h4v3h1v6zm30 0v-7h1v-4h3v3h2v8z"/>
+<path fill="#204f44" d="M0 34h36v2H0zM7 37h22v1H7z"/></svg><div><h1>苏大像素地图</h1><small>四校区改造对照</small></div></div>
+<nav class="nav" id="campuses" aria-label="切换校区"></nav>
+<a class="map" target="_blank" rel="noopener" href="./index.html">打开地图 <svg class="icon"><use href="#open"/></svg></a>
+</header></div>
+<div class="shell">
+<main>
+<div class="selector"><button class="sq prev" aria-label="上一处"><svg class="icon"><use href="#prev"/></svg></button><select id="pick" aria-label="选择地点"></select><button class="sq next" aria-label="下一处"><svg class="icon"><use href="#next"/></svg></button></div>
+<section class="showcase" aria-label="改造前后的地图画面">
+<div id="slot"><div id="photo">
+<button id="retry">图片暂未载入，点此重试</button>
+<img id="past" draggable="false" alt="改造前">
+<div id="newSide"><img id="now" draggable="false" alt="改造后"></div>
+<span class="badge" id="beforeTag">改造前</span><span class="badge" id="afterTag">改造后</span>
+<input type="range" aria-label="拖动比较，向左看新版，向右看旧版" min="0" max="100" step="1" value="43" id="slider">
+<div class="divider" aria-hidden="true"><span class="grip"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="m9 6-5 5 5 5m8-10 5 5-5 5"/></svg></span></div>
+<button id="expand" aria-label="放大对照图"><svg class="icon"><use href="#zoom"/></svg></button>
+</div></div>
+<nav id="angles" class="angles" aria-label="查看不同角度"></nav>
+<div class="foot"><span id="hint">左右拖动白线，比较同一处的变化。</span><div class="flip" aria-label="对照模式"><button data-cut="100">改造前</button><button data-cut="43" aria-pressed="true">对照</button><button data-cut="0">改造后</button></div></div>
+</section>
+<aside class="aside">
+<div class="head"><h2 class="headline" id="place" aria-live="polite"></h2><div class="arrows"><button class="sq prev" aria-label="上一处"><svg class="icon"><use href="#prev"/></svg></button><button class="sq next" aria-label="下一处"><svg class="icon"><use href="#next"/></svg></button></div></div>
+<p id="note"></p>
+<div id="tip"><svg class="icon"><use href="#pin"/></svg><span></span></div>
+<div class="actions"><a id="walk" target="_blank" rel="noopener" class="go"><svg class="icon"><use href="#footstep"/></svg>从这里步行</a><a id="source" target="_blank" rel="noopener">看图册与依据<svg class="icon"><use href="#open"/></svg></a></div>
+<div class="row"><b id="school"></b><span id="index"></span></div>
+<nav id="places" aria-label="本校区改造地点"></nav>
+</aside></main>
+<footer><span>{{total}} 处地点 · {{pairs}} 组画面，均由地图渲染。校门、食堂等位置有调整，取景随之移动。</span><span>苏州大学像素地图 · 非官方作品</span></footer>
+</div>
+<dialog id="wide" aria-label="放大对照图"></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)]
+const all={{updates.json}}
+const schools={tcz:'天赐庄',dsh:'独墅湖',ych:'阳澄湖',wl:'未来'}
+const items=c=>all.filter(r=>r.area===c)
+let current=null,group=[],scene=0,expanded=false,viewId=0
+const icon=name=>'<svg class="icon"><use href="#'+name+'"/></svg>'
+function button(parent,cls,html,fn){
+ const b=document.createElement('button')
+ b.className=cls;b.innerHTML=html;b.onclick=fn;parent.append(b);return b
+}
+for(const [code,label] of Object.entries(schools)){
+ const group=items(code)
+ if(!group.length)continue
+ button($('campuses'),'camp',label+'<span>'+group.length+'</span>',()=>draw(group[0],0)).dataset.code=code
+}
+const pad=x=>String(x).padStart(2,'0')
+function campus(code){
+ group=items(code)
+ for (const el of $$('.camp'))el.setAttribute('aria-pressed',String(el.dataset.code===code))
+ $('school').textContent=schools[code]+'校区'
+ $('places').replaceChildren()
+ $('pick').replaceChildren()
+ for(const [i,r] of group.entries()){
+  const b=button($('places'),'item','<img alt="" width="72" height="45"><span><b>'+r.name+'</b><small>'+r.sub+'</small></span>'+icon('next'),()=>draw(r,0))
+  b.querySelector('img').loading='lazy'
+  b.querySelector('img').src=r.t
+  $('pick').append(new Option(r.name,r.key))
+ }
+}
+$('retry').onclick=()=>draw(current,scene)
+function cut(n){
+ $('slider').value=n
+ $('slider').setAttribute('aria-valuetext','改造前占 '+n+'%，改造后占 '+(100-n)+'%')
+ $('photo').style.setProperty('--cut',n+'%')
+ $('beforeTag').hidden=n<25
+ $('afterTag').hidden=n>75
+ $('photo').querySelector('.divider').hidden=n===100||n===0
+ for(const b of $$('.flip button'))b.setAttribute('aria-pressed',String(+b.dataset.cut===(n===100||n===0?n:43)))
+}
+$('slider').oninput=e=>cut(+e.target.value)
+for(const b of $$('.flip button')) b.onclick=()=>cut(+b.dataset.cut)
+$('pick').onchange=e=>draw(group.find(r=>r.key===e.target.value),0)
+function draw(r,j=0){
+ if(!r)r=all[0]
+ if(!r.views[j])j=0
+ if(current?.area!==r.area)campus(r.area)
+ if(current!==r){
+  current=r
+  const i=group.indexOf(r)
+  $('place').textContent=r.name;$('pick').value=r.key
+  $('note').textContent=r.note;$('tip').lastElementChild.textContent=r.tip
+  $('index').textContent=pad(i+1)+' / '+pad(group.length)
+  $('walk').href='./index.html#'+r.area+'/'+r.id+'/walk'
+  const list=$('places'),b=list.children[i]
+  for(const item of list.children)item.setAttribute('aria-current',String(item===b))
+  const t=b.getBoundingClientRect(),v=list.getBoundingClientRect()
+  if(t.top<v.top)list.scrollTop+=t.top-v.top
+  else if(t.bottom>v.bottom)list.scrollTop+=t.bottom-v.bottom
+  $('angles').replaceChildren()
+  for (const [k,view] of r.views.entries())button($('angles'),'chip',view.title,()=>draw(r,k))
+ }
+ scene=j
+ const entry=r.views[j]
+ $('source').href='./atlas.html#'+r.key+entry.anchor
+ const rev=++viewId
+ $('photo').classList.add('loading')
+ $('photo').classList.remove('failed')
+ const fill=(el,src)=>new Promise((resolve,reject)=>{
+  el.onload=resolve;el.onerror=reject
+  el.src=src
+ })
+ Promise.all([fill($('past'),entry.b),fill($('now'),entry.a)]).then(()=>{
+  if(rev===viewId)$('photo').classList.remove('loading')
+ },()=>{
+  if(rev===viewId){
+   $('photo').classList.remove('loading')
+   $('photo').classList.add('failed')
+  }
+ })
+ $('past').alt=r.name+' · '+entry.title+' · 改造前';$('now').alt=r.name+' · '+entry.title+' · 改造后'
+ for(const [k,el] of [...$('angles').children].entries())el.setAttribute('aria-pressed',String(k===j))
+ if(expanded)$('wide').setAttribute('aria-label',$('now').alt)
+ document.title=r.name+' · 四校区改造对照 · 苏大像素地图'
+ const hash='#'+r.key+'/'+(j+1)
+ if(location.hash!==hash){
+  try{history.replaceState(null,'',hash)}catch{location.hash=hash}
+ }
+}
+function next(n){const i=all.indexOf(current);draw(all[(i+n+all.length)%all.length],0)}
+for(const dir of ['prev','next'])for(const el of $$('.'+dir))el.onclick=()=>next(dir==='prev'?-1:1)
+function zoom(){
+ if(expanded){$('wide').close();return}
+ expanded=true
+ $('wide').append($('photo'));$('wide').showModal()
+ $('expand').setAttribute('aria-label','退出放大')
+ $('expand').innerHTML=icon('close')
+ $('slider').focus({preventScroll:true})
+}
+$('wide').onclose=()=>{
+ expanded=false;$('slot').append($('photo'));$('expand').innerHTML=icon('zoom')
+ $('expand').setAttribute('aria-label','放大对照图');$('expand').focus({preventScroll:true})
+}
+$('expand').onclick=zoom
+$('wide').onclick=e=>{if(e.target===$('wide'))$('wide').close()}
+document.addEventListener('keydown',e=>{
+ if(e.target.nodeName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ if(e.target===$('slider')&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();next(e.key==='ArrowLeft'?-1:1)}
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();draw(current,(scene+(e.key==='ArrowUp'?-1:1)+current.views.length)%current.views.length)}
+})
+function read(){const [id,n]=location.hash.slice(1).split('/');draw(all.find(r=>r.key===id),Number(n)-1)}
+window.addEventListener('hashchange',read);read();cut(43)
+</script></body></html>

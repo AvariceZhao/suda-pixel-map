@@ -5,7 +5,7 @@ let walkState=null,walkCam=new T.PerspectiveCamera(63,1,.095,720)
 walkCam.layers.enableAll()
 const walkKey=(x,z)=>floor(x/14)+floor(z/14)*4096
 function buildWalkWorld(arr){
- let canopies=new Map(),tiles=new Map(),cutouts=[],cells=new Map(),bridgePart=by.bridge?.num||-1
+ let twigs=new Map(),canopies=new Map(),tiles=new Map(),cutouts=[],cells=new Map(),bridgePart=by.bridge?.num||-1
  function addObstacle(o){
   const {x,z,w,d,c,s}=o,sx=w*abs(c)+d*abs(s)+1,sz=w*abs(s)+d*abs(c)+1
   for(let u=floor((x-sx)/14);u<=floor((x+sx)/14);u++)for(let v=floor((z-sz)/14);v<=floor((z+sz)/14);v++){
@@ -23,16 +23,20 @@ function buildWalkWorld(arr){
  }
  for(let gate of current.wuGates||[])mountGate(gate,false)
  for(let gate of current.westGates||[])mountGate(gate,true)
+ for(let gate of current.southGates||[])mountGate(gate,false)
  function mountGate(gate,opensEast){
   const {x,z,bars,len,n,side}=gate
   let leaf=blocksMesh(bars)
   leaf.position.set(x,0,z)
-  leaf.rotation.y=side*H
+  leaf.rotation.y=gate.inward==null?side*H:0
   leaf.layers.set(1);leaf.frustumCulled=true;leaf.computeBoundingSphere()
   world.add(leaf)
   gate.mesh=leaf;delete gate.bars
   // Gate panels fold along the inside wall. Only the fully open position can be reached.
-  addObstacle({x:x+(opensEast?len*.5:0),z:z+(opensEast?0:len*.5),w:.083,d:len*.5,base:.065,top:opensEast?3.764:4.49,c:opensEast?0:1,s:opensEast?1:0,kind:0,n,deck:false})
+  if(gate.inward!=null){
+   const c=cos(gate.inward),s=sin(gate.inward)
+   addObstacle({x:x-s*len*.5,z:z-c*len*.5,w:.103,d:len*.5,base:.117,top:3.818,c,s,kind:0,n,deck:false})
+  }else addObstacle({x:x+(opensEast?len*.5:0),z:z+(opensEast?0:len*.5),w:.083,d:len*.5,base:.065,top:opensEast?3.764:4.49,c:opensEast?0:1,s:opensEast?1:0,kind:0,n,deck:false})
  }
  current.walkCells=cells
  // Bucket only the local segments. Overpasses can share a tile with a
@@ -62,6 +66,15 @@ function buildWalkWorld(arr){
   let kind=arr[i+7],n=arr[i+10]
   const seasonal=kind>=37&&kind<=39||kind===57||kind===61||kind===62||kind===67
   let batch=kind===35||kind===45||kind===52||kind===53||seasonal?cutouts:tiles.get(key)
+  if(kind===dormantTwig){
+   // As with overheadBar, these sloping rods have no pedestrian solids.
+   // Restore their pitch-aware type before creating the instance matrices.
+   const tile=floor(x/210)+4096*floor(z/210)
+   if(!twigs.has(tile))twigs.set(tile,[])
+   const winter=twigs.get(tile)
+   for(let j=0;j<11;j++)winter.push(j===7?overheadSteel:arr[i+j])
+   continue
+  }
   const bud=current.buds.get(i)
   if(bud){
    const tile=floor(x/210)+4096*floor(z/210)
@@ -77,7 +90,7 @@ function buildWalkWorld(arr){
   if(bud)bud.solid=solid
   addObstacle(solid)
  }
- makeCanopies(canopies)
+ makeCanopies(canopies,twigs)
  if(cutouts.length){
   const wire=blocksMesh(cutouts);wire.layers.set(1);world.add(wire)
  }
@@ -198,7 +211,7 @@ const campusArrivals={
  lawEast:[68.734,160.142,2.871,0.298],
  arch:[0,-122.326,3.14,0.176],
  west:[-129.435,-110.269,1.591,0.053],
- south:[-45,194.53,0,0.05],
+ south:[-17.616,200.672,0.722,0.058,0.163],
  red:[40,-102,0,0.171],
  zun:[100.139,-24.009,0.517,0.037,0.432],
  zunBridge:[95.213,-24.853,1.524,-0.077],
@@ -252,23 +265,23 @@ const campusArrivals={
  eng:[-132.316,-283.832,-1.571,0.139],
  zhi:[-64,-268,0,0.29],
  fourthRoom:[-23,-264,-0.897,0.187],
- hongyuan:[-62.704,-265.862,3.14159,0.165],
+ hongyuan:[-24.873,-215.837,-.862,.159],
  sportsOffice:[-145.687,-261.83,-2.918,0.204],
  yifu:[9.774,-182.467,-1.562,0.148],
  hill:[22.36,-283.125,1.327,0.123],
  cun:[13.65,-232,1.5708,0.201],
- lib:[12,-182,1.5708,0.277],
+ lib:[16.846,-176.925,1.563,0.332],
  xyInn:[103.376,-298.782,2.067,0.153],
  chong:[-49.024,-109.834,0,0.166],
  jxHall:[-93.822,-140.71,-1.719,0.197],
- b12:[-365.146,-328.848,0.812,0.416],
- b10:[-311.781,-330.268,-1.079,0.211],
- b11:[-286.94,-310.33,0.026,0.236],
- b9:[-356.82,-307.347,1.378,0.193],
+ b12:[-360.842,-326.872,0.831,0.316],
+ b10:[-314.312,-327.552,-0.518,0.333],
+ b11:[-293.51,-358.96,2.192,0.286],
+ b9:[-343.413,-308.968,-1.031,.398],
  b16:[-178,-223.087,-0.5383,0.3856],
  b17:[-213.374,-223.018,-2.286,0.143],
- changyi:[-266.024,-282.33,-0.633,0.254],
- changyue:[-269,-252.33,-0.367,0.282],
+ changyi:[-289.647,-282.473,0.481,0.316],
+ changyue:[-277.98,-244.769,0.301,0.23],
  boxue:[-183.42,-167.33,-0.68,0.312],
  bosi:[-144.32,-167.33,-0.796,0.2636],
  bojiao:[-237.832,-167.33,2.127,0.193],
@@ -284,7 +297,7 @@ const campusArrivals={
  wensi:[621.354,105.539,3.132,0.311],
  finance:[675.374,36.985,-2.463,0.196],
  eastgate:[770.472,37.842,-1.61,0.047],
- eastStudy:[714.81,102.617,3.021,0.337],
+ eastStudy:[718.155,107,3.126,.276],
  clinic:[330.778,-130.221,2.271,0.31],
  energy:[315.425,-19.963,0.019,0.288],
  eastWorks:[325.321,8.486,-0.547,0.16],
@@ -308,7 +321,7 @@ const campusArrivals={
  eHome9:[468.134,32.016,0.539,0.344],
  east21:[362.8,85.564,0.8377,0.521],
  east22:[378.602,99.726,0.235,0.066],
- eastFaculty:[517.413,110.541,-0.945,0.152],
+ eastFaculty:[482.519,109.628,-1.221,0.099],
  eDorm15:[351.647,52.316,-2.218,0.147],
  eDorm16:[335.931,98.796,-0.395,0.558],
  eDorm17:[335.862,98.442,2.393,0.459],
@@ -420,11 +433,11 @@ const campusArrivals={
  dGate2:[-151.71,68.4,2.783,0.062],
  liberal:[-195.132,174.29,-1.711,0.205],
  media:[-218,101.092,-2.3646,0.2705],
- literature:[-207.064,162.64,0.741,0.25],
- artsClock:[-192.077,197.56,0.631,0.296],
- yunxuan0:[-64,155,0.032,0.351],
- yunxuan1:[-77.598,66.573,2.9438,0.2606],
- pharm:[-53.371,114,-1.5708,0.2586],
+ literature:[-196.718,162.442,0.211,0.317],
+ artsClock:[-128.628,207.148,-0.648,0.238],
+ yunxuan0:[-58.715,155.755,-0.384,0.321],
+ yunxuan1:[-108.261,79.164,2.332,0.244],
+ pharm:[-112.617,109.443,1.302,.291],
  goldBiz:[63.277,79.382,-0.247,0.199],
  goldschool:[40.71,116.046,2.2942,0.2846],
  goldOne:[37.645,203.865,0.196,0.347],
@@ -439,10 +452,10 @@ const campusArrivals={
  dHomeA03:[306.621,170.059,2.052,0.228],
  dHomeA02:[308.27,226.773,1.136,0.195],
  dHomeA01:[306.786,219.818,2.185,0.211],
- dHomeB04:[237.482,182,1.096,0.252],
- dHomeB03:[236.634,167.248,2.107,0.244],
- southDorm:[235.64,229.78,1.01,0.213],
- dHomeB01:[236.81,219.1,2.04,0.277],
+ dHomeB04:[237.557,181.377,1.064,0.272],
+ dHomeB03:[248.026,197.693,0.617,0.413],
+ southDorm:[236.774,226.806,1.166,0.245],
+ dHomeB01:[287.458,223.37,-1.744,0.268],
  dHomeB06:[197.212,223.419,-1.526,0.259],
  dHomeB05:[131.951,244.762,0.929,0.505],
  dEast:[389.347,151.814,-1.398,0.06],
@@ -453,7 +466,8 @@ const campusArrivals={
  dHomeB09:[20.735,194.041,2.298,0.504],
  // 阳澄湖
  yGate:[-329,-37.91,2.177,0.137],
- ylib:[-46.21,-81,2.283,0.151],
+ avenue:[-86,-6,1.571,.071],
+ ylib:[-11.14,-21.184,2.211,0.306],
  yMain:[-278.116,-83.986,1.579,0.261],
  yOne:[-51.835,-29.17,-0.859,0.132],
  yTwo:[-189.602,61.923,1.582,0.25],
@@ -486,7 +500,8 @@ const campusArrivals={
  innov:[122.95,-16.98,2.7304,0.481],
  arcade:[187.393,36.916,-0.641,0.093],
  teach:[213,16,2.987,0.254],
- fFood:[182.489,187.834,-0.4046,0.1772],
+ fGym:[248.074,123.612,3.127,0.119],
+ fFood:[193.927,126.47,-1.009,0.187],
  fField:[251.301,284.12,0.007,0.115],
  fFlat1:[90.759,313.57,-0.207,0.235],
  fdorm:[166,283.81,0.071,0.238],

@@ -36,14 +36,15 @@ function lamplights(){
 // The central leaves swing towards the courtyard. Evaluate the same pose
 // from either side of the arch, including on the first frame after a jump.
 function updateAlumniGate(){
- if(!current?.wuGates&&!current?.westGates)return
+ if(!current?.wuGates&&!current?.westGates&&!current?.southGates)return
  const near=walkState&&Number.isFinite(walkState.x)
- for(let pair of [current.wuGates,current.westGates]){
+ for(let pair of [current.wuGates,current.westGates,current.southGates]){
   if(!pair?.length)continue
   const x=(pair[0].x+pair[1].x)*.5,z=(pair[0].z+pair[1].z)*.5
-  const t=near?(less?0:clamp((hypot(walkState.x-x,walkState.z-z)-5.9)/7.65,0,1)):1
+  const south=pair===current.southGates
+  const t=near?(less?0:clamp((hypot(walkState.x-x,walkState.z-z)-(south?4.42:5.9))/(south?5.416:7.65),0,1)):1
   const angle=t*t*(3-2*t)*H
-  for(let gate of pair)gate.mesh.rotation.y=gate.side*angle
+  for(let gate of pair)gate.mesh.rotation.y=gate.side*(south?angle-H:angle)
  }
 }
 function lightUpdate(cam){

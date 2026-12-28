@@ -78,6 +78,41 @@ const app = esbuild.buildSync({
 const js='/* Copyright (c) 2026 AvariceZhao · LicenseRef-MITNC-1.1 · see LICENSE.txt | Three.js · MIT · see three.LICENSE.txt */\n'+app
 const css=esbuild.transformSync(read('src/style.css'),{loader:'css',minify:true,charset:'utf8'}).code
 const hash = data=>createHash('sha256').update(data).digest('hex').slice(0,10)
+// Keep the field journal small. The browser requests just the chosen pair
+// and the thumbnails for the current campus, all served by this site.
+const recent = JSON.parse(read('src/updates.json'))
+const topics = new Map(atlas.map(r => [r.key,r]))
+const shown = new Set(), fingerprints = new Map()
+function asset(url){
+  if(!fingerprints.has(url)){
+    const bytes=fs.readFileSync(path.join('docs',url))
+    fingerprints.set(url,hash(bytes))
+  }
+  return url+'?v='+fingerprints.get(url)
+}
+const highlights=recent.map(({key,sub,tip,views})=>{
+  const r=topics.get(key)
+  if(!r||shown.has(key)||!sub||!tip||!views?.length)throw Error('Invalid update: '+key)
+  shown.add(key)
+  const file=mode=>asset('./atlas/'+key+'_'+mode+'.webp')
+  const [area,id]=r.path.split('/')
+  const frames=views.map(({title,image,street})=>{
+    if(!title)throw Error('Missing viewpoint for '+key)
+    if(image!==undefined){
+      if(!/^[A-Za-z0-9_-]+$/.test(image))throw Error('Invalid image: '+image)
+      const prefix='./changes/'+image
+      return {title,anchor:'',a:asset(prefix+'_a.webp'),b:asset(prefix+'_b.webp')}
+    }
+    const pair=r.street?.[street-1]
+    if(!pair || pair[0]!==title)throw Error('Stale street view: '+key+' '+title)
+    return {title,anchor:'/street'+(street===1?'':'/'+street),b:file(pair[1]),a:file(pair[2])}
+  })
+  return {key,id,area,t:file('t'),name:r.name,note:r.note,sub,tip,views:frames}
+})
+const updatesPage=read('src/updates.html')
+  .replace('{{updates.json}}',()=>JSON.stringify(highlights).replaceAll('<','\\u003c'))
+  .replace('{{total}}',String(highlights.length))
+  .replace('{{pairs}}',String(highlights.reduce((n,r)=>n+r.views.length,0)))
 const poster=JSON.parse(read('src/posters.json'))
 for(const [key,entry] of Object.entries(poster)){
   if(!/^[0-3][0-3]s?[01]$/.test(key)||!fs.existsSync('docs/'+entry[3]))throw Error('Missing fallback '+key)
@@ -94,7 +129,7 @@ if(html.includes('{{'))throw Error('Unresolved template value')
 fs.mkdirSync('docs',{recursive:true})
 for(const [file,data] of Object.entries({
   'app.css':css,'app.js':js,'index.html':html+'\n','compare.html':comparisonPage+'\n',
-  'atlas.html':atlasPage+'\n',
+  'atlas.html':atlasPage+'\n','updates.html':updatesPage+'\n',
   'LICENSE.txt':read('LICENSE')+'\n',
   'three.LICENSE.txt':read('node_modules/three/LICENSE')+'\n','.nojekyll':''
 }))fs.writeFileSync(path.join('docs',file),data)

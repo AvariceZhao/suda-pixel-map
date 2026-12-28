@@ -1507,7 +1507,7 @@ function northDormShadeTree(x,z,h,tone){
    let u=r*cos(a),v=r*sin(a),y=h*(.554+.068*sin(j*2.12+x*.433))
    let m=.838+.134*cos(j*4.94+x*.385)
    overheadBar(0,0,h*.338+.296*j,.774*u,.774*v,y-.531,.145,bark)
-   overheadBar(.774*u,.774*v,y-.531,u,v,y+.487,.096,bark)
+   overheadBar(.774*u,.774*v,y-.531,u,v,y+.087*h,.096,bark)
    B(u,v,y,radius*.916*m,radius*.826,h*.176,0xe6e5d9,leaf,tone)
    B(u*.912,v*.783,y+h*.083,radius*1.104*m,radius*.937,h*.137,0xf3f2e8,leaf,tone)
   }
@@ -3150,9 +3150,11 @@ function northMachinePlaza(){
     overheadBar(...start,...mid,width*(.606-.043*j),bark)
     overheadBar(...mid,...tip,width*.319,bark)
     const spur=[tip[0]-.524*r*dz,tip[1]+.544*r*dx,tip[2]+r*.638]
-    overheadBar(...mid,...spur,width*.215,0x5a4d3a)
+    const filled=j<2||f>.17
+    if(filled)overheadBar(...mid,...spur,width*.215,0x5a4d3a)
+    else winterBar(...mid,...spur,width*.215,0x5a4d3a)
     leaves(...tip,r,t+.046*f,angle)
-    if(j<2||f>.17)leaves(...spur,r*.641,t+.087,angle+.91)
+    if(filled)leaves(...spur,r*.641,t+.087,angle+.91)
    }
    // 反打里叶丛在最低的蓝窗和矮屋檐之间，下枝错开，保持沿树带的窄路通透。
    if(!near)for(let side of duo){

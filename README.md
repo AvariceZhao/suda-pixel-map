@@ -1,10 +1,22 @@
 # 苏州大学像素地图
 
-[打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [逐栋看建筑与依据](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
+[打开地图](https://avaricezhao.github.io/suda-pixel-map/) · [近期改造对照](https://avaricezhao.github.io/suda-pixel-map/updates.html) · [逐栋看建筑与依据](https://avaricezhao.github.io/suda-pixel-map/atlas.html#hongyuan/compare) · [四校区建筑索引](建筑索引.md) · [方塔生活区](https://avaricezhao.github.io/suda-pixel-map/#tcz/~fangta) · [项目许可](LICENSE)
 
 从东吴门看钟楼，沿文星路去方塔食堂，也可以在冬夜走过东吴桥。这是一张非官方的三维像素地图，收录四个校区的 360 处建筑、校门、运动场和景观。
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
+
+## 从百步街进南门
+
+站在[百步街的小桥上](https://avaricezhao.github.io/suda-pixel-map/#tcz/south/walk)，往前走，两扇铁门会向里打开。透过校门可以看见王健法学院的月洞门。想看看教学楼里面，可以从[天赐庄东区教学楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/eastStudy/walk)前的宽阶走上二楼，向右进教室，从另一侧的门回到外廊。
+
+| [天赐庄 · 本部南门](https://avaricezhao.github.io/suda-pixel-map/updates.html#south/1) | [独墅湖 · 文综楼钟塔](https://avaricezhao.github.io/suda-pixel-map/updates.html#artsClock/1) |
+| --- | --- |
+| ![石柱与黑铁门](docs/atlas/south_v1.webp) | ![临水廊道与钟塔](docs/atlas/artsClock_b.webp) |
+| [阳澄湖 · 图书馆](https://avaricezhao.github.io/suda-pixel-map/#ych/ylib/walk) | [未来 · 体育馆](https://avaricezhao.github.io/suda-pixel-map/#wl/fGym/walk) |
+| ![图书馆西门](docs/atlas/ylib_b.webp) | ![体育馆北侧的连桥与穿堂](docs/atlas/fGym_v1.webp) |
+
+沿[独墅湖文综楼](https://avaricezhao.github.io/suda-pixel-map/#dsh/artsClock/walk)的水边走，能看到钟塔后的两排百叶。阳澄湖图书馆西门有两段石阶，往南还有扇小门。在未来校区体育馆，从北面进穿堂，右转上楼，穿过玻璃桥，沿露台可以找到橙色外梯。
 
 ## 十梓街的四季
 
@@ -238,6 +250,7 @@ npm run build
 - `src/engine.js`、`models.js`、`campus.js`、`heritage.js` 等文件绘制场景。`climate.js` 和 `life.js` 控制天气、光照和校园活动。
 - `src/facade.js`、`old-town.js`、`lakeside.js`、`yangcheng.js`、`wujiang.js` 包含宿舍、食堂和各校区标志建筑的模型与细节。
 - `src/itinerary.js` 生成步行路网。`walk-world.js` 和 `walk.js` 负责碰撞、角色、相机和步行控制。
+- `src/updates.html` 和 `src/updates.json` 生成近期改造对照页。步行视角复用图册，另选的鸟瞰对照放在 `docs/changes/`。
 - `src/atlas.html` 和 `src/atlas.json` 生成建筑图册。缩略图、改造前、改造后及步行画面位于 `docs/atlas/`。早期对比页使用 `src/compare.html`、`src/comparisons.json` 和 `docs/compare/`。
 - `docs/maps/` 中的预渲染图片仅在 WebGL 2 不可用时载入。平面模式支持查找地点、缩放、平移和规划路线。自由步行和旋转需要 WebGL 2。
 - GitHub Pages 发布源为 `main` 分支的 `/docs`。修改源码后请重新构建并一同提交构建产物。

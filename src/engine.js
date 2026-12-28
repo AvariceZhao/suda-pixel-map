@@ -1205,6 +1205,16 @@ void main(){
    vec3 room=c*shade*mix(vec3(1.05,1.026,1.009),vec3(1.025,.941,.827),night);
    base=mix(base,room,.765);
  }
+ // The two high panes in Hongyuan's east wing catch the sky above the tree line.
+ if(k==58.&&v>2.){
+   vec3 r=reflect(normalize(wp-cameraPosition),n);
+   float sky=smoothstep(.071,.302,r.y);
+   float direct=smoothstep(.087,.267,sunColor.g);
+   float cool=smoothstep(.658,.916,hazeCol.b);
+   float strength=(.329+.607*direct)*(1.-.78*wet)*(1.-.32*ice)*(1.-smoothstep(.116,.422,haze));
+   vec3 pale=mix(hazeCol,vec3(.996,.997,1.),.866*direct*cool);
+   base=mix(base,pale,sky*strength*(1.-night)*(1.-night));
+ }
  if(k==60.)base+=c*vec3(.14,.23,.27)*(1.-night);
  if(night>0.){
    float e=night*(win+lumin);

@@ -23,89 +23,265 @@ function gateDetails(){
  })
 }
 
-// Deep arch and broad white window openings of the library facing west.
+// 本部图书馆。校本部全景的西立面从左到右是三对窗、深拱门、一对窗及金字砖墙。
 function mainLibrary(){
- const red=0xbb6443,brickSide=0xb75c42,white=0xf7f2e8,trim=0xddcbb1,glass=0x497891
- const F=4.93,ht=20.49
- function stack(w,d,m,side=false){
-  cover(0,0,w,d);B(0,0,0,w,d,ht,white,stone)
-  B(0,0,0,w+.36,d+.42,.95,0xcbbca9,stone)
-  edges(w,d,(l,i)=>{
-   if(i%2)return
-   lineOf(m,l-1.64,(x,dx,b)=>{
-    let whole=(b%2===1)
-    for(let j=0;j<4;j++){
-     let y=.92+F*j
-     B(x,.15,y+.35,dx-.79,.36,3.33,glass,sash,.14+((j*7+b*13)%11)/13)
-     B(x,.27,y+.18,dx-.23,.57,.25,trim,6)
-     if(!j&&i===0){
-      at(x,.39,0,()=>vault(dx-.49,.86,.29,white,stone,5),y+2.85)
-      at(x,.46,0,()=>archTrim(dx-.72,.76,.17,.32,0xd3c8b7,stone,6),y+2.87)
-     }else B(x,.36,y+3.53,dx-.23,.56,.24,white,6)
-    }
-    if(whole)B(x-dx*.5,.35,.91,.94,.82,ht-.88,brickSide,fired)
+ const red=0xaf6949,sideBrick=0xa95f43,paper=0xf3efe5,cast=0xd6ccbc,base=0xbbb5aa
+ const lintel=0xe4dccd,frame=0xb8bdb7,bronze=0x695a45,alum=0x858984,blue=0x577384
+ const ht=16.34,levels=[.791,4.948,8.517,12.104],entry=6.02
+ const axes=[-15.29,-9.27,-3.25,2.77,9.27,15.29]
+ const bays=[-12.28,-6.26,-.24,12.28]
+ // Upper panes step back into the wall. A few casements are open behind the sun rails.
+ function casement(w,j,index,wide=false){
+  const y=levels[j],h=1.98
+  const open=(index*7+j*3)%11<3&&!wide
+  const g=[0x527486,0x587484,0x486370,0x4d7689,0x657984][(index+j*3)%5]
+  const n=wide?6:3
+  B(0,.044,y,w,.138,h,g,curtain,.058+((index*13+j*6)%17)/24)
+  for(let v of [-.01,1.508,h])B(0,.139,y+v,w+.051,.098,.059,frame)
+  for(let i=0;i<=n;i++){
+   const x=w*(i/n-.5)
+   B(x,.142,y+.015,.046,.103,h-.024,i%2?frame:alum)
+  }
+  if(open){
+   const s=index%2?1:-1,u=w/n
+   B(s*u,.138,y+.052,u-.06,.046,1.423,0x34454a)
+   at(s*(w*.5-.012),.186,s*.493,()=>{
+    B(-s*u*.5,0,y+.055,u-.043,.049,1.407,0x678087,58,.72+j*.072)
+    B(-s*(u-.032),0,y+.04,.048,.074,1.468,frame)
+    for(let v of [.054,1.455])B(-s*u*.5,0,y+v,u,.068,.043,frame)
    })
-   B(0,.22,ht-.62,l+.46,.72,.41,milk,6)
+  }
+  // 窗帘停在横楣下方，交替露出深浅不同的几片玻璃。
+  if(!wide&&(index+j*3)%4===1){
+   const s=j%2?1:-1
+   for(let i=0;i<5;i++){
+    const height=1.31+i*.019
+    B(s*(w*.5-.093-i*.098),.126,y+1.465-height,.107,.019,height,i%2?0x93a3a4:0x86999d)
+   }
+  }
+  B(0,.184,y-.139,w+.215,.463,.126,cast,cornice)
+  B(0,.201,y-.166,w+.251,.492,.038,0x998d7d)
+  // 水平遮阳板和下方两道细轨，开窗仍留在栏杆内侧。
+  B(0,.285,y+2.372,w+.294,.769,.102,paper,cornice)
+  B(0,.481,y+2.329,w+.252,.224,.046,0xa9a396)
+  for(let t of [1.624,2.086])B(0,.626,y+t,w+.176,.055,.045,alum)
+  for(let s of duo){
+   const x=s*(w*.5-.15)
+   B(x,.628,y+1.593,.037,.053,.779,alum)
+   overheadBar(x,.115,y+1.984,x,.648,y+2.365,.04,alum)
+  }
+  if(wide)for(let s of duo){
+   const x=s*(w*.5-.491)
+   B(x,.257,y+.131,.043,.07,1.874,frame)
+   for(let i=0;i<6;i++)B(x+s*.246,.257,y+.095+i*.301,.474,.078,.058,alum)
+  }
+ }
+ function archWindow(w,index){
+  const y=levels[0],h=2.547
+  B(0,.052,y,w,.106,h,index===6?0x41697c:0x4f6066,curtain,.041+index*.156)
+  // 半透明色的布帘分两侧收起，玻璃仍能看见中间较深的窗洞。
+  const curtainWidth=w*[.427,.236,.39,.147,.395,.248,.417,.449][index]
+  for(let s of duo){
+   B(s*(w-curtainWidth)*.5,.129,y+.046,curtainWidth,.044,1.899,index===7?0x486996:0xa1b0ae)
+   for(let i=0;i<3;i++)B(s*(w*.5-(i+.5)*curtainWidth/3),.155,y+.051,.041,.021,1.846,index===7?0x354f73:0x899996)
+  }
+  for(let i=-2;i<=2;i++)B(w*i*.248,.175,y,.066,.077,1.943,frame)
+  B(0,.173,y+1.911,w,.093,.089,frame)
+  B(0,.165,y-.079,w+.169,.462,.129,lintel,cornice)
+  at(0,.152,0,()=>vault(w+.017,.421,.282,paper,0,7),y+2.133)
+  at(0,.383,0,()=>archTrim(w,.42,.257,.45,lintel,0,10),y+2.134)
+  for(let s of duo)B(s*(w*.5-.084),.156,.038,.36,.377,.708,red,fired)
+ }
+ // 两翼与后楼环抱采光庭院。窄砖柱夹着成对的窗。
+ function stack(w,d,n){
+  cover(0,0,w,d)
+  B(0,0,.028,w,d,ht,paper)
+  B(0,0,.011,w+.242,d+.283,.819,base,stone)
+  edges(w,d,(width,i)=>{
+   if(i%2)return
+   let p=(width-1.07)/n
+   for(let k=0;k<n;k++){
+    const x=(k+.5-n*.5)*p
+    for(let t=0;t<2;t++){
+     let u=x+(t-.5)*(p-.677)*.5
+     for(let j=0;j<4;j++){
+      const y=levels[j],h=j?1.987:2.553
+      B(u,.083,y,p*.5-.591,.226,h,blue,sash,.01+((k*4+t*3+j)%9)/11)
+      B(u,.144,y-.091,p*.5-.39,.451,.126,cast,cornice)
+      B(u,.193,y+h+.008,p*.5-.331,.463,.165,lintel,cornice)
+     }
+    }
+    B(x,.104,.691,.282,.487,ht-1.078,paper)
+   }
+   for(let k=0;k<=n;k++)B((k-.5*n)*p,.191,.713,.872,.722,ht-.868,sideBrick,fired)
+   B(0,.144,ht-.481,width+.215,.772,.263,lintel,cornice)
   })
-  terrace(w,d,ht,0xe2d3be,0x989996)
+  terrace(w,d,ht,0xe2d8c9,0x918e86)
  }
- at(0,-22.9,PI,()=>stack(36,10.2,8))
+ at(0,-22.9,PI,()=>stack(36.054,10.2,6))
+ for(let s of duo)at(12.82*s,0,s*H,()=>stack(35.6,10.37,6))
+ // The entire west front is built around an offset porch. No undivided backing block across the door.
+ for(let [lo,hi] of [[-18.022,3.163],[8.877,18.022]]){
+  const mid=(hi+lo)*.5,d=hi-lo
+  cover(mid,22.922,d,10.223)
+  B(mid,22.913,.024,d,10.228,ht-.024,paper)
+  B(mid,22.928,.013,d+.023,10.507,.727,0xe3ddd4,stone)
+  lineOf(round(d/2.811),d-.735,(x,step)=>{
+   for(let j=0;j<4;j++){
+    B(x+mid,17.723,levels[j],step-.362,.227,j?2.038:2.507,blue,sash,.061+((x+22)*.674)%1)
+    B(x+mid,17.674,levels[j]-.093,step-.14,.393,.136,cast,6)
+   }
+  })
+ }
+ for(let [i,mid] of bays.entries()){
+  B(mid,28.226,.074,.448,.658,15.169,paper)
+  for(let t=0;t<2;t++){
+   const x=mid+(t-.5)*2.68,k=2*i+t
+   at(x,28.056,0,()=>{
+    archWindow(2.171,k)
+    for(let j=1;j<4;j++)casement(2.122,j,k)
+   })
+  }
+ }
+ for(let x of axes){
+  B(x,28.195,.772,1.059,1.104,14.683,red,fired)
+  B(x,28.197,.014,1.185,1.189,.86,cast,stone)
+  B(x,28.203,15.381,1.173,1.221,.142,0x794d3c,cornice)
+  for(let s of duo)B(x+s*.485,28.731,1.039,.087,.089,14.314,0x995436,fired)
+ }
  for(let s of duo){
-  at(12.82*s,0,s*H,()=>stack(35.6,10.37,8,true))
-  at(11.32*s,22.88,0,()=>stack(13.32,10.24,2))
-  // Brick outer corners and paired piers frame the doorway.
-  B(s*16.24,22.96,.84,3.65,11.64,19.92,red,fired)
-  B(s*5.09,24.63,.85,1.47,8.4,19.92,red,fired)
-  B(s*5.09,24.67,0,1.56,8.56,1.31,trim,stone)
+  B(s*16.777,23.118,.784,3.104,11.144,14.43,red,fired)
+  B(s*16.8,23.128,.012,3.143,11.297,.858,cast,stone)
+  B(s*16.749,23.065,15.202,3.156,11.219,1.106,lintel)
+  for(let h of [15.174,16.123])B(s*16.748,23.112,h,3.336,11.464,.13,cast,cornice)
  }
- lettering(16.21,28.804,14.1,'圖書館',6.68,1.93,0xffda81,true,false,true)
- cover(0,23.5,9,12)
- B(0,20.05,0,9.09,4.49,10.64,0x3c4548,stone)
- at(0,22.4,0,()=>gateGlass(7.73,4.39,.39,0x2c4147),.95)
- B(0,22.4,6.06,8.8,.42,3.71,0x284250,curtain,.26)
- B(0,23.65,5.19,9.28,2.96,.67,0xbaad96)
- verticalPiersAt()
- function verticalPiersAt(){
-  at(0,25.05,0,()=>verticalPiers(8.88,17,5.72,1.22,.073,.105,0x3a3c36))
-  B(0,25.07,6.91,9,.17,.14,0x524539)
+ for(let [y,d,h,col] of [[14.971,.833,.136,cast],[15.328,.746,.182,lintel],[15.949,.953,.209,paper],[16.243,1.109,.169,base]]){
+  B(0,28.244,y,36.843,d,h,col,cornice)
  }
- B(0,22.86,10.58,9.53,10.31,ht-10.58,white,stone)
- at(0,22.85,0,()=>terrace(9.3,10.3,ht,0xe2d3be,0x989996))
- for(let j=0;j<2;j++){
-  B(0,28.08,11.87+j*4.32,8.35,.31,3.04,glass,sash,.73-j*.33)
-  B(0,28.31,11.74+j*4.32,8.73,.54,.22,trim,6)
- }
- // The dark opening sits behind the arch so its upper half is visible from below.
- at(0,25.11,0,()=>vault(8.68,4.38,6.3,0xdfd0bd,stone,13),6.24)
+ for(let i=-4;i<=4;i++)B(i*3.034,28.643,15.604,.253,.124,.193,0xb7afa0,stone)
+ // 门旁的金色繁体字与外墙分开一小层，正面和侧面都可读。
+ for(let [z,c] of [[28.731,0x6f4d32],[28.819,0xffdc87]])lettering(16.607,z,10.214,'圖書館',4.902,1.087,c,true,false,true)
+ at(entry,0,0,()=>{
+  cover(0,22.866,5.696,10.33)
+  const wall=0xded3c3,ledge=0xb3a58e,spring=4.792
+  B(0,20.739,.013,5.727,5.883,7.227,0x4f5050,stone)
+  B(0,22.923,7.193,5.739,10.208,ht-7.193,paper)
+  // 台阶顶端通到内退的门斗，拱券的背面保留可见的圆拱窗。
+  B(0,26.17,.011,5.814,5.147,.609,0xb8ad9d,stone)
+  for(let s of duo){
+   B(s*2.614,26.13,.094,.596,5.184,4.781,wall)
+   B(s*2.591,26.141,.248,.781,5.398,.679,ledge,stone)
+   for(let [y,t,w] of [[.169,.161,.827],[1.029,.145,.714],[4.438,.089,.777],[4.596,.196,.867]])B(s*2.631,26.233,y,w,5.288,t,cast,cornice)
+   for(let i=-1;i<=1;i++)B(s*2.596+i*.151,28.741,1.27,.043,.073,3.118,ledge)
+  }
+  at(0,26.141,0,()=>vault(5.803,2.467,4.916,wall,0,18),spring)
+  for(let i=0;i<4;i++){
+   const radius=2.098+i*.165
+   at(0,28.52+i*.069,0,()=>archTrim(radius*2,radius+.011,.198,.291,i%2?0xe5dacb:0xccbda9,0,22),spring)
+  }
+  for(let i=-2;i<=2;i++)B(i*.128,28.903,6.773,.132,.269,.831-abs(i)*.04,i%2?0xcbbca3:0xe6d8c7)
+  for(let j of [2,3])at(0,28.056,0,()=>casement(5.285,j,8,true))
+  // Dark two-storey vestibule with narrow glazed doors and a fanlight.
+  B(0,23.714,4.667,4.816,.182,2.555,0x344143,curtain,.156)
+  // 门后横窗的上缘收进深色拱券，下沿是细栏杆。
+  for(let i=-6;i<=6;i++)B(i*.338,23.841,4.748,.049,.119,2.43,0x252f32)
+  B(0,24.214,4.844,4.868,.419,.082,0x615747)
+  for(let i=-12;i<=12;i++)B(i*.18,24.22,4.896,.029,.042,.614,0x343935)
+  B(0,24.217,5.499,4.675,.08,.062,0x51493c)
+  B(0,24.034,3.912,4.863,.878,.923,0xaaa194,stone)
+  B(0,24.047,4.762,4.901,1.003,.113,0xbdb4a3,6)
+  B(0,24.473,4.03,2.217,.062,.47,0x67533e)
+  lettering(0,24.534,4.26,'圖書館',1.729,.323,0xf4db99,false,false,true)
+  for(let i=-2;i<=2;i++){
+   const x=i*.917
+   B(x,23.794,.633,.911,.174,3.287,i%2?0x485451:0x3a4749,curtain,.064)
+   B(x,23.901,1.863,.89,.066,.128,0xb7b7ac)
+   B(x,23.888,.624,.918,.111,.197,0x767574)
+   B(x+.447,23.881,.624,.054,.111,3.34,frame)
+   B(x,23.898,3.536,.936,.131,.072,alum)
+   if(abs(i)<2)B(x+.273,24.006,1.251,.049,.127,1.062,0xc7c0aa,cornice)
+  }
+  // A central pendant and two staggered tiers of smaller lamps.
+  B(0,26.517,5.341,.074,.074,2.037,bronze)
+  for(let j=0;j<2;j++)for(let i=0;i<8;i++){
+   const a=(i+j*.5)*TAU/8,r=.791-.346*j,x=r*sin(a),z=26.517+r*cos(a),y=5.198+j*.421
+   overheadBar(0,26.517,y+.156,x,z,y-.097,.038,bronze)
+   B(x,z,y-.138,.123,.131,.104,bronze)
+   B(x,z,y-.064,.154,.157,.204,0xfff0cd,bulb,.658)
+   B(x,z,y+.119,.113,.115,.073,0xfff6d7,bulb,.646)
+  }
+  B(0,26.517,4.869,.33,.316,.476,0xffedbf,bulb,.719)
+  at(0,28.696,0,()=>steps(5.36,1.742,.617,4,0xb6ab9b))
+ })
+ // The dark roof is set behind the pale cornice. Glazed links meet the rear wings.
+ const tile=0x665452
+ at(0,22.907,0,()=>hip(36.316,11.044,16.563,1.973,tile,.91,6))
  for(let s of duo){
-  B(s*4.11,25.48,.75,.68,5.94,5.62,trim,stone)
-  for(let j of [1.02,5.84,6.19])B(s*4.11,26.11,j,.96,5.23,.27,0xcdb69c,stone)
-  for(let t of [-.2,0,.2])B(s*4.11+t,28.54,1.3,.071,.11,4.51,0xbfaa90)
- }
- for(let k=0;k<3;k++)at(0,28.38+k*.117,0,()=>archTrim(7.46+.51*k,3.86+.23*k,.29,.31,k===1?0xd9c2a7:0xe4d4bb,stone,14),6.25)
- B(0,28.86,9.87,.96,.53,1.06,0xeedcc3,stone)
- B(0,26.02,8.41,.084,.084,2.26,ink)
- for(let j=0;j<9;j++){
-  let a=j*TAU/9
-  B(sin(a)*.88,26.02+cos(a)*.88,7.94,.26,.25,.44,0xffefbd,4,.27)
- }
- B(0,26.05,7.64,.6,.59,.97,0xffe8bc,4,.48)
- B(0,25.62,0,8.49,6.14,.85,0xc9bba7,stone)
- at(0,28.53,0,()=>steps(9.34,3.25,.84,5))
- // Aerial view of the raked eaves at the entrance and both returns.
- const tile=0x594845
- at(0,23.09,0,()=>hip(37.77,12.92,21.64,2.48,tile,.91,5))
- for(let s of duo){
-  at(s*12.9,8.61,0,()=>hip(11.48,28.51,21.53,2.48,tile,.62,5))
+  at(s*12.9,8.61,0,()=>hip(10.824,28.51,17.04,1.548,tile,.62,5))
   at(s*12.9,-11.34,0,()=>{
-   B(0,0,21.01,9.84,11.4,.46,0x98a7a8,curtain,.48)
-   for(let j=-3;j<=3;j++)B(j*1.42,0,21.46,.096,11.39,.106,0xc4ccc5,6)
-   for(let j=-4;j<=4;j++)B(0,j*1.24,21.47,9.71,.108,.126,0xd2d4c7,6)
+   B(0,0,16.881,9.84,11.4,.387,0x98a7a8,curtain,.48)
+   for(let j=-3;j<=3;j++)B(j*1.42,0,17.253,.096,11.39,.106,0xc4ccc5,6)
+   for(let j=-4;j<=4;j++)B(0,j*1.24,17.267,9.71,.108,.126,0xd2d4c7,6)
   })
  }
- B(0,-22.61,20.71,17.81,8.97,1.92,0xb0a398,stone)
- B(0,-22.61,22.59,18.27,9.62,.49,0x6f6a65,roof)
- for(let x of [-12,12])B(x,-22.69,20.71,3.01,5.62,.84,0x7d817c,18)
+ B(0,-22.61,16.722,17.81,8.97,1.708,0xb0a398,stone)
+ B(0,-22.61,18.412,18.27,9.62,.391,0x6f6a65,roof)
+ for(let x of [-12,12])B(x,-22.69,16.735,3.01,5.62,.781,0x7d817c,18)
+}
+
+function libraryForecourt(){
+ const saved=seed
+ seed=6132711
+ const z=-175.98
+ // 西侧的石板路在台阶前加宽，两旁保留草地。
+ rect(28.743,z,10.728,10.906,'#d6cebd',0,.25)
+ rect(32.017,-181.942,2.697,35.477,'#cec5b4',0,.339)
+ for(let i=-4;i<=4;i++)rect(28.827,z+1.071*i,10.606,.046,'#baafa4')
+ for(let i=0;i<9;i++)rect(23.462+1.158*i,z,.044,10.862,'#bfb6a6')
+ for(let i=0;i<32;i++)rect(31.998,-199.062+1.074*i,2.562,.042,'#bab1a1')
+ for(let i of [-1,1]){
+  rect(22.588+.286*i,-182.08,.114,37.748,'#ddbf76')
+  rect(23.477,-182.08,.371,37.753,'#acaa99')
+ }
+ for(let [a,b] of [[-199.256,-181.038],[-170.921,-164.477]]){
+  B(23.496,(a+b)*.5,.006,.302,b-a,.151,0xafa99b,stone)
+  hedge(30.027,a+.53,30.027,b-.32,1.015,.57,0x6a9138)
+ }
+ for(let i of [-4,-3,-2,2,3,4])eastReadingBall(23.915,z+i*1.161)
+ for(let p of [[25.093,-187.691,11.853,.776],[25.27,-197.573,12.564,.251],[25.117,-165.775,9.83,.366]]){
+  const [x,v,h,c]=p
+  rect(x,v,2.664,2.747,'#ded9c7',.32,1.271)
+  tree(x,v,h,c,{trunk:.576,crown:.817})
+  B(x,v,.069,round(h*.336)*.144+.041,round(h*.336)*.144+.041,1.499,0xe0dccb)
+ }
+ for(let i=0;i<12;i++){
+  const a=i*TAU/12,x=27.551+cos(a)*.991,v=-191.716+3.483*sin(a)
+  B(x,v,.024,1.408,1.994,.561,tint(0x613e39,.87+.06*(i%4)),pine,0,.103*i)
+  B(x+.038,v,.55,1.305,1.699,.159,0x6c5043,pine,0,a)
+ }
+ B(27.53,-191.741,.003,2.51,6.12,.667,0x634840,pine)
+ // 开口两旁的大黑盆和苏铁叶片。细枝用同一套实体斜杆构成。
+ for(let s of duo){
+  at(31.348,z+s*3.536,0,()=>{
+   soft(0,0,.818,.861)
+   for(let j=0;j<4;j++)B(0,0,.018+j*.143,.527+.047*j,.545+.045*j,.154,j===3?0x45403c:0x332e2b)
+   B(0,0,.571,.591,.598,.081,0x5b4435)
+   B(0,0,.521,.219,.215,.43,0x594130)
+   for(let j=0;j<18;j++){
+    const a=j*2.4,r=.424+.351*(.5+.5*cos(j*4.461)),h=1.39-r*.313
+    const x=r*cos(a),v=r*sin(a),c=j%2?0x3c6338:0x476832
+    overheadBar(0,0,.781,x*.58,v*.58,h,.094,c)
+    overheadBar(x*.58,v*.58,h,x,v,h-.181*r,.109,tint(c,1.187))
+    overheadBar(x,v,h-.181*r,x*1.17,v*1.17,.808,.081,c)
+   }
+  })
+ }
+ parkedCycle(31.553,-168.94,-.192,0x536970)
+ for(let i=0;i<3;i++){
+  B(26.017,-169.632+1.129*i,0,.117,.112,.719,0x914537)
+  B(26.017,-169.632+1.129*i,.542,.134,.128,.069,0xe8cb99)
+ }
+ seed=saved
 }
 
 // Ganjiang Road. The dark granite slab lies on the science hall axis.
@@ -4140,12 +4316,12 @@ function hongYuanHall(){
  }
  // The side panes pivot on the outer jambs. Model the fanlights on the
  // static panel, so they stay in place as the casement projects outward.
- function tiltedSash(x,w,k,side,turn){
-  const cw=w*.297,cy=1.161+k*F,h=1.568,hinge=x+side*(w*.5-.046)
+ function tiltedSash(x,w,k,side,turn,cy=1.161+k*F,h=1.568,sky=turn){
+  const cw=w*.297,hinge=x+side*(w*.5-.046)
   B(hinge-side*(cw*.5-.011),.142,cy,cw-.04,.026,h,0x15282d)
   at(hinge,.204,side*turn,()=>{
    const ox=-side*(cw-.036)*.5,paint=0x137570
-   B(ox,0,cy,cw-.038,.037,h,turn>.95?0x6c8e8f:0x456a6e,58,turn)
+   B(ox,0,cy,cw-.038,.037,h,turn>.95?0x6c8e8f:0x456a6e,58,sky)
    for(let s of duo)B(ox+s*(cw*.5-.029),.003,cy,.046,.073,h,paint)
    for(let p of [.019,.974])B(ox,0,cy+p*h-.026,cw,.073,.056,paint)
    for(let s of duo){
@@ -4161,18 +4337,72 @@ function hongYuanHall(){
   B(x,.307,.219,.157,.374,.159,0xd5d4ca)
  }
  function fanStack(x,y){
+  const blue=0x326779
+  // 两组双风机，一组搁在近地架上，一组悬在腰线上。
   for(let s of duo){
-   let u=x+s*.412
-   B(u,.525,y-.094,.067,.945,.096,0x3e7780)
-   overheadBar(u,.185,y+.315,u,.839,y-.075,.054,0x3f7780)
+   let u=x+s*.416
+   B(u,.527,y-.097,.066,.937,.098,blue)
+   B(u,.124,y-.072,.068,.127,.723,blue)
+   overheadBar(u,.157,y+.497,u,.836,y-.062,.051,0x387188)
+   B(u,.893,y-.106,.116,.124,.112,0x29545f)
   }
-  for(let i=0;i<2;i++){
-   B(x,.547,y+i*.713,1.051,.606,.714,0xe3e0dc,condenser)
-   for(let s of duo)B(x+s*.531,.551,y+i*.713+.028,.021,.588,.664,0xe0e0dd,screenWall)
+  B(x,.834,y-.059,1.053,.068,.069,0x2e6373)
+  B(x,.545,y,1.047,.614,1.431,0xe2e2df,condenser)
+  // 两层侧网露出黑色芯体，前面留出一圈白边。
+  for(let s of duo){
+   const p=x+s*.537
+   B(p,.542,y+.038,.028,.526,1.354,0x354149)
+   for(let i=0;i<5;i++)B(p+s*.023,.277+i*.133,y+.026,.022,.022,1.384,0xd2d6d3)
+   for(let i=0;i<9;i++)B(p+s*.026,.541,y+.03+i*.17,.029,.551,.029,0xd8d8d5)
   }
-  B(x,.541,y+1.43,1.086,.652,.066,0xf2f3ee,cornice)
-  B(x+.408,.851,y+1.267,.163,.04,.108,0x2a81a6)
-  B(x-.512,.58,y+.6,.049,.623,.069,0xbfc2be)
+  for(let i=0;i<2;i++)B(x-.077,.864,y+.024+i*.704,.794,.069,.693,0xd9dbd7,condenser)
+  B(x+.393,.858,y+.012,.208,.059,1.388,0xe4e3de)
+  B(x+.397,.894,y+1.234,.147,.018,.086,0x23779f)
+  B(x+.409,.908,y+1.262,.081,.014,.028,0xc2d6e0)
+  B(x,.541,y+1.43,1.093,.672,.066,0xe9ece8,cornice)
+  B(x-.051,.889,y+.712,.946,.047,.028,0xb6b6ad)
+ }
+ // 《鸿远秋色》里的楼角和空调架之间有四列窗。白管在第二、第三列间，
+ // 两扇外开的高窗位于靠空调的一列，底层窗台横向连成一条。
+ function autumnBays(l){
+  const left=-l/2,step=2.673,w=1.637
+  const putty=0xd1d3cb
+  B(left+6.167,.139,1.057,12.334,.303,.139,0xbab8b2,cornice)
+  B(left+6.166,.081,1.189,12.332,.142,.061,0x716f69)
+  B(left+6.148,.037,3.291,12.296,.117,.133,trim)
+  B(left+6.164,.106,3.281,12.329,.093,.044,0x6e6965)
+  for(let i=0;i<4;i++){
+   const x=left+2.056+i*step
+   for(let j=0;j<3;j++){
+    const y=j===0?1.226:j*F+1.313,h=j===0?2.055:2.083
+    const curtain=j===0?i===0||i===3:i===1||i===2||i===3
+    casement(x,y,w,h,[.328,.478,.341,.315][(i+j)%4])
+    greenReveal(x,y,w,h)
+    // 窗后露出的折帘和教室里的灯管。最右组两层左扇外开，帘子留在右侧。
+    if(curtain){
+     for(let n=0;n<6;n++){
+      const shade=[0xb6c1b8,0xcfd9cf,0xe0e4dc,0xb5c3bb,0xc9d6d2,0xa9b6ae]
+      B(x+w*.261+n*.06,.127,y+.061,.061,.014,h-.127,shade[n])
+     }
+    }
+    if(!j){
+     for(let q of [-.331,.017,.342])if(!(q>.32&&curtain)){
+      B(x+q*w,.126,y+h*.863+.024*q,.241,.012,.026,0xd1ebe2,bulb,.39)
+     }
+    }
+    if(j&&i===3)tiltedSash(x,w,j,-1,j===1?1.031:1.128,y+.031,h*.714,j===1?1.413:2.021)
+    if(j===2&&i===2)tiltedSash(x,w,j,1,.369,y+.031,h*.714,2.013)
+   }
+  }
+  // 楼角立管下方转向墙根。两个接箍在浅色腰带以外。
+  for(let t of [.283,6.203,12.132])pipe(left+t)
+  for(let t of [.283,6.203]){
+   const u=left+t
+   for(let y of [2.381,5.804,9.431])B(u,.211,y,.137,.171,.048,0xd1d0cc)
+   B(u,.294,.095,.139,.158,.198,putty)
+   overheadBar(u,.217,.558,u,.314,.288,.116,0xd4d6cf)
+   B(u,.417,.097,.152,.144,.178,0x747671)
+  }
  }
 
  function portal(w,named){
@@ -4197,7 +4427,9 @@ function hongYuanHall(){
  function longSide(l,west){
   lintels(l)
   const zone=(l-4.264)/2
+  if(!west)autumnBays(l)
   for(let a of duo){
+   if(!west&&a<0)continue
    lineOf(4,zone,(x,step,i)=>{
     let u=a*(2.132+zone*.5+x),w=step*.627
     stack(u,w,i+(a<0?3:7),true)
@@ -4205,27 +4437,21 @@ function hongYuanHall(){
      if(a===-1&&i===0)tiltedSash(u,w,0,1,1.153)
      if(a===1&&i===1)tiltedSash(u,w,0,-1,1.381)
      if(a===1&&i===3)tiltedSash(u,w,2,1,.878)
-    }else{
-     if(a<0&&i===0){
-      tiltedSash(u,w,1,-1,1.125)
-      tiltedSash(u,w,2,-1,1.202)
-     }
-     if(a<0&&i===1){
-      tiltedSash(u,w,1,1,1.018)
-      tiltedSash(u,w,2,1,1.171)
-     }
-     if(a<0&&i===3)tiltedSash(u,w,0,1,.527)
-     if(a>0&&i===2)tiltedSash(u,w,0,-1,.719)
-    }
+    }else if(i===2)tiltedSash(u,w,0,-1,.719)
    })
    for(let u of [l/2-.31,zone*.5+2.132])if(!(west&&a<0&&u>l/2-.35))pipe(a*u)
   }
   const side=west?1:-1
-  pipe(side*2.115)
+  if(west)pipe(side*2.115)
   // Tall landing window offset from the regular rows of classrooms.
-  B(side*.96,.113,3.353,1.968,.219,8.927,0xb2a7a0,stone)
-  at(side*.96,.189,0,()=>{
-   casement(0,3.657,1.476,2.132,.13)
+  const landing=west?.96:-.727
+  B(landing,.113,west?3.353:3.121,west?1.968:1.578,.219,west?8.927:9.159,0xb2a7a0,stone)
+  at(landing,.189,0,()=>{
+   casement(0,west?3.657:3.374,west?1.476:1.152,west?2.132:2.399,.13)
+   if(!west){
+    B(0,.161,3.413,.04,.081,2.322,0x20635b)
+    B(0,.142,4.994,1.107,.063,.077,0x26706a)
+   }
    casement(0,7.629,1.476,2.146,.62)
    for(let i=0;i<5;i++)B((i-2)*.21,.064,6.068,.07,.107,1.188,0x897f79)
   })
@@ -4245,7 +4471,7 @@ function hongYuanHall(){
   }else{
    // The white plate, open fan brackets and two high-set vents are
    // visible together in the university's Hongyuan autumn photograph.
-   const rack=-2.726
+   const rack=11.538-l*.5
    fanStack(rack,.233)
    fanStack(rack,3.998)
    // A bent tube behind the metal shoes and a short run to the window.
@@ -4253,11 +4479,33 @@ function hongYuanHall(){
     overheadBar(rack+.337,.292,y,rack+.513,.177,y+.241,.056,0xb1b8b5)
     overheadBar(rack+.513,.177,y+.241,rack+.617,.188,y+.235,.057,0xd1d2c9)
    }
-   const plaque=-l*.5+1.283
-   B(plaque,.128,3.618,1.072,.098,.437,0xe5e5e3)
-   lettering(plaque,.198,3.899,'鸿远楼',.874,.208,0x343943)
-   B(plaque,.188,3.731,.669,.035,.028,0x4b4d50)
-   for(let j=0;j<2;j++)overheadBar(-l*.5,.116,4.157+j*.062,-3.239,.135,3.806+j*.065,.025,0x525151)
+   // 窄楼牌靠近转角。导线在两根排水管之间下垂一小截，转到山墙上的金属箱。
+   const plaque=-l*.5+.711
+   B(plaque,.134,3.356,.67,.098,.344,0xd5d4cd)
+   B(plaque,.194,3.381,.638,.036,.309,0xe5e5e3)
+   lettering(plaque,.239,3.575,'鸿远楼',.532,.153,0x343943)
+   B(plaque-.023,.226,3.448,.383,.027,.023,0x626462)
+   for(let s of duo)B(plaque+s*.284,.232,3.619,.025,.023,.026,0x8d8f90)
+   for(let i=0;i<2;i++){
+    const shift=i*.042
+    for(let [u,y,p,v]of [[0,4.104,3.297,4.046],[3.297,4.046,6.214,3.797],
+      [6.214,3.797,8.451,3.746],[8.451,3.746,11.633,3.906],[11.633,3.906,14.477,3.764]]){
+     overheadBar(u-l*.5,.329,y+shift,p-l*.5,.329,v+shift,.023,0x413f3c)
+    }
+   }
+   at(-l*.5,0,-H,()=>{
+    // 楼牌背面的山墙近角仅有小箱、穿线与一条褐色锈痕。
+    B(-.331,.137,1.946,.449,.273,.623,0x3d3025)
+    B(-.331,.291,1.978,.418,.046,.573,0x75513a)
+    B(-.301,.318,2.051,.294,.018,.462,0xac7a52)
+    B(-.225,.329,2.11,.065,.013,.419,0x996142)
+    B(-.329,.172,2.556,.461,.309,.033,0x3e3025)
+    B(-.497,.331,2.152,.053,.03,.149,0x4a3b2d)
+    overheadBar(.329,0,4.124,.329,.132,4.135,.033,0x413e39)
+    overheadBar(.329,.132,4.135,-.418,.175,4.123,.029,0x413e39)
+    overheadBar(-.418,.175,4.123,-.245,.204,2.581,.03,0x4f4943)
+    overheadBar(-.497,.175,2.579,-.641,.149,3.211,.024,0x34342c)
+   })
   }
  }
  function gableEnd(l,side,north){
@@ -5058,7 +5306,7 @@ function westCourtTrees(){
    for(let m=0;m<5;m++){
     let a=k*.582+m*1.2566+t,dx=v*(.567+.208*cos(2*t+k-m))*sin(a),dz=v*(.634+.186*cos(k+3*t))*cos(a)
     let high=y+h*.037*sin(k+m+3*t),j=v*(.64+.113*cos(t+m))
-    if(k<4&&m%2===0)overheadBar(cx,cz,high-.038*h,cx+dx,cz+dz,high+.068*h,g*.359,0x655342)
+    if(k<4&&m%2===0)overheadBar(cx,cz,high-.038*h,cx+dx,cz+dz,high+h*(.121+.04*cos(k+t+m))*.5,g*.359,0x655342)
     B(cx+dx,cz+dz,high,j,j*.93,h*(.121+.04*cos(k+t+m)),tint(0xe9edce,.833+.027*k+.034*sin(t+2*m)),65,f+.047*cos(m),a)
     if((m+k)%2===1)B(cx+1.201*dx,cz+1.198*dz,high+.091*h,j*.569,j*.66,h*.076,0xf7f6e1,65,f+.061,a*.32)
    }
@@ -6536,53 +6784,219 @@ function northSchoolGate(){
 }
 
 // Baibu Street entrance: square piers with round vents and a short tile wall.
+// 百步街在钟楼西路的弯道上接入校园。门外是跨支河的小桥，
+// 门内向右可看到法学院的圆洞和石阶。以门心为原点，+z 朝桥。
+const baibuAngle=-Math.atan2(3,4)
+function baibuRoads(){
+ road([[-45,155],[-36.43,159.85],[-30.19,170.6],[-6.88,187.68]],5.43,1)
+ road([[-6.88,187.68],[.293,191.641],[4,191.641],[4,195]],3.211,0)
+ road([[-6.88,187.68],[-10.96,193.12],[-24.76,211.52],[-28.649,219.867]],6.68,1)
+ road([[-24.76,211.52],[-48.342,194.248],[-76.61,174.261],[-93.218,169.867]],4.768,1)
+}
 function southSchoolGate(){
- const marble=0xd2ccbc,crease=0x999184,iron=0x37383a
- for(let a of duo){
-  let x=a*3.333
-  cover(x,0,1.473,1.696)
-  B(x,0,0,1.53,1.68,.55,marble,stone)
-  B(x,0,.518,1.299,1.362,4.71,marble,stone)
-  for(let i=0;i<7;i++)B(x,0,.612+i*.611,1.355,1.423,.05,crease)
-  B(x,0,5.148,1.534,1.574,.174,crease,6)
-  B(x,0,5.302,1.638,1.686,.135,0xe1d9c8,6)
-  B(x,.697,4.442,.397,.088,.379,0x3d4040)
-  B(x,.71,4.491,.493,.078,.266,iron)
-  B(x,.716,4.397,.239,.077,.469,0x3c3935)
-  // Fold the iron leaves back along the entry so visitors can pass.
-  at(a*2.526,.06,-a*.34,()=>{
-   B(0,-1.182,.23,.132,2.43,.125,iron)
-   B(0,-1.182,3.24,.131,2.43,.114,iron)
-   for(let j=0;j<11;j++){
-    let t=j/10
-    B(0,-.01-2.35*t,.296,.071,.08,3.184+.374*t,iron)
-    B(0,-.01-2.35*t,3.416+.374*t,.108,.262,.111,iron)
+ const marble=0xe7e1d7,trim=0xbdb9ad,foot=0x9e998d,iron=0x26282a,edge=0x404342,paint=0xeeece4
+ const post=3.222,hinge=2.379
+ // 大柱的圆孔贯穿两面。石条分层砌起，浅色压顶下露出两道灰缝。
+ function pier(x,w,d,h,large){
+  cover(x,0,w+.057,d+.049)
+  B(x,0,.013,w+.128,d+.127,.51,trim,stone)
+  B(x,0,.481,w+.157,d+.145,.105,foot)
+  const n=large?7:6,step=(h-.58)/n
+  B(x,0,.55,w-.024,d-.036,h-.55,foot)
+  for(let j=0;j<n;j++){
+   const y=.583+j*step
+   B(x,0,y,w,d,step-.029,j===0?0xd2cec4:marble,stone)
+  }
+  B(x,0,h-.022,w+.053,d+.06,.102,foot)
+  if(large){
+   const radius=.184,y=h+.489
+   for(let s of duo)B(x+s*(w*.25+radius*.5),0,h+.075,w*.5-radius,d,.822,marble)
+   for(let j=-5;j<=5;j++){
+    const dx=radius*(2*j/11),r=sqrt(radius*radius-dx*dx)
+    B(x+dx,0,y-.414,2*radius/11,d-.002,.414-r,marble)
+    B(x+dx,0,y+r,2*radius/11,d-.002,.406-r,marble)
    }
-  })
-  for(let j of [4.25,6.252]){
-   B(j*a,1.162,0,.281,1.506,1.175,0x9c9c90,stone)
-   B(j*a,1.162,1.131,.336,1.546,.119,iron,6)
-   B(j*a,1.949,.31,.237,.076,.477,0xc34230)
+   h+=.88
+  }
+  B(x,0,h+.014,w+.109,d+.121,.091,0x706e68)
+  B(x,0,h+.087,w+.169,d+.181,.117,trim,cornice)
+  B(x,0,h+.197,w+.068,d+.116,.046,0x88867c)
+ }
+ function reader(x){
+  B(x,.242,.026,.256,1.881,1.008,0xabaea8,stone)
+  B(x,.211,1.019,.3,1.939,.107,0x595a56)
+  B(x,.806,1.096,.264,.43,.072,0x272f31)
+  B(x,.82,1.163,.124,.2,.014,0xa1d8bc,bulb,.31)
+  for(let s of duo){
+   B(x,.232+s*.905,.549,.172,.066,.269,0xad3527)
+   B(x,.254+s*.683,1.069,.051,.064,.344,edge)
+   B(x,.254+s*.683,1.377,.261,.13,.297,0x354349)
+   B(x,.254+s*.759,1.438,.191,.027,.157,0xaed3cc,bulb,.461)
   }
  }
- B(3.333,.775,.927,.979,.124,3.582,0xf6f1df,6)
- lettering(3.333,.875,2.97,'苏州大学',2.89,.701,0x282829,true,false,true)
- lettering(3.333,.876,1.415,'南门',.789,.322,0x4b493d)
- B(-3.333,.798,1.236,.879,.108,1.965,0x3687a2)
- for(let i=0;i<6;i++)B(-3.333,.853,1.632+i*.242,.616,.06,.069,0xe7efea)
- cover(-8,0,3.32,.461)
- B(-8,0,.04,3.342,.482,2.79,0xf1eadb)
- B(-8,0,.021,3.392,.515,.494,crease,stone)
- B(-8,0,2.798,3.692,.785,.24,0x4c4e51,13)
- for(let a of duo){
-  B(-8+a*1.589,0,0,.421,.715,3.362,marble,stone)
-  B(-8+a*1.589,0,3.244,.572,.959,.201,0x49494d,13)
+ // 红色外环和横杠跟随右侧门扇，站在桥上可看见背后的台阶。
+ function restriction(x,y){
+  for(let j=-7;j<=7;j++){
+   const h=sqrt(.418**2-(j*.054)**2),r=sqrt(max(0,.356**2-(j*.054)**2))
+   B(x,.089,y+j*.054-.028,2*h,.076,.056,0xb62622)
+   if(r)B(x,.123,y+j*.054-.028,2*r,.031,.056,paint)
+  }
+  B(x,.158,y-.046,.481,.028,.128,iron)
+  B(x,.157,y+.07,.325,.029,.109,iron)
+  for(let s of duo){
+   B(x+s*.153,.157,y-.112,.075,.031,.089,iron)
+   B(x+s*.158,.181,y+.009,.077,.023,.036,paint)
+  }
+  overheadBar(x-.294,.203,y+.225,x+.294,.203,y-.225,.055,0xbc2a20)
  }
- cover(8.06,-.657,3.496,3.946)
- B(8.06,-.657,0,3.496,3.946,3.012,0xe9e4d9)
- B(8.06,1.38,1.1,3.076,.185,1.565,0x4f6166,sash,.18)
- B(6.287,-.716,1.1,.183,2.896,1.565,0x4f6166,sash,.15)
- at(8.06,-.657,H,()=>gable(4.683,4.32,3.082,1.326,0xcec5b4,0x714b41,0x75655f,5))
+ function ironLeaf(s){
+  const from=boxes.length
+  at(s*hinge,.11,0,()=>{
+   const w=hinge-.016
+   const top=u=>3.388+.391*sin(min(1,u/.78)*H)
+   for(let j=0;j<12;j++){
+    const t=j/11,u=-s*t*w
+    B(u,0,.163,j===11?.069:.052,.074,top(t)-.151,iron)
+    if(j<11)overheadBar(u,0,top(t),u-s*w/11,0,top((j+1)/11),.065,iron)
+   }
+   for(let y of [.128,.368,1.791,2.821])B(-s*w*.5,0,y,w+.036,.082,.07,edge)
+   for(let y of [.414,1.961,3.184])B(.035*s,0,y,.194,.136,.107,edge)
+   if(s===1)restriction(-1.164,2.215)
+  })
+  const [x,z]=dot(s*hinge,.11),bars=boxes.splice(from)
+  for(let i=0;i<bars.length;i+=11){bars[i]-=x;bars[i+1]-=z}
+  ;(current.southGates??=[]).push({x,z,bars,len:hinge,n:part,side:s,inward:baibuAngle})
+ }
+ for(let s of duo){
+  pier(s*post,1.556,1.367,4.112,true)
+  pier(s*6.161,.797,.804,3.846,false)
+  ironLeaf(s)
+  // 两侧人行通道的窄门已经折向内侧。
+  at(s*5.716,.116,-s*H,()=>{
+   for(let j=0;j<9;j++)B(-s*j*.191,0,.154,.042,.061,3.092,iron)
+   for(let y of [.126,.351,1.891,3.025,3.239])B(-s*.765,0,y,1.558,.071,.062,edge)
+  })
+  for(let x of [4.052,5.74])reader(s*x)
+  for(let y of [.784,1.612,2.553])B(s*4.026,.052,y,.084,.271,.193,0x6a6862)
+  B(s*4.872,1.405,.027,1.81,.122,.041,0xd3b883)
+  B(s*4.872,1.799,.027,1.81,.122,.041,0xd3b883)
+ }
+ // 右柱：白底竖牌、独立红色入口牌、灯箱支架。
+ B(post,.746,1.173,1.018,.141,3.853,0x797a74)
+ B(post,.833,1.21,.957,.057,3.768,0xf0f0ec,cornice)
+ lettering(post,.89,3.404,'苏州大学',2.871,.718,0x212027,true,false,true)
+ lettering(post,.889,1.675,'南 门',.937,.253,iron)
+ B(post,.924,.104,.94,.13,1.25,0x514741)
+ B(post,1.016,.149,.911,.065,1.159,0xb93326)
+ lettering(post,1.079,.932,'入口',.794,.343,0xfff6e8)
+ lettering(post,1.079,.466,'ENTRANCE',.812,.095,0xfff6e8)
+ for(let s of duo)B(post+s*.399,.942,.043,.069,.628,.092,edge)
+ B(post,.041,5.213,.072,.073,.174,iron)
+ B(post,.18,5.345,.268,.542,.174,edge)
+ B(post,.448,5.358,.212,.029,.11,0x2b3030)
+ B(post,.469,5.381,.076,.044,.067,0x8ba8a3)
+ // 左柱：两张蓝绿色告示，保留标题、图标、通知栏和下边的白框。
+ for(let [x,y,w,h,c] of [[-3.596,1.844,.709,1.236,0x2a6392],[-2.876,1.841,.682,1.462,0x2494a3]]){
+  B(x,.716,y,w+.052,.101,h+.053,0xd6e1d9)
+  B(x,.788,y+.021,w,.051,h,c)
+  for(let i=0;i<6;i++)B(x+.034,.825,y+h*(.932-i*.102),w*(i%3?.638:.742),.026,.025,0xc2d9d2)
+  B(x,.822,y+.086,w*.731,.022,h*.304,0xedeade)
+  for(let i=0;i<5;i++)B(x+w*(i-2)*.095,.841,y+.162,.03,.017,.19-i%3*.037,c)
+ }
+ // 黑黄减速带和检修盖。
+ for(let j=-4;j<=4;j++){
+  let x=j*.493
+  B(x,.944,.038,.485,.49,.079,j%2?0x383733:0xe1bb60)
+  for(let s of duo)B(x+s*.135,.953,.114,.039,.044,.014,0x5f5144)
+ }
+ B(-.171,3.916,.031,1.092,.81,.042,0x6f716c)
+ B(-.171,3.916,.069,1.025,.737,.018,0x858481)
+ for(let s of duo)B(-.171+s*.343,3.912,.091,.151,.044,.012,0x555353)
+ // 靠右的小门房，山墙留通气窗。外面加一层褐红色薄雨篷。
+ at(8.389,-.394,0,()=>{
+  cover(0,0,3.656,4.538)
+  B(0,0,.01,3.636,4.492,3.59,0xdcd8ca)
+  B(0,0,.02,3.732,4.559,.387,foot,stone)
+  B(0,2.259,.187,.703,.111,2.866,edge)
+  B(0,2.324,1.314,.594,.058,1.632,0x43565b,sash,.12)
+  for(let s of duo){
+   B(s*1.058,2.241,1.31,1.305,.143,1.578,0x405257,sash,.188)
+   B(s*1.058,2.29,1.213,1.322,.231,.089,trim,cornice)
+   B(s*1.817,-.051,1.215,.158,3.497,1.514,0x55605d,sash,.106)
+   B(s*1.817,-.051,1.093,.197,3.534,.123,trim,stone)
+  }
+  at(0,0,H,()=>gable(5.168,4.267,3.581,1.136,0xc7bda5,0x783f36,0x524139,7))
+  B(0,2.296,3.747,.672,.068,.487,0x423833)
+  for(let j=0;j<4;j++)B(0,2.343,3.795+j*.107,.69,.043,.038,0x736354)
+  B(0,2.734,3.022,4.17,1.412,.086,0xddd7c9)
+  B(0,3.431,3.017,4.263,.08,.137,0x78362f)
+  for(let s of duo)overheadBar(s*1.749,2.268,2.518,s*1.749,3.34,3.046,.071,0x645a50)
+  B(.264,2.904,2.951,1.149,.194,.072,0xffedbd,bulb,.786)
+  B(-1.947,2.417,3.531,.094,1.481,.064,edge)
+  at(-1.928,3.058,-.819,()=>{
+   B(0,0,3.523,.186,.524,.151,paint)
+   B(0,.271,3.556,.136,.048,.104,0x373c40)
+  })
+ })
+}
+
+function baibuBanks(){
+ const saved=seed
+ seed=2738104
+ // 旧城一侧的灰瓦粉墙跟着校界转折，门房后的墙伸到香樟庭院南缘。
+ function fence(ps,h){
+  for(let j=1;j<ps.length;j++){
+   const [x,z]=ps[j-1],[u,v]=ps[j],len=hypot(u-x,v-z),a=atan2(z-v,u-x)
+   wuLimeWall((x+u)*.5,(z+v)*.5,len+.112,h,a)
+   soft((x+u)*.5,(z+v)*.5,len,.95,a,.646)
+   for(let i=1,n=ceil(len/6.066);i<=n;i++){
+    const s=lerp(x,u,i/n),t=lerp(z,v,i/n)
+    B(s,t,.008,.576,.653,h+.028,0xe2dcc9,0,0,a)
+    B(s,t,.012,.598,.663,.571,0x736e66,stone,0,a)
+    B(s,t,h+.003,.761,.934,.119,0x716c67,cornice,0,a)
+    B(s,t,h+.122,.807,.96,.149,0x403e3d,pantile,0,a)
+   }
+  }
+ }
+ fence([[-16.095,189.269],[-37.16,173.47],[-52.929,161.614],[-79.731,159.659],[-93.424,156.414],[-105.801,153.006]],3.587)
+ fence([[-2.86,199.195],[3.076,210.714],[11.583,216.804],[23.131,220.18],[39.637,223.033],[51.139,226.476]],2.784)
+ // 桥面不高出两岸一个台阶。沿桥的石条和两排栏杆都有实体碰撞。
+ at(-10.96,193.12,baibuAngle,()=>{
+  const y=.163
+  B(0,12.81,.014,7.719,11.861,y-.014,0x868584,stone)
+  for(let s of duo){
+   B(s*3.575,12.81,.032,.576,12.432,.316,0xc3bdae,stone)
+   B(s*3.587,12.81,.328,.587,12.511,.108,0xddd5bf,cornice)
+   B(s*3.585,12.81,1.344,.265,12.127,.141,0xc7c0b2,stone)
+   B(s*3.585,12.81,1.454,.296,12.163,.078,0xe7dece,cornice)
+   for(let i=0;i<5;i++){
+    const z=6.777+i*3.016
+    B(s*3.587,z,.423,.447,.438,1.157,0xbdb5a6,stone)
+    B(s*3.587,z,1.533,.502,.528,.126,0xd9d1bc,cornice)
+    B(s*3.587,z,1.651,.394,.425,.083,0xc5bfab,stone)
+    if(i===4)continue
+    for(let t of [-1,0,1])B(s*3.587,z+1.508+t*.691,.439,.142,.131,.913,0xa6a49c)
+    B(s*3.587,z+1.508,.507,.167,2.609,.201,0xb3b2a4,stone)
+   }
+   B(0,12.81+s*5.786,.161,6.576,.073,.014,0x6b6962)
+   for(let j=0;j<21;j++){
+    const x=4.253+j*1.239
+    B(-x,12.81+s*4.598,.013,1.231,.54,.294,0x958d7b,stone)
+    B(-x,12.81+s*4.598,.287,1.232,.659,.084,0xccc0ab,cornice)
+   }
+   for(let j=0;j<11;j++)B(4.262+j*1.111,12.81+s*(4.626-.056*j),.014,1.119,.661,.327,0xada697,stone,0,s*.05)
+  }
+ })
+ // 桥头树行，老照片中左侧伸出一整片树冠，视线仍能穿过铁门。
+ for(let [x,z,h,c] of [
+  [-20.14,192.388,12.27,.215],[-25.366,188.541,10.384,.74],[-31.711,183.893,11.24,.446],
+  [-38.135,178.876,13.516,.267],[-45.822,173.554,11.716,.421],[-53.132,167.177,11.351,.638],
+  [-60.921,162.231,10.499,.184],[-68.84,161.65,10.361,.411],[-7.783,201.16,11.931,.321],
+  [-46.847,190.611,8.814,.339],[-58.03,182.664,8.496,.871],[-65.378,177.447,9.318,.499],
+  [-22.118,170.784,10.812,.82],[-28.607,164.18,10.546,.471],[-39.847,165.537,9.916,.244]
+ ])tree(x,z,h,c,{trunk:.688,crown:.846})
+ for(let [x,z]of [[-17.699,190.09],[-13.716,177.743],[-11.61,178.773],[-9.642,180.145],[-7.346,181.21],[-5.357,182.16],[-6.114,200.176],[-35.032,181.114],[-21.44,190.404],[-67.87,161.435]])bush(x,z,2.27,0x4f733d)
+ seed=saved
 }
 
 // 北区工科楼：三排围合大天井、极淡暖灰白外墙、南排西端弧形折向西南与北排东端折向东北、
@@ -9608,10 +10022,75 @@ function boXiCourt(){
 }
 
 // 本部西侧。相邻宿舍的屋面轮廓并不相同，窗列与层高参照周围生活区。
+// 外廊与庭院都能见到的晾衣杆。y 为杆心，衣钩在领口上方。
+function westHanger(x,z,y,i){
+ const shirt=[0x42506a,0xdedccf,0x323c48,0xa79d8b,0x526779,0xcabb9d,0x383f4d,0xd4c7bf][i%8]
+ const hook=[0x6e9697,0xb8b5aa,0xc29471,0x9389aa][i%4]
+ const drop=i%4===0?.86:.657
+ B(x,z,y-.153,.037,.031,.194,hook)
+ for(let s of duo)overheadBar(x,z,y-.12,x+s*.203,z,y-.229,.032,hook)
+ B(x,z,y-.196-drop,.336,.084,drop,shirt)
+ if(i%5===3){
+  for(let s of duo)B(x+s*.083,z+s*.015,y-1.15,.135,.081,.583,tint(shirt,s<0?.86:1))
+ }else{
+  for(let s of duo){
+   let h=i%3===2?.478:.223
+   B(x+s*.209,z+s*.016,y-.221-h,.106,.08,h,tint(shirt,s<0?.93:1))
+  }
+  if(i%4===0)B(x,z,y-.299-drop,.34,.091,.122,tint(shirt,.82))
+ }
+}
+function westRoomRails(x,y,w,k){
+ const c=0x878a85,r=0xb4b5b0,t=w*.459
+ for(let s of duo){
+  const u=x+s*t
+  B(u,.105,y+2.391,.071,.086,.532,c)
+  B(u,.487,y+2.854,.056,.875,.066,c)
+  overheadBar(u,.132,y+2.412,u,.853,y+2.876,.042,c)
+ }
+ for(let z of [.54,.848])B(x,z,y+2.884,w+.231,.051,.054,r)
+ if(k%5<3){
+  let count=1+k%3
+  for(let i=0;i<count;i++)westHanger(x+(.5+i-count*.5)*.537+(k%2?.13:-.18),.848,y+2.91,k+i*3)
+ }else if(k%5===3){
+  B(x-.402,.541,y+1.857,.835,.091,1.069,0xc8bdae)
+  B(x-.402,.552,y+1.994,.838,.097,.056,0x8a8780)
+ }
+}
+// 物业照片中，白色包管沿窗边下弯。空调放在外挑角铁上。
+function westRoomBox(x,y,t,fix){
+ const c=0x7f817b,p=0xd7d2c6
+ B(x,.303,y,.835,.541,.616,fix?0xcbc9bf:0xdcd9cf,condenser)
+ B(x,.352,y-.053,.891,.596,.059,c,cornice)
+ for(let s of duo){
+  let u=x+s*.281
+  overheadBar(u,.112,y-.296,u,.555,y-.062,.042,c)
+ }
+ B(x+.326,.579,y+.486,.121,.022,.044,fix?0x677e89:0xa35143)
+ let u=x+t*.472
+ B(u,.167,y+.134,.145,.099,.172,p)
+ overheadBar(u,.167,y+.193,u+t*.11,.144,y+.526,.067,p)
+ B(u+t*.11,.143,y+.513,.072,.075,.426,p)
+ overheadBar(u+t*.11,.141,y+.923,u+t*.133,.024,y+1.056,.071,p)
+}
+// 内院门洞。过道中间的雨篷和楼牌均在步行净高以上。
+function westDormDoor(x,z,y,w,h){
+ const c=0x555854,m=0xb6b8b1
+ for(let t of duo){
+  B(x+t*(w*.5-.036),z,y,.081,.084,h,c)
+  B(x+t*.035,z,y,.062,.098,h,c)
+  B(x+t*(w*.25-.011),z+.016,y+.035,w*.5-.127,.067,.318,0x767e7b)
+  B(x+t*.124,z+.043,y+.864,.039,.061,.423,m,cornice)
+ }
+ B(x,z,y+h-.432,w,.097,.076,c)
+ B(x,z,y+h-.043,w,.087,.084,c)
+ B(x,z,y-.017,w+.149,.214,.039,0x9b9c93,cornice)
+}
 function westYardHome(number,w,d,f,gallery){
  if(number===12)return westArcadeHome(w,d,f)
  const pair=number===9,short=number===10,over=number===11,orange=number===20,lab=number===21
- const chalk=pair?0xeae5d9:short?0xe6e3d6:orange?0xf3ebdf:lab?0xcac7be:0xddd6c9
+ const yard=pair||short||over
+ const chalk=pair?0xeee5ce:short?0xe8ddc7:orange?0xf3ebdf:lab?0xcac7be:0xddd6c9
  const sill=lab?0xe7e4dc:0xbcb6ad,core=lab?0xb0a99f:over?0xb5b1a9:0xd8d2c6
  const glass=lab?0x354c50:orange?0x485658:0x425256,base=.43,v=3.354,h=f*v+base
  const count=pair?13:lab?11:round(w/3.722),stair=short?2:over?4:floor(count*.5)
@@ -9621,6 +10100,12 @@ function westYardHome(number,w,d,f,gallery){
  B(0,0,0,w,d,base,0x8b8882,stone)
  B(0,shift*.5,base,w,d-shift,h-base,chalk,lab?fired:orange||over?stone:0)
  for(let s of duo){
+  if(yard){
+   let u=s*(w*.5+.081),t=-d*.5+.572
+   B(u,t,.321,.135,.139,h-.279,0xd9d4c8)
+   B(u+s*.066,t,.197,.274,.232,.173,0xafa89a,cornice)
+   for(let j=0;j<f;j++)B(u,t,base+j*v+.161,.184,.188,.074,0x626461)
+  }
   const outside=s===-1&&gallery
   at(0,s*(d/2-(outside?shift:0)),s>0?0:PI,()=>{
    lineOf(count,width,(x,dx,i)=>{
@@ -9632,10 +10117,21 @@ function westYardHome(number,w,d,f,gallery){
       const wide=lab?2.75:short?2.344:2.146
       B(x,.261,.153,wide+.192,.249,2.86,0x71736d)
       B(x,.406,.174,wide,.101,2.69,glass,curtain,.536)
-      B(x,.711,3.327,wide+.83,1.697,.194,sill,6)
+      const canopy=outside?.274:yard?.058:0
+      B(x,.711,3.327+canopy,wide+.83,1.697,.194,sill,6)
+      if(yard){
+       westDormDoor(x,.496,.174,wide,2.69)
+       for(let t of duo){
+        B(x+t*(wide*.5+.222),.896,3.359+canopy,.088,1.39,.126,0x7c7970,cornice)
+        B(x+t*(wide*.5+.221),.526,3.005+canopy,.067,.291,.328,0xe2ded3)
+       }
+       B(x,1.495,3.519+canopy,wide+.79,.093,.078,0x7b7972,cornice)
+       B(x+wide*.5+.362,.288,1.469,.27,.052,.389,0xeaebe4)
+       B(x+wide*.5+.362,.32,1.771,.274,.042,.072,0x8f4238)
+      }
       if(s>0||outside||over){
-       B(x,1.582,3.371,1.655,.11,.527,0x254842)
-       lettering(x,1.655,3.633,lab?'常悦楼':orange?'常怡楼':'本'+number,1.319,.363,ivory)
+       B(x,1.582,3.371+canopy,1.655,.11,.527,0x254842)
+       lettering(x,1.655,3.633+canopy,lab?'常悦楼':orange?'常怡楼':'本'+number,1.319,.363,ivory)
       }
       B(x,.877,.002,wide+.775,1.62,.174,0xaaa79e,stone)
       for(let t of duo)B(x+t*(wide/2+.104),.399,.207,.122,.171,2.774,0xdfded5)
@@ -9643,6 +10139,10 @@ function westYardHome(number,w,d,f,gallery){
       if(pair){
        for(let t of duo)B(x+t*.464,.312,y+.385,.615,.132,2.444,glass,27,.28)
       }else B(x,.316,y+.32,lab?2.38:1.39,.13,2.535,glass,sash,.37)
+      if(yard){
+       B(x,.391,y+1.21,pair?1.57:1.419,.086,.071,0xbbb7ac,cornice)
+       B(x,.389,y+2.236,pair?1.57:1.419,.089,.077,0xbbb7ac,cornice)
+      }
       B(x,.358,y+.261,lab?2.622:1.871,.279,.094,sill,6)
      }else{
       const open=(over&&s===1&&j>0),ww=dx*(lab?.775:over?.707:orange?.59:.64)
@@ -9650,35 +10150,43 @@ function westYardHome(number,w,d,f,gallery){
       const win=lab?curtain:pair||short?55:over?51:sash
       B(x,.059,y+wy,ww,.145,open?2.185:lab?1.946:1.774,glass,win,light)
       if(!outside)B(x,.103,y+wy-.093,ww+.183,.257,.118,pair||short?0x8f8b83:sill,6)
-      if(pair&&!outside&&j&&k%4!==1){
-       const side=dx*.277
-       for(let t of duo){
-        B(x+t*side,.423,y+2.907,.057,.784,.055,0x9c9b97)
-        overheadBar(x+t*side,.135,y+2.494,x+t*side,.727,y+2.911,.043,0x919394)
-       }
-       B(x,.761,y+2.918,ww+.472,.055,.055,0x898d8c)
-       if((k*7+j*3)%5<2){
-        B(x-.221,.758,y+1.981,.612,.082,.955,[0xbeb8aa,0x777b78,0x6f8498][(k+j)%3])
-        B(x+.371,.743,y+2.165,.352,.071,.76,0x525a65)
-       }
+      if(yard&&!outside&&!open){
+       if(!j)B(x,.117,y+wy+1.776,ww+.194,.24,.064,0xc5bdac,cornice)
+       if((pair||short)&&s>0&&j&&k%4!==1)westRoomRails(x,y,ww,k*7+j*3+number)
       }
       if(open){
        B(x,.376,y,dx-.057,.873,.159,sill,6)
        B(x,.711,y+.156,dx-.054,.127,.709,0xd6d1c5,stone)
        B(x,.703,y+.863,dx,.192,.085,0x717275)
        B(x+dx*.476,.411,y+.155,.119,.821,2.898,core,stone)
+       B(x,.61,y+2.69,dx-.13,.057,.054,0x8e8d83)
+       for(let t of duo)B(x+t*dx*.371,.61,y+2.71,.046,.053,.479,0x8e8d83)
+       if((j*5+k)%3===0)westHanger(x-.317,.611,y+2.692,j*3+k)
+       if(k%3===0)B(x+dx*.449,.792,y+.947,.137,.114,2.261,0xd2cbbd)
       }else if(!outside&&j>0&&i%3!==2&&!(lab&&j===f-1)){
        const u=x+dx*.283
-       B(u,.299,y+.147,.836,.568,.641,0xd7d5cd,condenser)
-       if(pair||short){
-        B(u,.328,y+.083,.951,.652,.068,0x888785,6)
-        B(u-.477,.18,y+.348,.172,.085,.099,0xada99c)
-       }
+       if(yard)westRoomBox(x+dx*.297,y+.172,1,(k+j)%3===0)
+       else B(u,.299,y+.147,.836,.568,.641,0xd7d5cd,condenser)
+      }else if(!j&&s>0&&(pair||short)&&k%4===1){
+       westRoomBox(x+dx*.301,y+.207,1,true)
       }
      }
-     if(outside&&!landing)B(x,shift-.1,y+.018,dx-.008,.217,.948,0xe3dfd6,stone)
+     if(outside&&!landing){
+      B(x,shift-.1,y+.018,dx-.008,.217,.948,0xe3dfd6,stone)
+      B(x+dx*.458,shift-.143,y+.968,.102,.166,2.219,0xd6cfc0)
+      if(k%4===1&&j){
+       B(x,.88,y+2.648,dx-.34,.058,.051,0x888a84)
+       for(let t of duo)B(x+t*(dx*.5-.35),.88,y+2.663,.05,.046,.53,0x868781)
+       westHanger(x-.611,.883,y+2.67,k+j*2)
+      }
+     }
     }
     if(outside)B(x-dx/2,inset-.135,base,.212,.219,h-base,chalk)
+    if(outside&&k%4===1){
+     let px=x+dx*.458
+     B(px,shift+.063,.264,.136,.144,h-.265,0xc4c0ae)
+     for(let j=0;j<f;j++)B(px,shift+.074,base+j*v+.161,.161,.163,.075,0x72706a)
+    }
     if(!outside&&!landing&&k>0&&(k%4===2||hasCore(k-1))){
      const xx=x-s*dx*.5
      B(xx,.159,.289,.113,.157,h-.422,0xe5e5dc)
@@ -9693,6 +10201,10 @@ function westYardHome(number,w,d,f,gallery){
   })
   for(let j=0;j<f;j++){
    const outer=s*(w*.5+.048),wy=base+1.287+j*v
+   if(over&&j){
+    B(outer,-.441,wy-.083,.308,1.684,.096,0xa7a49a,cornice)
+    B(outer-.016*s,0,base+j*v-.168,.136,d+.157,.174,0xaaa699)
+   }
    if(lab)for(let a of duo)B(outer,a*2.415,wy,.171,1.478,1.448,glass,sash,.31)
    else if(pair||short){
     const ww=short?1.033:1.397,t=short?.273:-1.911
@@ -9701,6 +10213,10 @@ function westYardHome(number,w,d,f,gallery){
     if(j)B(outer-.019*s,0,base+j*v-.174,.127,d+.093,.166,0xafa99e)
    }else B(outer,orange?.71:-.439,wy,.178,1.561,1.442,glass,sash,.37)
   }
+ }
+ if(over){
+  // 东段树影下的浅色收边。屋面走向和转角沿用校区底图。
+  B(w*.5-2.231,0,h-.18,4.472,d+.127,.172,0xc6c2b8)
  }
  if(orange){
   B(0,0,h-.223,w+.437,d+.617,.27,0xe2d9ca,cornice)
@@ -12371,60 +12887,153 @@ function eastWenchengCourt(){
  rect(732.638,97.614,2.713,12.876,'#cbc1af',0,.154)
  rect(734.814,92.624,7.257,3.031,'#c7beaf',0,.178)
  rect(741.691,92.624,8.021,1.97,'#d0c4b3',0,.203)
- for(let [x,z,h] of [[737.112,98.192,6.714],[741.543,97.869,7.287],[729.713,101.156,6.782],[696.83,101.312,6.118],[714.439,101.166,5.842]])shadeTree(x,z,h)
+ for(let [x,z,h] of [[737.112,98.192,6.714],[741.543,97.869,7.287],[729.713,101.156,6.782],[696.83,101.312,6.118]])shadeTree(x,z,h)
+ // 文成楼南侧面对东教楼的树保持原位、原冠幅。抬高树冠，不挡台阶前的老机位。
+ rect(714.439,101.166,1.134,1.162,'#87745c',0,.142)
+ tree(714.439,101.166,8.68,.262,{trunk:.307/.75,crown:.798*5.842/8.68})
  seed=saved
 }
 
-// 东区主路南的老教职工住宅。沿楼梯竖窗分单元，向南伸出封窗阳台，
-// 北坡老虎窗与南坡的矩形采光口错开。端部短楼只有两个单元。
+// 教职工住宅南立面。交付照能看到成对封窗、少数敞开的半间和空调托架。
+// 对面航拍提供了北坡老虎窗与东西两端山墙的轮廓。
 function eastTeachersHouse(w,n,k){
  const d=6.905,h=13.897,y0=.325,step=2.708
- const wallC=[0xf1f1e9,0xebedea,0xebece4][k%3], roofC=[0x4e6477,0x4a6071,0x536677][k%3],trim=0xf1f1ef
- const paneC=[0x637e89,0x648b95,0x506471,0x385973,0x80949b]
+ const wallC=[0xf1f1e9,0xebedea,0xebece4][k%3],roofC=[0x4e6477,0x4a6071,0x536677][k%3],trim=0xf0f1ed
+ const paneC=[0x587485,0x62848e,0x485c68,0x375674,0x73838a,0x40535b,0x426369]
+ const alu=0xc1c8c7,steel=0x818d93,wet=0x6a7174
  cover(0,.46,w,d+1.177)
  B(0,0,0,w,d,h,wallC,stone)
  B(0,0,0,w+.116,d+.144,.46,0x9e9b91)
- let dx=w/n
- for(let j=0;j<n;j++){
-  let x=dx*(j+.5)-w/2,sw=dx*.58
-  B(x,d/2+.581,.127,sw+.182,1.613,h-.27,0xc7d0d1)
-  for(let f=0;f<5;f++){
-   let y=y0+step*f
-   const seed=(j*8+f*2+k*13)%19,windows=paneC[(seed>>1)%5]
-   B(x,4.718,y+.209,sw, .377,2.044,windows,15,(seed+2)/21)
-   B(x,4.168,y-.056,sw+.269,1.72,.782,seed===11?0xa9bdc1:trim,6)
-   B(x,4.929,y+.732,sw+.25,.197,.165,trim,6)
-   for(let side of duo){
-    B(x+sw*.492*side,4.196,y+.747,.174,1.429,1.421,windows,14,.78)
-    let xx=x+side*.393*dx
-    B(xx,3.448,y+.737,dx*.126,.135,1.467,0x54707d,14,(seed+f)/26)
-    B(x+side*dx*.259,-3.466,y+.807,dx*.249,.12,1.409,0x536872,27,seed/19)
+ const dx=w/n,sw=dx*.585,lane=sw*.25
+ function awning(x,z,y,width,reach,c){
+  const angle=.286
+  B(x,z+reach*.483,y-.084,reach*1.048,width,.079,c,overheadSteel,angle,H)
+  B(x,z+reach,y-reach*.141-.091,width,.084,.136,c,cornice)
+  for(let s of duo)overheadBar(x+s*width*.405,z,y-.474,x+s*width*.405,z+reach*.849,y-.138,.043,steel)
+ }
+ function rack(x,y,w,shirts){
+  const z=5.421
+  for(let s of duo)B(x+s*w*.429,5.112,y,.048,.702,.052,steel)
+  B(x,z,y+.019,w,.053,.051,alu)
+  if(shirts){
+   for(let [j,c] of shirts.entries()){
+    const u=x+(j-.5)*.547
+    B(u,z+.008,y-.582,.424,.089,.615,c,cornice)
+    B(u,z+.013,y-.214,.594,.117,.218,c,cornice)
    }
-   if(seed%3!==0)B(x+dx*.351,3.821,y+.238,.91,.648,.549,0xdad8ce,19)
-   if(f&&seed%4===1)B(x,5.02,y+2.293,sw+.217,.918,.127,seed===5?0x2b6892:0xccccc1,6)
   }
-  B(x,4.237,h-.468,sw+.37,1.69,.549,trim,6)
+ }
+ for(let j=0;j<n;j++){
+  const x=dx*(j+.5)-w/2
+  // 阳台的两半都有侧窗。保留不同的框色，也保留几处没有封起来的敞口。
+  B(x,3.501,.183,sw+.038,.133,h-.364,0xc4cacc)
+  for(let f=0;f<5;f++){
+   const y=y0+step*f,id=(j*8+f*2+k*13)%19
+   const front=k===3,lip=front||k===6
+   const open=front?(j===2&&(f===0||f===4)||j===1&&f===2?-1:0):k===2&&j===1&&f===4||k===6&&j===3&&f===3?1:0
+   B(x,4.169,y-.282,sw+.163,1.722,.936,id===11?0xd9dfdc:trim,cornice)
+   B(x,4.893,y+.605,sw+.199,.298,.136,0xc4caca,cornice)
+   B(x,4.912,y+2.25,sw+.198,.237,.171,trim,cornice)
+   B(x,4.708,y+.697,.116,.587,1.578,trim,cornice)
+   for(let s of duo){
+    const u=x+s*lane,v=lane*1.945,g=x+s*(sw*.5-.013)
+    const tint=front&&j===3&&f===1?0x235386:paneC[(id+3*s+7)%7]
+    const cap=front&&j===0&&f===4&&s<0||front&&j===1&&f===4&&s>0||!front&&id===3
+    if(open===s){
+     B(u,3.612,y+.487,v,.147,1.763,0x35444a,sash,.16)
+     B(x,4.172,y+.708,.159,1.501,1.544,0xe6e5d9)
+     B(g,4.174,y+.722,.136,1.493,1.547,0xd1d5cf)
+     B(u,4.264,y+2.255,v,1.394,.143,0xc1c6c1,cornice)
+     B(u,4.928,y+.737,v,.196,.081,0xe8e9e2,cornice)
+     if(f===2){
+      rack(u,2.071+y,v*.837,[0x617887,0xc2c6c2])
+      B(u+.333,4.217,y+.648,.471,.411,.297,0x956953)
+     }
+    }else{
+     B(u,4.811,y+.696,v,.124,1.591,tint,sash,(id*5+s+1)%18*.044)
+     B(g,4.218,y+.691,.126,1.364,1.597,tint,sash,id/26)
+     if(lip||id%4===0){
+      B(g,4.855,y+.706,.097,.111,1.583,alu)
+      for(let r of duo)B(u+r*v*.231,4.883,y+.706,.061,.066,1.574,alu,cornice)
+      if(cap)B(u,4.912,y+1.917,v,.109,.092,alu,cornice)
+     }
+    }
+    const xx=x+s*dx*.393
+    B(xx,3.482,y+.743,dx*.139,.136,1.477,0x4a626e,lip&&id%3?30:sash,((id+s+23)%21)/27)
+    B(x+s*dx*.259,-3.466,y+.807,dx*.249,.12,1.409,0x536872,27,id/19)
+    if(front||id%4===1)B(xx,3.517,y+.654,dx*.161,.283,.107,0xc9c8be,cornice)
+    if(f>0&&(s===-1&&(front||id%3)||s===1&&id%4===1)){
+     // 窗下外机与包住阳台转角的外机，分处两个进深。
+     B(xx,3.702,y+.022,.864,.467,.532,0xd9d9d1,19)
+     if(lip){
+      B(xx,3.729,y-.042,.934,.546,.074,0x949d9b,cornice)
+      if(s<0&&id%3!==0)B(g-.248,4.399,y+.069,.414,.826,.502,0xc6c9c2,19)
+     }
+    }
+   }
+   if(front){
+    if(j===0&&f===2)awning(x+lane,4.845,y+2.288,2.216,.788,0xc7a661)
+    if(j===2&&f===3)awning(x-lane,4.846,y+2.269,2.086,.766,0xe3cea1)
+    if(j===2&&f===2)awning(x-dx*.4,3.537,y+2.292,1.344,.515,0x85929c)
+    if(j===1&&f===2)awning(x-dx*.407,3.537,y+2.228,1.415,.504,0xb7a26a)
+    if(f>=1)rack(x+lane,y+.409,lane*1.925,j===0&&f===2?[0xe0894a,0xa72e38]:null)
+   }else if((id===5||id===11)&&f>0)awning(x+(id===5?lane:-lane),4.854,y+2.312,sw*.467,.608,id===5?0x517a9c:0xc7baa3)
+  }
+  B(x,4.233,h-.403,sw+.279,1.674,.464,trim,cornice)
+  B(x,4.234,h+.054,sw+.142,1.645,.081,wet,cornice)
+  B(x,4.871,h+.124,sw+.191,.124,.106,0x7a8081)
   B(x,-3.722,.12,1.844,1.117,2.51,0x797e78,stone)
   B(x,-4.327,.24,1.279,.18,2.081,0x333b40,14,.819)
-  B(x,-4.016,2.707,2.36,1.811,.214,0xdbdeda,6)
+  B(x,-4.016,3.184,2.36,1.811,.192,0xdbdeda,6)
+  B(x,-4.284,2.519,1.844,.223,.676,0xb3b7b0,cornice)
+  B(x,-4.409,2.638,1.279,.122,.421,0x445960,sash,.208)
   for(let f=0;f<4;f++)B(x,-3.501,3.279+f*step,1.193,.167,1.516,0x3b5862,27,.44)
+  for(let s of duo){
+   const t=x+s*.743
+   B(t,-4.213,.14,.192,.253,3.057,0xb0b5ae,stone)
+   B(t,-4.274,.136,.216,.309,.263,0x95968d,stone)
+  }
+  B(x,-4.808,3.375,2.384,.133,.084,0x838b8e,cornice)
+  B(x,-4.471,.007,1.461,.428,.176,0xb3b0a6,stone)
+  B(x+dx*.468,3.533,.358,.084,.106,h-.38,0xb2b4ae)
  }
  B(0,0,h-.276,w+.284,d+.543,.273,0xc4cace,6)
- const rise=1.869,pitch=.492
- // 两侧的瓦面略出山墙。靠南是一排嵌入坡面的亮天窗，北侧逐间起小屋面。
+ const rise=1.869,pitch=.492,depth=3.698,gh=w*.5+.239
+ const near=1.006,far=2.403,cut=1.046
+ // 屋脊下的南坡分段铺瓦。照片里的天窗是凹进屋面的矩形小井，井底有阴影。
+ // 北坡仍然是向外起小屋面的老虎窗，两坡的屋檐都略出山墙。
  for(let j=0;j<10;j++){
-  const depth=d*(1-j*.1)
-  B(0,0,h+rise*.1*j-.029,w-.01,depth,.203,wallC)
+  const edge=d*.5*(1-j*.1),u=j<3?edge:min(edge,near-.081)
+  B(0,(u-edge)*.5,h+rise*.1*j-.029,w-.01,edge+u,.203,wallC)
+  if(edge>u)for(let s of duo)B((w*.5-.202)*s,(u+edge)*.5,h+rise*.1*j-.029,.393,edge-u,.203,wallC)
  }
- for(let s of duo){
-  B(0,s*1.828,h+.833,4.261,w+.479,.245,roofC,overheadSteel,pitch*s,H)
-  B(0,s*3.694,h-.149,w+.418,.261,.218,0x344455,6)
+ function sheet(l,r,z0,z1,extra=0){
+  const mid=(z0+z1)/2
+  B((l+r)/2,mid,h+.833+(1.828-mid)*Math.tan(pitch)+extra,(z1-z0)/cos(pitch),r-l,.245,roofC,overheadSteel,pitch,H)
  }
- B(0,0,h+rise-.015,w+.556,.299,.192,0x455660,6)
+ sheet(-gh,gh,-.046,near)
+ sheet(-gh,gh,far,depth)
+ B(0,-1.828,h+.833,4.261,w+.479,.245,roofC,overheadSteel,-pitch,H)
+ for(let s of duo)B(0,s*3.694,h-.149,w+.418,.261,.218,0x344455,6)
+ B(0,0,h+rise+.081,w+.556,.299,.193,0x435767,6)
  for(let j=0;j<n;j++){
   const x=-w*.5+dx*(j+.5)
-  B(x,1.787,h+1.009,1.271,2.087,.142,0xcdcdca,overheadSteel,pitch,H)
-  B(x,1.804,h+1.104,1.064,1.877,.096,(j+k)%6?0xe8e9e6:0x626770,overheadSteel,pitch,H)
+  sheet(j===0?-gh:x-dx+cut,x-cut,near,far)
+  if(j===n-1)sheet(x+cut,gh,near,far)
+  B(x,1.691,h+.57,cut*2+.129,1.557,.132,0x9ba4a8,cornice)
+  B(x,.991,h+.563,cut*2+.15,.189,.923,0xdfe0d9)
+  B(x,1.099,h+.712,cut*1.656,.086,.672,(k+j)%7===2?0x819196:0x384753,sash,.287)
+  B(x,1.123,h+1.381,cut*1.808,.193,.078,trim,cornice)
+  for(let s of duo){
+   const u=x+s*cut
+   B(u,1.718,h+.599,.119,1.449,.318,0xd5d9d6)
+   B(u,1.618,h+.941,1.548,.144,.261,0xd7dad7,overheadSteel,pitch,H)
+   B(u,1.716,h+1.132,1.582,.154,.079,0xcbd0cc,overheadSteel,pitch,H)
+   B(u,1.191,h+.714,.135,.447,.538,0xd7dad7)
+  }
+  if(k===3&&j===2||k===5&&j===3){
+   for(let i=0;i<3;i++)B(x+1.523,1.117+i*.354,h+1.549-i*.189,.368,.437,.065,0xa9a6a0,overheadSteel,pitch,H)
+  }
   B(x,-2.875,h-.034,2.658,2.407,1.117,wallC,stone)
   B(x,-2.944,h+1.026,2.393,2.313,.394,trim)
   B(x,-4.116,h+.169,2.064,.123,.882,0x324955,14,.28)
@@ -12444,7 +13053,7 @@ function eastTeachersHouse(w,n,k){
   B(0,.041,h-.078,2.196,.129,.693,0xabb4b9)
   B(0,.073,h+.615,1.218,.124,.252,0xb8c2c6)
   for(let s of duo){
-   B(s*.548,.117,h+.016,.898,.089,.476,0xdee2df,18)
+   B(s*.548,.117,h+.016,.898,.089,.476,(k===3&&side<0||k===6&&side>0)?0x475465:0xdee2df,18)
    B(s*.569,.119,h+.706,1.404,.157,.115,0x969fa4,overheadSteel,-s*.429)
   }
   B(0,.151,h-.162,2.371,.196,.119,0x9da3a2,6)
@@ -12489,7 +13098,7 @@ function eastPondRow(){
  at(-w/2,0,-H,()=>{
   for(let i=-1;i<2;i++)B(i*2.48,.046,3.896,1.946,.146,1.084,0x5d6767,screenWall)
   B(-.825,.083,.122,2.798,.212,2.624,0x7c8786,screenWall)
-  B(-.825,.496,2.771,3.22,1.326,.159,0xbab9ae,cornice)
+  B(-.825,.496,3.184,3.22,1.326,.159,0xbab9ae,cornice)
  })
  at(w/2,0,H,()=>{
   // 现场能分辨出四至五扇一组的上悬窗，雨棚下南端偏蓝，北端露出灰色压条。
@@ -14377,7 +14986,188 @@ function eastTeachingCourt(){
  B(18.10,-10.94,0,4.50,10.18,P,cPlinth,stone)
  B(18.10,-10.94,P,4.50,10.18,F,cWall,stone)
  B(13.25,-10.94,P+F-0.26,5.20,10.18,0.26,cSoffit,cornice)
- wing(5.75,20.35,-16.03,-5.85,5,P+F)
+ // 开学合影摄于北阶。用同次记录的 202 教室还原二层可进入的普通教室，
+ // 门的确切左右位置未见楼层图，按靠外廊一侧的高窗和前后门排布。
+ function studyRoom(){
+  const y=P+F,wall=0xe8e6dc,plinth=0xb1b4ae,dark=0x454b4d,frame=0x626c68,silver=0xc0c6c4
+  const x0=5.75,x1=20.35,z0=-16.03,z1=-5.85,cx=13.05,cz=-10.94
+  // 上层教室延用原轮廓。阶梯外廊和教室在同一标高。
+  wing(x0,x1,z0,z1,5,y+F-.121)
+  B(cx,cz,y-.222,x1-x0,z1-z0,.226,0xd6d7cc,stone)
+  for(let j=-7;j<=7;j++)B(cx+j*.922,cz,y+.003,.016,9.842,.004,0xa7afa6)
+  for(let j=-5;j<=5;j++)B(cx,cz+j*.916,y+.004,14.19,.016,.004,0xb9bdb2)
+  // 侧墙对齐原庭院窗台，室内和室外有分开的窗框。
+  B(x0+.101,cz,y,.207,10.174,F,wall)
+  B(x1-.089,cz,y,.19,10.176,F,wall)
+  B(cx,z1-.068,y,14.312,.153,F,wall)
+  for(let q of [x0+.212,x1-.212])B(q,cz,y,.088,9.915,.232,plinth,stone)
+  B(cx,z1-.154,y,14.251,.081,.236,plinth,stone)
+  for(let i=0;i<5;i++){
+   const x=7.524+i*2.785
+   B(x,z1-.155,y+1.13,2.412,.113,1.847,0x68818b,27,.166+.053*i)
+   B(x,z1-.202,y+1.018,2.514,.236,.123,0xbec1ba,cornice)
+   for(let s of duo)B(x+s*1.186,z1-.222,y+1.145,.134,.112,1.785,frame)
+   B(x,z1-.217,y+2.672,2.292,.087,.069,frame)
+   B(x,z1-.243,y+2.923,2.552,.161,.135,0xabaca6)
+   if(i===0||i===3){
+    for(let j=0;j<6;j++)B(x-.371+j*.173,z1-.294,y+1.234+.045*cos(j),.18,.131+.043*sin(j*1.97),1.733,j%2?0x838b8b:0x747b80)
+   }
+  }
+  // 沿外廊开两扇门，走廊至教室的门槛只有一条薄压边。
+  for(let [a,b] of [[x0,6.751],[8.994,17.614],[19.828,x1]]){
+   const x=(a+b)*.5,w=b-a
+   B(x,z0+.064,y,w,.197,F,wall,stone)
+   B(x,z0-.066,y,w,.094,.223,plinth,stone)
+   B(x,z0+.155,y,w,.097,.223,plinth,stone)
+  }
+  for(let [a,b,s] of [[6.751,8.994,1],[17.614,19.828,-1]]){
+   const x=(a+b)*.5,w=b-a
+   B(x,z0+.011,y+3.184,w,.211,.289,dark)
+   B(x,z0-.103,y+3.221,w-.119,.081,.189,0x9dabb0,sash,.316)
+   for(let d of [a,b])B(d,z0+.03,y,.134,.243,3.274,dark)
+   B(x,z0+.051,y+.007,w,.344,.019,silver,cornice)
+   const u=x+s*w*.51
+   const leafX=u+s*.514
+   B(leafX,z0-.242,y+.03,1.101,.126,3.066,0x5a6360,screenWall,0,.138*s)
+   B(leafX,z0-.317,y+1.309,.754,.132,1.334,0x798883,curtain,.28,.138*s)
+   B(leafX+s*.396,z0-.417,y+1.139,.096,.144,.402,silver)
+   B(u+s*.317,z0-.069,y+2.578,.457,.066,.291,0x3b6053)
+   for(let i=-1;i<=1;i++)B(u+s*.317+i*.097,z0-.109,y+2.654,.044,.039,.122,0xd4ddc7)
+   B(x+s*1.556,z0+.16,y+1.437,.213,.113,.295,0xc3c4bc)
+   B(x+s*1.556,z0+.215,y+1.468,.153,.066,.134,silver)
+  }
+  for(let i=0;i<3;i++){
+   const x=10.447+i*2.841
+   B(x,z0-.051,y+2.071,2.38,.14,.986,frame)
+   B(x,z0-.108,y+2.133,2.241,.084,.854,0x4e5a58,27,.252+.147*i)
+   B(x,z0+.178,y+2.023,2.326,.132,1.014,0x454d50,27,.175+.083*i)
+   for(let j=0;j<11;j++){
+    if(i===1&&j>7)continue
+    const u=x+(j-5)*.206
+    B(u,z0+.266,y+2.058+.066*cos(j*1.189),.225,.109+.061*((j+i)%2),.983,j%2?0x72787b:0x62686c)
+   }
+   B(x,z0+.239,y+3.026,2.474,.164,.081,0x90918d)
+   if(i!==2){
+    B(x+1.414,z0+.175,y+1.414,.388,.067,1.229,0xeae6ce)
+    B(x+1.414,z0+.194,y+2.538,.39,.066,.096,0xac5441)
+    B(x+1.414,z0+.204,y+1.449,.372,.057,.107,0x7f9652)
+    for(let j=0;j<3;j++)B(x+1.302+j*.1,z0+.211,y+1.683,.033,.053,.662,dark)
+   }
+  }
+  // 前方黑板在屏幕两侧滑动。教室照片里有一道铝合金粉笔槽与红色电子钟。
+  at(x0+.198,cz,H,()=>{
+   const board=0x23413b,edge=0xb9bdb5
+   B(0,.076,1.003,6.825,.147,1.847,dark)
+   B(0,.146,1.096,6.517,.127,1.657,board)
+   B(0,.229,1.061,3.754,.186,1.749,0x272c2f)
+   B(0,.321,1.121,3.493,.079,1.597,0x292e31)
+   // 电子钟取活动刚开始的 14:03。只画投影的色块和活动标题。
+   B(0,.367,1.15,2.779,.041,1.532,0xeae9e3,bulb,.034)
+   B(0,.401,2.379,2.773,.036,.302,0xab2631)
+   B(0,.404,2.322,2.777,.042,.061,0xd44948)
+   B(0,.396,1.15,2.771,.036,.084,0xb53139)
+   for(let i=0;i<5;i++){
+    B(-1.326+.027*i,.398,1.244+.086*i,.066+.051*i,.026,.094,0xb13039)
+    B(1.319-.018*i,.398,1.237+.051*i,.129+.037*i,.026,.061,0xab2c35)
+   }
+   lettering(0,.416,2.102,'苏州大学',.979,.216,0x3f4650)
+   lettering(0,.423,1.733,'开学典礼',1.428,.331,0xb33138)
+   for(let s of duo){
+    B(s*2.569,.199,1.037,1.621,.133,1.802,edge)
+    B(s*2.571,.269,1.117,1.5,.061,1.641,board)
+    B(s*3.413,.115,1.043,.102,.278,1.84,edge)
+    B(s*2.696,.136,.736,.163,.181,.17,0xb8b7a9)
+   }
+   B(0,.142,.979,6.948,.359,.07,silver,cornice)
+   B(0,.301,.927,6.875,.223,.086,edge,cornice)
+   B(-2.626,.314,1.032,.308,.162,.095,0x6d7367)
+   B(-2.334,.339,1.033,.173,.053,.042,0xe2ded3)
+   B(0,.222,2.849,6.891,.141,.077,edge)
+   B(0,.159,3.012,.858,.147,.322,0x28272b)
+   for(let [j,bits] of ['0110000','0110011','1111110','1111001'].entries()){
+    const x=(j-1.5)*.179+(j>1?.034:-.034)
+    for(let k=0;k<7;k++)if(bits[k]==='1'){
+     let [u,v,h]=[[0,1,1],[1,.5,0],[1,-.5,0],[0,-1,1],[-1,-.5,0],[-1,.5,0],[0,0,1]][k]
+     B(x+.054*u,.248,3.169+.101*v-(h?.011:.047),h?.106:.022,.026,h?.021:.091,0xd3424d,bulb,.233)
+    }
+   }
+   for(let v of [3.114,3.216])B(0,.245,v,.027,.043,.027,0xf0515a,bulb,.247)
+   B(4.107,.149,2.62,.616,.275,.566,0xbfc1b9,stone)
+   B(4.103,.267,2.674,.553,.128,.475,0xd3d3c8)
+   for(let j=0;j<4;j++)B(4.101,.341,2.79+j*.06,.325,.041,.024,0x8b9492)
+   B(4.399,.122,1.796,.056,.088,.886,0x969d91)
+   // 讲台屏幕向讲授者倾斜。上方的细杆及拾音器只悬在讲台的投影以内。
+   at(-1.963,1.316,0,()=>{
+    B(0,0,.007,1.713,.815,.133,0xa9aeac)
+    B(0,0,.124,1.495,.701,.838,0xb1b3b5,stone)
+    B(-.25,.373,.176,.516,.071,.682,0x5b6165,screenWall)
+    B(.452,.361,.205,.592,.059,.628,0xc3c3bf)
+    B(0,0,.952,1.872,1.013,.257,0xcecdca,stone)
+    B(0,0,1.204,1.879,1.021,.081,0xe1d9c0,cornice)
+    B(.13,.508,.968,1.274,.063,.249,0x995b33)
+    B(-.016,.01,1.268,.217,.1,.411,dark)
+    B(-.043,.008,1.415,.801,.13,.513,0x302f31)
+    B(-.041,-.046,1.465,.736,.066,.421,0x56646c,curtain,.082)
+    B(-.633,.184,1.279,.198,.195,.051,0x333435)
+    overheadBar(-.643,.191,1.269,-.752,-.056,1.627,.046,0x313535)
+    B(.394,.082,2.817,.043,.048,.558,frame)
+    overheadBar(.398,.087,2.835,.42,.178,2.691,.085,0x252825)
+   })
+  },y)
+  // 方格吊顶、两列格栅灯和中央空调风口。通道上的最低灯沿留足净高。
+  B(cx,cz,y+3.345,14.285,9.899,.068,0xd9d8d1,stone)
+  for(let i=-8;i<=8;i++)B(cx+i*.812,cz,y+3.331,.03,9.889,.032,0x8e9894)
+  for(let j=-6;j<=6;j++)B(cx,cz+j*.749,y+3.33,14.171,.026,.041,0x939a94)
+  for(let i=-3;i<=3;i++)for(let s of duo){
+   const x=cx+i*1.624,z=cz+s*2.614
+   B(x,z,y+3.302,1.549,.684,.067,0xaeb9b1)
+   B(x,z,y+3.275,1.403,.596,.061,0xe2e7e2,bulb,.26)
+   for(let k=-3;k<=3;k++)B(x+k*.189,z,y+3.258,.027,.581,.027,silver)
+  }
+  for(let x of [10.616,15.488]){
+   B(x,cz,y+3.269,1.573,1.419,.092,0xd2cdb6)
+   B(x,cz,y+3.263,1.358,1.171,.081,0x54564e)
+   for(let j=-4;j<=4;j++)B(x,cz+j*.121,y+3.245,1.205,.062,.054,0x777b70)
+  }
+  // 浅木桌板，粉棕围板，白钢架。两边各两组双人桌，留出中道、前后横道。
+  for(let j=0;j<6;j++){
+   const x=9.877+j*1.462
+   for(let s of duo)for(let q=0;q<2;q++){
+    const z=cz+s*(1.388+1.129*q)
+    at(x,z,0,()=>{
+     const steel=0xb2babe,timber=(j+q)%3?0xd9bb8d:0xd9be96
+     B(0,0,.926,.632,1.116,.087,timber,cornice)
+     B(-.227,0,.416,.102,1.075,.513,0xac806b)
+     B(.149,0,.804,.306,1.059,.08,0x997059)
+     for(let k of duo){
+      B(-.081,k*.466,.016,.104,.096,.89,steel)
+      B(-.034,k*.466,.035,.575,.098,.119,steel)
+      const x=.693+.062*sin(z*3.37+k*1.218)
+      B(x,k*.266,.026,.12,.099,.52,steel)
+      B(x,k*.266,.044,.424,.103,.087,steel)
+      B(x,k*.266,.52,.46,.444,.083,0xa97f62)
+      B(x+.202,k*.266,.588,.082,.436,.299,0x9c765d)
+      B(x+.241,k*.266,.838,.079,.438,.268,0xb18669)
+     }
+     if((j+q+(s>0?1:0))%5===2){
+      B(-.152,-.294,1.016,.141,.142,.338,0xa8c1cb)
+      B(-.153,-.295,1.161,.153,.153,.118,0xbe4b43)
+      B(-.156,-.294,1.352,.079,.091,.058,0x99322e)
+     }
+     if((j+q+(s>0?1:0))%4===2){
+      B(.086,.237,1.011,.338,.434,.047,0x426878,cornice)
+      B(.079,.222,1.049,.326,.405,.032,0xe7e5d9)
+      B(-.038,.226,1.084,.041,.293,.032,0x5c615d)
+     }
+    },y)
+   }
+  }
+  // 后墙的小型摄像机与明装电线见教室后排视角。
+  B(20.134,-8.714,y+2.837,.119,.066,.522,0x9c9c94)
+  B(20.091,-8.718,y+2.793,.283,.174,.141,0x8c9493)
+  B(20.037,-8.721,y+2.664,.193,.196,.155,0x46494c)
+ }
+ studyRoom()
 
  // 东北转角衔接塔与矩形核心（5层）
  B(21.325,-14.175,0,1.95,16.65,P,cPlinth,stone)
@@ -14524,35 +15314,68 @@ function eastTeachingCourt(){
 
  facadeBay(-26.41,-20.40,PI,16.4,5,{bays:5,seed:1})
  facadeBay(-6.21,-19.85,PI,23.8,5,{bays:7,seed:2})
-// 北向楼梯与多层开敞外廊。宽梯顶端接二层，两侧白墙包住平台。
+ // 同次合影可见外廊右侧两条砖红腰线、白色方柱与两侧四横杆扶手。
  at(13.05,-16.03,PI,()=>{
-  const rail=0x717882,cap=0xab6859
-  for(const s of duo){
+  const steel=0x737978,edge=0xaba6a0,trim=0xb27865,cap=0x8d564b
+  for(let s of duo){
    B(7.06*s,2.04,0,.48,4.08,h5,cWall,stone)
-   for(let j of [1,3,4])B(s*7.06,2.057,P+F*j+.252,.54,4.101,.35,cap,cornice)
+   for(let j of [1,2,3,4]){
+    const z=2.067,y=P+F*j+1.263
+    B(7.056*s,z,y,.542,4.102,.455,trim,cornice)
+    B(7.056*s,z,y+.416,.559,4.114,.076,cap,cornice)
+    B(7.056*s,z,y-.058,.534,4.126,.087,0xd2c8b9,cornice)
+   }
+   for(let i=0;i<3;i++)B(6.807*s,1+i*1.166,.231,.089,.043,h5-.34,0xd6d0c3)
   }
   for(let f=1;f<=4;f++){
-   const y=P+F*f
+   const y=P+F*f,edgeX=f===1?-2.71:6.599,w=edgeX+6.624
    B(0,1.644,y-.291,13.78,3.294,.297,cPier,cornice)
-   B(0,3.307,y-.126,13.74,.158,.19,cap,cornice)
-   B(0,-.021,y+.292,12.92,.225,2.58,cWin,curtain,.174*f)
-   for(const x of [-6.61,-4.7,-2.68,6.61])B(x,3.136,y,.394,.449,F-.391,cPier,stone)
-   for(const x of [-5.62,-.231,5.412])B(x,1.37,y+F-.474,.242,.242,.075,cGlow,bulb,.9)
-   const end=f===1?-2.71:6.59,w=end+6.62
-   for(const h of [.414,.89])B(end-w*.5,3.217,y+h,w,.072,.064,rail,cornice)
-   for(let i=0;i<=Math.round(w);i++)B(end-i*w/Math.round(w),3.217,y,.066,.073,.924,rail,cornice)
+   B(0,3.277,y-.168,13.742,.183,.226,trim,cornice)
+   B(0,3.327,y-.173,13.752,.167,.034,cap,cornice)
+   B(0,3.332,y+.022,13.776,.19,.047,0xca9483,cornice)
+   for(let j=-7;j<=7;j++)B(j*.884,3.399,y-.144,.016,.024,.156,cap)
+   if(f>1){
+    B(0,-.021,y+.293,12.92,.218,2.581,cWin,curtain,.174*f)
+    for(let k=-3;k<=3;k++)B(k*1.797,.143,y+.114,.119,.153,3.108,cPier)
+    B(0,.124,y+2.452,12.874,.139,.087,0x879599)
+   }
+   for(let x of [-6.61,-4.7,-2.68,6.61]){
+    B(x,3.136,y,.394,.449,F-.287,cPier,stone)
+    B(x,3.172,y+.003,.428,.453,.167,0xc8c5bb,stone)
+    B(x,3.362,y-.191,.391,.124,.41,cPier)
+   }
+   for(let x of [-5.62,-2.039,.214,2.356,5.411]){
+    B(x,1.367,y+F-.341,.213,.219,.067,0x6c6e6c,cornice)
+    B(x,1.369,y+F-.365,.137,.141,.034,cGlow,bulb,.352)
+   }
+   for(let h of [.321,.623,.916])B(edgeX-w*.5,3.217,y+h,w,.062,h===.916?.073:.048,steel)
+   let n=round(w/.788)
+   for(let i=0;i<=n;i++){
+    const q=edgeX-i*w/n
+    B(q,3.216,y+.041,.054,.064,.897,0x999c9a)
+    B(q,3.214,y+.069,.112,.135,.112,steel)
+   }
   }
-  B(0,1.651,h5-.394,13.78,3.316,.396,cPier,cornice)
+  B(0,1.651,h5-.32,13.78,3.316,.321,cPier,cornice)
   B(0,1.624,h5,13.793,3.245,.182,cRoof,roof)
-  B(-4.79,.016,P,3.884,.19,3,cGlassDark,curtain,.622)
+  B(-4.79,.015,P,3.884,.206,3,cGlassDark,curtain,.51)
   const rise=(P+F)/19
   for(let i=0;i<19;i++){
-   const z=3.51+(18-i)*.379
-   B(1.953,z,0,9.346,.386,(i+1)*rise,i%2?0xc5b6aa:0xd1c3b7,stone)
-   if(!(i%3))for(const x of [-2.598,6.509])B(x,z,(i+1)*rise,.093,.094,1.078,rail,cornice)
+   const z=3.51+(18-i)*.379,y=(i+1)*rise
+   B(1.953,z,0,9.346,.386,y-.047,i%2?0xb5a294:0xbaaca3,stone)
+   B(1.951,z+.007,y-.057,9.371,.402,.058,i%2?0xc1aea6:0xc9b6ac,cornice)
+   B(1.952,z+.154,y-.017,9.141,.048,.022,0x84746d,cornice)
+   for(let x of [-1.222,.337,1.953,3.551,5.098])B(x,z,y-.011,.017,.371,.019,0x95857c)
+   if(i%3===0)for(let x of [-2.534,6.466]){
+    B(x,z,y,.087,.091,1.085,steel)
+    B(x,z,y,.159,.162,.077,0x838782)
+   }
   }
-  for(const x of [-2.598,6.509])for(const dy of [.36,.702,1.026])
-   overheadBar(x,10.332,rise+dy,x,3.51,P+F+dy,.073,rail)
+  for(let x of [-2.534,6.466]){
+   for(let h of [.269,.534,.798,1.062])overheadBar(x,10.332,rise+h,x,3.51,P+F+h,h>1?.092:.049,steel)
+   overheadBar(x,10.572,rise+1.086,x,10.321,rise+1.086,.091,steel)
+   B(x,3.417,P+F,.131,.157,1.036,steel)
+  }
  })
  // 东北衔接段北面、西面与圆弧西侧收口
  stepSlit(21.325,-22.50,PI,1.90,5,8)
@@ -19335,7 +20158,7 @@ function overseasLawn(){
    const a=j*2.095+.333*sin(i),vx=cos(a)*radius,vz=sin(a)*radius
    const p=x+vx*.629,q=z+vz*.594,y=h*(.527+j*.036)
    overheadBar(x,z,h*(.339+j*.036),p,q,y,.212,bark)
-   overheadBar(p,q,y,x+vx*.856,z+vz*.784,y+1.697,.131,0x6b5038)
+   winterBar(p,q,y,x+vx*.856,z+vz*.784,y+1.697,.131,0x6b5038)
    for(let k=0;k<3;k++){
     const dir=a+(k-1)*1.473,u=p+cos(dir)*radius*.557,v=q+sin(dir)*radius*.546
     const t=y+1.356+k*.43+.497*cos(4.134*i+3*k),cv=.28+.155*cos(3.174*j+i)+.186*k
@@ -20151,30 +20974,32 @@ function westDryingRack(w,covered=false,index=0){
  const rodZs=covered?[-.62,-.21,.21,.62]:[-.46,-.155,.155,.46]
  const usableHalf=len*.5-(covered?.30:.36)
  if(covered){
-  const frameCol=0x7b8287,frameDark=0x646b70,rodCol=0xbac1c6
-  const postX=len*.5-.16,postZ=1.01
+  const frameCol=0x858783,frameDark=0x6f706a,rodCol=0xbac1c6
+  const postX=len*.5-.123,postZ=1.077
   for(let sx of duo)for(let sz of duo){
-   B(sx*postX,sz*postZ,0,.15,.15,.05,frameDark,cornice)
-   B(sx*postX,sz*postZ,.05,.08,.08,2.21,frameCol,cornice)
+   const x=sx*postX,z=sz*postZ
+   B(x,z,0,.173,.178,.097,frameDark,cornice)
+   B(x,z,.094,.077,.077,2.134,frameCol,cornice)
+   overheadBar(x,z,1.946,x,z-sz*.264,2.24,.053,frameDark)
   }
-  for(let sz of duo)B(0,sz*postZ,2.26,len-.24,.076,.09,frameCol,cornice)
-  for(let sx of duo)B(sx*postX,0,2.26,.076,postZ*2-.076,.08,frameCol,cornice)
-  B(0,0,2.88,len-.18,.06,.07,frameDark,cornice)
-  for(let sx of duo)for(let sz of duo){
-   overheadBar(sx*postX,sz*postZ,2.34,sx*postX,0,2.91,.045,frameCol)
+  for(let sz of duo)B(0,sz*postZ,2.191,len-.16,.076,.09,frameCol,cornice)
+  for(let sx of duo)B(sx*postX,0,2.193,.076,postZ*2,.083,frameCol,cornice)
+  // 浅拱雨棚沿巷延伸，前檐能看见镀锌薄板的折边。
+  const n=6
+  for(let i=-n;i<=n;i++){
+   const x=i*(len-.095)/(2*n+1),h=2.564-.236*i*i/(n*n)
+   B(x,0,h,(len-.095)/(2*n+1)+.007,2.554,.088,i%2?0xc6c4b9:0xb4b5ac,roof)
+   for(let sz of duo)B(x,sz*1.263,h-.069,(len-.095)/(2*n+1)+.012,.059,.107,0x969991,cornice)
   }
-  const tiers=[
-   [0,.42,2.95,.09,0xcdd3d7],
-   [.39,.364,2.86,.11,0xc5ccd1],
-   [.71,.284,2.71,.17,0xbcc4ca],
-   [.955,.214,2.50,.23,0xb3bcc3],
-   [1.113,.114,2.27,.25,0xa9b3ba]
-  ]
-  B(0,0,tiers[0][2],len,tiers[0][1],tiers[0][3],tiers[0][4],roof)
-  for(let i=1;i<tiers.length;i++){
-   let [tz,td,ty,th,tc]=tiers[i]
-   for(let s of duo)B(0,s*tz,ty,len-i*.006,td,th,tc,roof)
+  for(let sz of duo){
+   let z=sz*postZ
+   for(let t of duo){
+    overheadBar(t*postX,z,2.244,t*postX*.547,z,2.477,.056,frameCol)
+    overheadBar(t*postX*.547,z,2.477,0,z,2.55,.056,frameCol)
+   }
+   B(0,z,2.267,.056,.057,.294,frameCol,cornice)
   }
+  for(let sx of duo)B(sx*(postX-.062),0,2.25,.094,2.532,.106,0x858882,cornice)
   for(let sx of duo)B(sx*postX,0,1.843,.06,postZ*2-.08,.069,frameDark,cornice)
   for(let rz of rodZs)B(0,rz,rodY-.026,len-.30,.044,.044,rodCol,cornice)
  }else{
@@ -20204,6 +21029,7 @@ function westDryingRack(w,covered=false,index=0){
   B(x+skew*.035,z+skew*.038,topY-drop*.90,span*.88,.054,drop*.88,tint(col,.91),cornice)
   B(x-span*.30,z+skew*.012,topY-drop-.09,span*.32,.068,.10,tint(col,.95),cornice)
   B(x+span*.28,z-skew*.012,topY-drop-.13,span*.25,.066,.14,tint(col,.97),cornice)
+  for(let s of duo)B(x+span*s*.44,z+skew*.041,topY-drop-.041,.067,.04,drop+.053,tint(col,.862),cornice)
  }
  function shirt(r,u,col,longSleeve,flip){
   const x=placeX(u,.30),z=rodZs[r]
@@ -20214,6 +21040,9 @@ function westDryingRack(w,covered=false,index=0){
    else B(x+s*.23,z,1.54,.11,.060,.22,tint(col,.93),cornice)
   }
   B(x+flip*.10,z+flip*.012,1.11,.14,.060,.08,tint(col,.91),cornice)
+  const wire=[0x798ca1,0x739592,0xb28a6c,0x86749d][(idx+r)%4]
+  for(let s of duo)overheadBar(x,z,1.821,x+s*.207,z,1.734,.025,wire)
+  B(x,z-.013,1.897,.069,.048,.064,wire,cornice)
  }
  function towel(r,u,col,stripeCol,drop,flip){
   const tw=.34,x=placeX(u,tw*.52),z=rodZs[r],topY=rodY+.035
@@ -20227,6 +21056,14 @@ function westDryingRack(w,covered=false,index=0){
   B(x,z,1.60,.28,.074,.21,col,cornice)
   B(x-.074,z+flip*.008,.98,.122,.064,.63,col,cornice)
   B(x+.074,z-flip*.008,1.03,.122,.064,.58,tint(col,.92),cornice)
+ }
+ if(covered&&idx===0){
+  for(let i=0;i<5;i++)westHanger((i-2)*.604,.623,rodY,i*3+7)
+  trousers(1,.616,0x383e45,1)
+  towel(1,-.768,0x72909d,0x58707b,.61,-1)
+  bedsheet(0,-.473,.981,1.164,0xd0c2ab,1)
+  shirt(0,.716,0x395069,true,-1)
+  return
  }
  if(idx===0){
   bedsheet(0,-.45,.98,1.16,0xdad5ca,1)
@@ -20282,7 +21119,7 @@ function westDryingRack(w,covered=false,index=0){
 // 男生大院巷底的阳台楼。照片中无楼号，朝向与红檐位置在图册中标为参照复原。
 function westArcadeHome(w,d,f){
  const v=3.292,base=.357,h=f*v+base,front=d*.5,face=front-1.553,back=-front
- const chalk=0xf0eadc,frame=0xe8e3d6,metal=0xbab8ac,cap=0x995344
+ const chalk=0xefe8da,frame=0xf0eadc,metal=0xc6c1b7,cap=0x93453a
  const step=(w-.543)/7
  cover(0,0,w,d)
  B(0,0,0,w+.068,d+.072,base,0x989387,stone)
@@ -20301,9 +21138,17 @@ function westArcadeHome(w,d,f){
  for(let j=0;j<f;j++){
   const y=j*v+base
   if(j){
-   B(0,front-.799,y-.228,w+.058,1.67,.246,frame)
+   B(0,front-.799,y-.148,w+.058,1.67,.166,frame)
    B(0,front-.102,y+.008,w-.365,.183,.88,0xe7e3d6,stone)
    B(0,front-.102,y+.88,w-.342,.246,.077,0xc4bcad,6)
+   for(let i=0;i<7;i++){
+    let x=(i-3)*step,q=(i*5+j*7)%13
+    if(q<6){
+     B(x+.736,front-.01,y+.569,.236,.03,.283,0xd8d1c2)
+     B(x+.634,front-.017,y+.755,.587,.034,.096,0xd8d1c2)
+    }
+    B(x,front-.056,y-.137,step-.257,.216,.058,0xd6cfc3,cornice)
+   }
   }
   B(0,back-.024,y-.149,w+.03,.197,.193,0xc6c1b7)
   for(let k=0;k<7;k++){
@@ -20312,39 +21157,54 @@ function westArcadeHome(w,d,f){
     let side=x+step*.5
     B(side,front-.147,y,.249,.258,v-.061,frame)
     if(j)B(side,front-.8,y,.146,1.35,1.32,frame)
-    if(k===0||k===4)B(side,front+.031,y,.087,.115,v,0xb7b4a8)
+    if(k===0||k===4){
+     B(side,front+.031,y,.087,.115,v,0xb7b4a8)
+     B(side,front+.033,y+.387,.153,.172,.065,0x737367)
+    }
    }
    if(!j&&k===1){
     B(x,face+.087,y,2.42,.232,2.68,0x5a5652)
     B(x,face+.218,y+.05,2.244,.133,2.524,0x36484f,curtain,.641)
-    B(x,front-.319,2.953,3.831,2.102,.19,0xb5b0a4,6)
-    B(x,front+.741,2.61,1.617,.126,.454,0x244844)
-    lettering(x,front+.826,2.839,'本12',1.29,.315,ivory)
+    westDormDoor(x,face+.305,y+.05,2.244,2.524)
+    B(x,front-.319,3.551,3.831,2.102,.179,0xb5b0a4,6)
+    B(x,front+.741,3.535,1.617,.126,.454,0x244844)
+    lettering(x,front+.826,3.758,'本12',1.29,.315,ivory)
     for(let n=0;n<2;n++)B(x,front+.559-n*.357,n*.153,3.039,.523,.16,0xb5b0a5,stone)
    }else{
     B(x+.854,face+.064,y+.028,.842,.172,2.526,0x7b8180)
     B(x+.854,face+.164,y+.634,.698,.067,1.81,0x374449,51,l)
     B(x-.607,face+.057,y+.834,1.596,.181,1.675,0x4a5759,51,.99-l)
     B(x-.607,face+.13,y+.749,1.743,.243,.094,0xaaa499,6)
-    if(j&&r%4!==0)B(x-1.19,face+.345,y+1.97,.834,.526,.63,0xd4d0c6,condenser)
+    if(j&&r%4!==0){
+     let u=x-1.384
+     B(u,face+.386,y+2.237,.759,.536,.587,0xd4d0c6,condenser)
+     B(u,face+.369,y+2.18,.803,.593,.06,0x99958a,cornice)
+     overheadBar(u-.259,face+.106,y+1.894,u-.259,face+.549,y+2.192,.046,0x99958a)
+     B(u-.409,face+.167,y+2.423,.096,.106,.646,0xddd7c8)
+    }
     if(j&&r%3!==1){
      const z=front-.41
      B(x+.11,z,y+2.563,2.96,.057,.056,0x83847c)
      for(let s of duo)B(x+.11+s*1.315,z,y+2.582,.045,.043,.542,0x868781)
      for(let n=0;n<1+r%3;n++){
-      let a=x-.794+.52*n+.117*(r%4),b=y+2.393,c=[0x59626d,0x434b57,0x959484,0xc5b6a6,0xd9d9ce,0x556878][(r+n*5)%6]
-      B(a,z,b,.033,.034,.18,0xa1a09a)
-      B(a,z,b-.738,.329,.096,.742,c)
-      B(a,z,b-.257,.468,.078,.203,c)
+      let a=x-.652+.595*n+.117*(r%4)
+      westHanger(a,z,y+2.579,r+n*5)
      }
     }
    }
    if(k===1){
     B(x,back-.193,y-.062,2.815,.516,v+.024,frame)
     B(x,back-.484,y+.217,1.329,.14,2.407,0x415157,sash,l)
+    B(x,back-.536,y+1.671,1.43,.119,.086,0xa09b92)
+    B(x,back-.548,y+.153,1.507,.209,.078,0x898784,cornice)
    }else{
     B(x,back-.038,y+1.061,1.667,.134,1.482,0x4c595d,55,l)
     B(x,back-.093,y+.959,1.844,.308,.121,0x87837b,6)
+    if(k===2||k===5){
+     let u=x+step*.422
+     B(u,back-.107,y-.113,.125,.134,v,0xd6cfc1)
+     B(u,back-.111,y+.413,.186,.178,.079,0x727369)
+    }
    }
   }
  }
@@ -20353,6 +21213,11 @@ function westArcadeHome(w,d,f){
  B(0,front+.026,h+.085,w+.13,.226,.422,cap,pantile)
  B(0,front+.072,h+.493,w+.179,.346,.134,0xa65c46,pantile)
  B(0,front+.177,h+.013,w+.217,.129,.117,0xe9e2d3,6)
+ for(let i=0;i<7;i++){
+  let u=(i-3)*step
+  B(u,front+.207,h+.261,step-.113,.04,.082,i%3===1?0xae624d:0x924639,pantile)
+  B(u,front+.243,h+.006,.111,.049,.163,0xcac2af,cornice)
+ }
  for(let s of duo)B(s*(w*.5-.022),front-.732,h+.287,.237,1.611,.292,cap,pantile)
  B(4.693,-1.76,h+.306,6.22,.431,.159,0x888787,6)
 }
@@ -20361,7 +21226,7 @@ function westGuardRoom(){
  const wallWhite=0xeee9df,trimWhite=0xf5f1e8,plinth=0x9a978e,capGrey=0xc8c5bc
  const seamGrey=0xb9b6ad,roofDeck=0x5a5d62,winDark=0x343a40,glassDark=0x2d3f48
  const sillGrey=0xadb2b5,gateGrey=0x666c72,steelDark=0x4d535a,handleCol=0xc8cdd0
- const canopyCol=0xc2beb0,canopyRib=0x8d9398,pipeGrey=0xbec3c6
+ const canopyCol=0xd3c6a4,canopyRib=0x8d9398,pipeGrey=0xbec3c6
 
  B(3.555,-1.50,0,3.37,3.04,.28,plinth,stone)
  B(3.545,-1.50,.28,3.35,3.00,2.74,wallWhite,wall)
@@ -20372,13 +21237,11 @@ function westGuardRoom(){
  B(3.545,-1.50,2.66,3.38,3.03,.04,seamGrey,cornice)
  B(3.545,-1.49,1.06,3.38,3.01,.032,seamGrey,cornice)
 
- B(1.862,-1.90,1.23,.016,1.06,.94,glassDark,sash,.48)
- for(let y of [1.18,2.17])B(1.845,-1.90,y,.05,1.18,.05,winDark,cornice)
- for(let z of [-1.34,-2.46])B(1.845,z,1.23,.05,.06,.94,winDark,cornice)
- B(1.848,-1.90,1.23,.044,.04,.94,winDark,cornice)
- B(1.825,-1.90,1.12,.09,1.24,.06,sillGrey,cornice)
- B(1.858,-2.74,1.54,.024,.34,.32,0xf2efe6,cornice)
- B(1.842,-2.74,1.80,.008,.34,.06,0x8f3438,cornice)
+ B(1.862,-2.256,1.23,.016,1.06,.94,glassDark,sash,.48)
+ for(let y of [1.18,2.17])B(1.845,-2.256,y,.05,1.18,.05,winDark,cornice)
+ for(let z of [-1.696,-2.816])B(1.845,z,1.23,.05,.06,.94,winDark,cornice)
+ B(1.848,-2.256,1.23,.044,.04,.94,winDark,cornice)
+ B(1.825,-2.256,1.12,.09,1.24,.06,sillGrey,cornice)
 
  B(3.74,.008,1.21,1.66,.016,.96,glassDark,sash,.52)
  for(let y of [1.16,2.17])B(3.74,.025,y,1.78,.05,.05,winDark,cornice)
@@ -20399,37 +21262,63 @@ function westGuardRoom(){
  B(-2.12,.02,0,.50,.48,.28,plinth,stone)
  B(-2.11,.02,.28,.48,.44,3.06,wallWhite,wall)
  B(-2.115,.02,2.24,.49,.46,.036,seamGrey,cornice)
- B(-2.13,.02,3.34,.52,.50,.12,capGrey,cornice)
+ B(-2.13,.02,3.34,.52,.50,.21,capGrey,cornice)
  B(2.12,.15,0,.50,.26,.28,plinth,stone)
  B(2.11,.12,.28,.48,.24,3.06,wallWhite,wall)
  B(2.115,.125,2.24,.49,.25,.036,seamGrey,cornice)
- B(2.13,.14,3.34,.52,.28,.12,capGrey,cornice)
+ B(2.13,.14,3.34,.52,.28,.21,capGrey,cornice)
 
- at(0,0,0,()=>{
- B(0,.06,2.77,3.74,.07,.05,gateGrey,cornice)
- B(0,.06,2.97,3.74,.07,.05,gateGrey,cornice)
- for(let x of [-1.12,-.37,.37,1.12])B(x,.06,2.82,.04,.05,.15,gateGrey,cornice)
- B(-2.08,-2.92,-.44,.22,.22,.06,steelDark,cornice)
- B(-2.08,-2.92,-.38,.131,.131,3.40,steelDark,cornice)
- B(-2.08,-1.36,3.02,.10,3.24,.08,steelDark,cornice)
- B(1.93,-2.92,2.58,.14,.14,.473,steelDark)
- B(1.83,-1.36,3.02,.08,3.24,.08,steelDark,cornice)
- for(let z of [.16,-1.38,-2.92])B(-.12,z,3.03,3.82,.065,.07,steelDark,cornice)
- B(-.20,-1.36,3.10,4.14,3.36,.05,canopyCol,roof)
- for(let x of [-1.45,-.20,1.05])B(x,-1.36,3.15,.06,3.34,.03,canopyRib,roof)
- for(let z of [.34,-3.06])B(-.20,z,3.04,4.16,.04,.13,steelDark,cornice)
-
- },.44)
+ // 照片里门扇向院内折回，门楣留一排方格，轻棚的纵肋能从底下看到。
+ const top=3.536,low=3.244
+ B(0,.06,low,3.821,.097,.067,gateGrey,cornice)
+ B(0,.06,top,3.82,.098,.063,gateGrey,cornice)
+ for(let i=-3;i<=3;i++)B(i*.457,.061,low+.048,.049,.07,.265,gateGrey,cornice)
+ B(-2.08,-2.261,0,.228,.228,.097,plinth,stone)
+ B(-2.08,-2.261,.097,.131,.131,top-.092,steelDark,cornice)
+ B(-2.08,-1.36,top-.061,.106,3.45,.087,steelDark,cornice)
+ B(1.93,-2.92,2.58,.14,.14,.957,steelDark)
+ B(1.83,-1.36,top-.061,.094,3.451,.087,steelDark,cornice)
+ for(let z of [.18,-1.38,-2.92])B(-.12,z,top-.052,3.931,.079,.089,steelDark,cornice)
+ B(-.12,-1.36,top+.094,4.226,3.634,.066,canopyCol,roof)
+ for(let i=-4;i<=4;i++){
+  let x=-.12+i*.511
+  B(x,-1.36,top+.03,.057,3.59,.066,canopyRib,cornice)
+  if(i%2===0)B(x,-1.36,top+.154,.061,3.551,.037,0xaea590,cornice)
+ }
+ for(let z of [.455,-3.175])B(-.12,z,top-.043,4.259,.059,.199,steelDark,cornice)
+ for(let s of duo)overheadBar(-2.08,-2.261,3.115,-2.08,-2.261+s*.476,top-.045,.059,steelDark)
+ // 门卫侧窗旁的白底红边告示，棚下的电线沿墙走。
+ B(1.826,-1.373,1.457,.053,.54,.455,0xe5e3db)
+ for(let y of [1.465,1.853])B(1.793,-1.373,y,.041,.548,.067,0x873937)
+ for(let i=0;i<3;i++)B(1.792,-1.391,1.562+i*.088,.037,.427-.051*i,.02,0x9d9789)
+ B(1.813,-1.529,2.937,.06,2.858,.06,0x777467)
+ for(let z of [-.375,-1.546,-2.788])B(1.813,z,2.888,.102,.078,.132,0x5b5b55)
+ overheadBar(1.841,-.423,2.977,1.71,-.305,3.507,.041,0x514e44)
+ overheadBar(1.84,-.374,2.983,1.657,-.22,3.211,.031,0x514e44)
+ overheadBar(1.657,-.22,3.211,1.691,-.24,3.514,.031,0x514e44)
+ // 红色小旗和拴绳在门楣后侧，不压低步行净高。
+ overheadBar(-2.066,-2.941,3.481,1.862,-2.952,3.489,.032,0x806e52)
+ for(let i=0;i<5;i++){
+  const x=-1.621+i*.774
+  B(x,-2.943,3.355,.245,.034,.125,0xb34330)
+  B(x+.037,-2.945,3.249,.173,.036,.107,0xad372b)
+  B(x+.068,-2.948,3.206,.088,.029,.053,0x9a322a)
+ }
  for(let s of duo){
   const gx=s*1.78
-  B(gx,-.62,2.24,.055,1.16,.06,gateGrey,cornice)
+  B(gx,-.62,2.291,.074,1.22,.092,gateGrey,cornice)
   B(gx,-.62,.08,.055,1.16,.06,gateGrey,cornice)
-  B(gx,-.07,.14,.055,.06,2.10,gateGrey,cornice)
-  B(gx,-1.17,.14,.055,.06,2.10,gateGrey,cornice)
-  B(gx,-.62,1.06,.064,1.04,.075,gateGrey,cornice)
-  for(let z of [-.345,-.62,-.895])B(gx,z,.14,.032,.032,2.10,gateGrey,cornice)
-  B(gx,-1.12,.99,.074,.12,.21,steelDark,cornice)
-  B(gx-s*.050,-1.11,.96,.026,.03,.27,handleCol,cornice)
+  for(let z of [-.071,-1.171])B(gx,z,.131,.074,.068,2.18,gateGrey,cornice)
+  B(gx,-.62,1.039,.085,1.117,.133,steelDark,cornice)
+  for(let z of [-.345,-.62,-.895]){
+   B(gx,z,.147,.045,.044,.897,gateGrey,cornice)
+   B(gx,z,1.775,.047,.049,.52,gateGrey,cornice)
+  }
+  B(gx,-.62,1.723,.067,1.114,.074,gateGrey,cornice)
+  for(let y of [.276,2.049])B(gx+s*.077,-.058,y,.197,.097,.136,steelDark,cornice)
+  B(gx,-1.047,.957,.099,.284,.249,steelDark,cornice)
+  B(gx-s*.063,-1.039,1.023,.074,.142,.131,0x48766b)
+  B(gx-s*.089,-1.142,.884,.058,.069,.117,handleCol,cornice)
  }
 }
 
@@ -20454,14 +21343,23 @@ function westResidenceCourt(){
      B(q-.423,0,h-.415,.24,.418,.42,0xd2cebf)
      B(q-.323,0,h-.212,.52,.413,.21,0xd6d2c2)
     }
-    if(t===0||t===8)B(q,0,h*.649,.231,.427,.235,0x554e46)
+    if(t===0||t===8){
+     B(q,0,h*.649,.248,.429,.253,0x766d60)
+     B(q,0,h*.649+.029,.189,.437,.206,0x4d473f)
+    }
+    if(!p&&j%3!==0){
+     const col=t%2?0x9c9a80:0xb2af99
+     B(q+.179,0,.082,1.291,.459,.109+t*.018,col)
+     B(q+.646,0,.073,.288,.461,.192+t*.027,col)
+     B(q+.302,0,.057,.447,.462,.164+t*.021,col)
+    }
    }
   })
  }
  function returnRoof(z,w,eave,rise,paint){
   // A short section of the adjacent lane's roof, flush with the party wall.
   at(-371.266,z,H,()=>{
-   B(0,0,.15,w,3.696,eave-.15,paint)
+   B(0,-.04675,.15,w,3.6025,eave-.15,paint)
    B(0,1.857,eave-.08,w+.193,.217,.153,0x8c8678)
    for(let i=0;i<6;i++){
     let span=w*(1-(i+.1)/6)
@@ -20473,6 +21371,10 @@ function westResidenceCourt(){
     }
    }
    B(0,-.112,eave+rise,.318,4.073,.187,0x565752,pantile)
+   for(let s of duo){
+    overheadBar(0,1.944,eave+rise+.048,s*w*.503,1.94,eave+.026,.109,0x494a43)
+    B(s*(w*.5-.179),1.828,eave-.271,.257,.302,.234,0x685846)
+   }
   })
  }
  function oldSash(x,z,w){
@@ -20505,10 +21407,12 @@ function westResidenceCourt(){
    overheadBar(0,.125,3.891,0,.381,4.029,.106,0x444846)
    B(0,.617,3.988,.108,.533,.11,0x444846)
    overheadBar(0,.851,4.034,0,1.07,3.901,.107,0x444846)
-   B(0,1.058,3.837,.427,.378,.114,0x454842,6)
-   B(0,1.058,3.703,.317,.298,.144,0xffedce,bulb,.75)
-   B(0,1.059,3.669,.21,.188,.08,0xfff1d8,bulb,.68)
-   lamps.push([X+1.06*sin(A),3.73,Z+1.06*cos(A)])
+   B(0,1.061,3.78,.115,.118,.159,0x464845)
+   for(let i=0;i<3;i++)B(0,1.061,3.763-i*.057,.187+i*.103,.186+i*.097,.064,i===2?0x3f433f:0x6b6b5f,cornice)
+   B(0,1.058,3.607,.497,.456,.052,0x454842,6)
+   B(0,1.058,3.507,.298,.292,.101,0xffedce,bulb,.75)
+   B(0,1.059,3.472,.184,.185,.074,0xfff1d8,bulb,.68)
+   lamps.push([X+1.06*sin(A),3.557,Z+1.06*cos(A)])
   })
  }
  function rack(x,z,w,a,roof,n){
@@ -20532,6 +21436,8 @@ function westResidenceCourt(){
  lime(-331.719,-361.723,-302.846,-363.758,2.677,3)
  lime(-302.846,-363.758,-249.581,-369.794,2.421,6)
  for(let [z,w,h,g,c] of [[-307.413,6.32,3.53,1.16,0xbdaf99],[-314.373,7.36,3.238,1.176,0xc3bba6],[-320.931,5.462,3.29,1.263,0xbeb7a6],[-328.097,8.513,3.429,1.414,0xaba697],[-336.03,6.859,3.104,1.198,0x969084]])returnRoof(z,w,h,g,c)
+ rect(-371.845,-330.744,4.858,55.592,'#9e9783',0,.189)
+ returnRoof(-353.826,7.079,3.021,1.006,0xb3aa97)
  westNeighbouringRoofs()
  oldSash(-351.917,-303.154,10.317)
  oldSash(-341.68,-303.15,9.9)
@@ -20552,8 +21458,21 @@ function westResidenceCourt(){
  gardenRail(-303.744,-304.039,-302.24,-304.039,1.959,'dorm')
  gardenRail(-302.24,-304.039,-302.24,-313.44,1.959,'dorm')
  // The narrow side beyond the gate is a service alley, not a row of trees.
- rack(-367.184,-333.608,3.612,-.007,true,0)
- rack(-367.224,-336.159,3.624,-.007,true,3)
+ rack(-367.16,-333.608,3.763,-.007,true,0)
+ rack(-367.179,-336.173,3.763,-.007,true,3)
+ // 衣棚南头对着西山墙，保留棚东的小路和穿院通道。
+ at(-339.57,-318.94,.061,()=>{
+  B(-24.781,.129,.019,.324,12.314,.041,0x918c7f,cornice)
+  B(-24.812,.133,.056,.087,12.31,.012,0x605f56,cornice)
+  B(-24.941,.129,.057,.121,12.314,.071,0xb5af9f,stone)
+  for(let j=0;j<8;j++)B(-24.799,-5.414+j*1.509,.065,.264,.074,.014,0x807d71,cornice)
+  B(-25.018,-6.029,.01,.927,1.896,.151,0xb8b2a2,stone)
+  for(let i=0;i<5;i++){
+   let z=-6.72+i*.345
+   B(-25.009,z,.141,.801,.349,.227+i%2*.07,0x54613f,leaf,.31)
+   B(-25.188,z,.32,.337,.278,.175+(i+1)%3*.057,0x677846,leaf,.51)
+  }
+ })
  rack(-355.12,-305.252,5.624,0,false,1)
  rack(-348.962,-305.252,5.638,0,false,2)
  rack(-342.801,-305.243,5.631,0,false,4)
@@ -20569,12 +21488,19 @@ function westResidenceCourt(){
   }
  }
  for(let [x,z,h,c]of [[-362.15,-309.886,6.81,.693],[-322.821,-311.891,7.046,.841],[-361.19,-348.439,9.12,.428],[-368.337,-345.073,5.576,.456],[-351.966,-353.262,11.14,.417],[-312.36,-314.44,8.654,.174],[-312.41,-326.78,7.94,.441]])tree(x,z,h,c,{crown:.798})
- archLamp(-364.038,-326.382,-H)
+ // 老巷屋檐后的落叶树，纤细枝桠露在粉墙上方。
+ B(-370.98,-315.878,2.05,.212,.251,4.044,0x685744)
+ for(let [u,v,h] of [[-370.406,-313.807,7.197],[-370.037,-317.467,6.879],[-370.917,-316.823,8.016]]){
+  overheadBar(-370.98,-315.878,4.944,u,v,h,.109,0x675847)
+  overheadBar(u,v,h,u+.39,v+.238,h+.818,.064,0x665744)
+  overheadBar(u,v,h,u-.148,v-.712,h+.533,.054,0x5e5142)
+ }
+ archLamp(-364.197,-326.13,-H)
  archLamp(-353.482,-309.893,0)
  archLamp(-319.31,-310.21,-.202)
  archLamp(-312.112,-335.056,H)
  parkedCycle(-335.918,-309.299,-.282,0x39444c)
- parkedCycle(-327.589,-310.044,.132,0x63918b)
+ parkedCycle(-325.511,-310.401,.132,0x63918b)
  parkedCycle(-312.809,-319.704,1.156,0x35444c,true)
  parkedCycle(-312.91,-317.012,H,0x825043)
  seed=old
@@ -20583,24 +21509,75 @@ function westResidenceCourt(){
 // A small part of the neighbouring roofline is visible above the walls.
 // These are surroundings, without their own campus labels or entrances.
 function westNeighbouringRoofs(){
+ // 从西山墙望向晾晒棚，正对巷口的是北面的街坊。
+ // 红边、三层白色栏板取自院内照片，楼号与屋后的进深不详。
  at(-366.095,-365.123,.258,()=>{
-  const w=11.31,d=6.832,h=12.751
+  const w=11.31,d=6.832,h=12.751,z=d*.5,span=(w-.336)/3
+  const paint=0xece6d6,frame=0xeae5d9,lip=0xc8c2b1
   cover(0,0,w,d)
-  B(0,0,0,w,d,h,0xc6b69f)
+  B(0,0,0,w,d,h,paint)
   northFlatTop(w,d,h,0x635f5a,0xb5a68f)
+  B(0,z+.491,h-.127,w+.084,1.21,.172,frame)
+  B(0,z+1.054,h+.035,w+.182,.25,.456,0x9e5141,pantile)
+  B(0,z+1.132,h+.422,w+.195,.281,.107,0xab5d4f,pantile)
+  B(0,z+1.162,h-.043,w+.143,.117,.12,0xd4c9b8,cornice)
   for(let s of duo){
-   const x=s*(w*.5-.1)
-   B(x,0,0,.415,d+.149,h+.185,0xcabbaa)
-   B(s*3.065,d/2+.229,.425,4.798,.661,h-.601,0xa99e8f)
-   B(s*2.755,d/2+.611,.684,.123,.167,h-.701,0x848078)
+   const u=s*(w*.5-.104)
+   B(u,z+.467,0,.217,1.039,h-.017,frame)
+   B(u+s*.131,1.191,.138,.119,.182,h+.026,lip)
+   B(u,z+.485,h+.044,.224,1.266,.421,0x98503f,pantile)
    for(let j=0;j<4;j++){
-    const y=.374+j*3.057
-    B(s*2.817,d/2+.644,y+.475,3.927,.172,1.717,0x58605c,51,.154)
-    B(s*2.834,d/2+.617,y+2.261,4.588,.448,.157,0xd1c4b2,6)
-    B(s*2.833,d/2+.603,y+.174,4.483,.306,.293,0xb5ab9c,stone)
-    B(s*(w/2+.135),1.481,y+1.131,.094,.665,1.14,0x5c625f,sash,.32)
+    const y=.263+j*3.117
+    B(u+s*.139,-1.297,y+1.056,.127,.871,1.356,0x58625e,sash,.302)
+    B(u+s*.187,-1.293,y+.947,.268,1.046,.115,0xb1a899,cornice)
+    B(u+s*.133,1.19,y+.307,.177,.214,.082,0x858176)
    }
   }
+  for(let s of duo){
+   B(s*span*.5,z+.905,.052,.174,.226,h-.073,frame)
+   B(s*span*.5,z+1.031,.277,.089,.113,h-.335,lip)
+  }
+  for(let j=0;j<4;j++){
+   const y=.263+j*3.117
+   if(j){
+    B(0,z+.513,y-.161,w+.053,1.109,.203,paint)
+    B(0,z+.923,y+.034,w-.193,.172,.862,frame)
+    B(0,z+.943,y+.889,w-.168,.224,.068,lip)
+   }
+   for(let i=0;i<3;i++){
+    const x=(i-1)*span,r=i+j*3
+    B(x-.514,z+.046,y+.872,1.498,.136,1.469,0x4d5b5b,51,.611-.083*(r%4))
+    B(x-.513,z+.082,y+.771,1.643,.215,.104,lip,cornice)
+    B(x+.898,z+.027,y+.041,.863,.119,2.384,0xb3b1a8)
+    B(x+.896,z+.096,y+.684,.724,.091,1.619,0x445155,51,.216+.148*(r%4))
+    if(!j)continue
+    if(r%3!==1)B(x-1.292,z+.352,y+2.116,.694,.519,.578,0xd1cfc2,condenser)
+    if(r%4!==0){
+     B(x,z+.748,y+2.541,span-.289,.049,.047,0x83877c)
+     for(let t of duo)B(x+t*1.253,z+.748,y+2.563,.045,.053,.441,0x929286)
+     for(let k=0;k<1+r%3;k++)westHanger(x-.552+k*.509,z+.747,y+2.566,r+k)
+    }
+   }
+  }
+ })
+ // 巷西高楼只建视线内的东山墙和南端封窗，旧瓦檐在其前。
+ at(-372.107,-344.953,-.126,()=>{
+  const w=3.157,d=9.28,z=d*.5,h=12.407,p=0xc6b79f
+  cover(0,0,w,d)
+  B(0,0,.022,w,d,h-.022,p)
+  B(0,0,h-.028,w+.14,d+.176,.143,0xa09888,cornice)
+  B(0,0,h+.107,w+.043,d+.021,.156,0x71695e,roofFelt)
+  for(let j=0;j<4;j++){
+   let y=.219+3.042*j
+   B(w*.5+.037,-2.869,y+1.058,.112,.933,1.238,0x58605a,sash,.28)
+   B(w*.5+.078,-2.869,y+.968,.207,1.066,.114,0x8a8073,cornice)
+   B(w*.5+.028,.01,y-.11,.073,d+.061,.059,0xb4a58e)
+   B(0,z+.109,y+.546,w-.511,.288,1.839,0x596460,51,.278)
+   B(0,z+.097,y+.216,w-.255,.401,.339,0xcfc0a9,stone)
+   B(0,z+.114,y+2.372,w-.178,.414,.187,0xb2a692,cornice)
+   B(0,z+.246,y+.587,.119,.157,1.782,0xdbcdb9)
+  }
+  B(w*.5+.081,z-.248,.191,.137,.137,h-.156,0xdacdb7)
  })
  at(-352.151,-364.643,.114,()=>{
   B(0,0,0,11.235,4.123,3.33,0xbeb5a3)
@@ -20657,20 +21634,365 @@ function westTwinCourts(){
   for(let s of duo)B(-267.272,q+s*1.534,.563,.108,.14,.978,0x505e56)
  }
  for(let i=0;i<5;i++)parkedCycle(-260.938,-331.396-i*1.142,.278+.16*(i%2),[0x316557,0x51433c,0x63818d,0x383f47,0xc07a2b][i],i===1||i===2)
- // Concrete aprons at the access doors of the two long buildings.
- for(let [cx,cz,w,a] of [[-277,-290.304,41.13,.079],[-273.03,-259.461,46.02,.089],[-272.53,-274.59,44.88,.089]]){
-  rect(cx,cz,w,4.24,'#d1c9b8',a,.453)
-  reserve(cx,cz,w,4.71,a)
+ westMedicalCourt()
+ seed=old
+}
+// 两楼都在校方医学部地点目录中。檐口、窗格和门扇按本部同一街区估绘。
+function westMedicalEntry(name,width,lab=false){
+ const frame=lab?0x777d7a:0x746f65,light=lab?0xe1dfd4:0xf0e5ce,glazing=lab?0x40575a:0x455451
+ const board=lab?0x254c50:0x32524a,u=width*.5
+ B(0,.071,.168,width+.483,.249,3.094,frame)
+ B(0,.211,.371,width,.126,2.704,glazing,curtain,.24)
+ for(let s of duo){
+  B(s*u,.248,.373,.119,.122,2.765,light)
+  B(s*(u-.376),.284,.369,.069,.111,2.745,0xa7a99f,cornice)
+  B(s*.043,.287,.376,.061,.109,2.251,0xb3b3a7,cornice)
+  B(s*.157,.374,1.057,.053,.081,.472,0xbdb9ab,cornice)
+  B(s*(u-.349)*.5,.287,.416,u-.448,.105,.165,0x606660,cornice)
+  B(s*(u+.282),.154,.367,.307,.458,2.815,light,stone)
  }
- for(let u of [-299.92,-249.18]){
-  let t=u< -290?-1:1
-  rect(u,-281.671,3.09,49.363,'#cac0ad',0,.231)
-  reserve(u,-281.617,4.614,50.118)
-  for(let j=0;j<3;j++){
-   tree(u+3.179*t,-303.125+j*18.126,8.726+j*.826,.278+j*.16,{crown:.757})
+ for(let y of [2.573,3.022])B(0,.267,y,width+.127,.133,.095,light)
+ // 第三级平齐室内勒脚，顶棚连着上层窗台下的腰线。
+ for(let i=0;i<3;i++){
+  B(0,1.409-i*.51,.001+i*.121,width+1.654-i*.188,.538,.125,0xaaa493,stone)
+  B(0,1.664-i*.51,.093+i*.121,width+1.65-i*.188,.065,.037,0xcac3b2,cornice)
+ }
+ let depth=lab?2.023:1.815
+ B(0,depth*.461,3.626,width+1.479,depth+.216,.216,light,cornice)
+ B(0,depth*.471,3.84,width+1.539,depth+.191,.097,0x8f938c,cornice)
+ B(0,depth+.054,3.742,width+1.462,.092,.151,frame,cornice)
+ for(let s of duo){
+  B(s*(u+.21),depth*.417,3.557,.137,depth*.831,.074,frame,cornice)
+  B(s*(u+.214),.255,3.186,.261,.498,.403,light)
+ }
+ B(0,depth+.101,3.562,2.206,.152,.594,board)
+ lettering(0,depth+.198,3.861,name,1.843,.415,ivory)
+ B(0,.817,3.57,1.115,.325,.067,0xffefd5,bulb,.24)
+ B(u+.292,.402,1.545,.286,.058,.497,0x8d784e,cornice)
+ B(u+.292,.443,1.587,.216,.034,.092,0xd2c5a2)
+ B(u+.292,.446,1.838,.219,.036,.058,0xdaceaf)
+}
+function westMedicalPipe(x,z,h,levels){
+ const p=0xd6d3c7
+ B(x,z,.187,.124,.13,h-.27,p)
+ B(x,z+.102,.111,.162,.247,.172,0x9c9f93,cornice)
+ for(let y of levels)B(x,z,y,.168,.168,.069,0x7d7f77,cornice)
+ overheadBar(x,z,h-.179,x,z+.273,h+.088,.105,p)
+}
+function westMedicalWindow(x,y,w,h,light,lab=false){
+ const jamb=lab?0xccd1c7:0xddd4be
+ B(x,.046,y,w,.152,h,lab?0x40545a:0x475758,51,light)
+ B(x,.038,y+h-.008,w+.139,.193,.071,jamb,cornice)
+ B(x,.099,y-.087,w+.218,.311,.104,lab?0xb6bcb5:0xbcb09b,cornice)
+ if(lab){
+  B(x,.141,y+h*.49,w+.021,.064,.069,0xb7bfb6,cornice)
+  for(let t of duo)B(x+t*(w*.5+.02),.077,y,.089,.143,h+.053,jamb)
+ }
+}
+function westMedicalUnit(x,y,t){
+ B(x,.309,y,.801,.558,.645,0xd2d2c8,condenser)
+ B(x,.352,y-.063,.894,.624,.069,0x8a8e86,cornice)
+ for(let s of duo)overheadBar(x+s*.284,.073,y-.326,x+s*.284,.564,y-.062,.042,0x7d827a)
+ B(x+t*.438,.138,y+.153,.124,.188,.107,0xd8d5c8)
+ overheadBar(x+t*.44,.155,y+.189,x+t*.549,.081,y+.471,.053,0xd8d5c8)
+}
+// 常怡在北。导览图里偏西的短凸段和长翼分开砌，坡檐保持贯通。
+function westChangyiHall(){
+ const w=39,d=10.63,v=3.327,base=.377,h=base+v*4,front=d*.5
+ const lime=0xe9deca,trim=0xf0e7d5,grey=0xbab2a2,red=0xbc5b37
+ const entry=-6.715,bay=4.877,steps=[1.982,5.317,8.655,11.983]
+ cover(0,0,w,d)
+ B(0,0,0,w+.131,d+.115,base,0x898880,stone)
+ B(0,0,base,w,d,h-base,lime,stone)
+ B(0,0,h-.236,w+.336,d+.391,.268,trim,cornice)
+ for(let s of duo){
+  const outward=s===1
+  at(0,s*front,outward?0:PI,()=>{
+   const u=entry*s,sill=outward?.829:.935
+   for(let i=1;i<=4;i++)B(0,.024,base+i*v-.227,w+.207,.191,.141,grey,cornice)
+   // 三开间西翼、六开间长翼与突出半跨的楼梯窗。
+   for(let side of duo){
+    const first=entry+side*bay*.5,end=side*(w*.5-.268)
+    const count=side<0?3:6,dx=(end-first)/count
+    for(let i=0;i<count;i++){
+     const x=(first+(i+.5)*dx)*s
+     for(let j=0;j<4;j++){
+      const y=base+j*v,light=.134+((i*3+j*7+side+9)%11)*.062
+      westMedicalWindow(x,y+sill,abs(dx)*.594,1.825,light)
+      if(j&&(outward?(j*4+i+side+2)%3!==2:(j+i)%4===2)){
+       westMedicalUnit(x+s*side*abs(dx)*.304,y+.142,side*s)
+      }
+     }
+     if(i===0||i===count-1){
+      const line=x+s*dx*(i===0?-.473:.463)
+      westMedicalPipe(line,.162,h,steps)
+     }
+    }
+   }
+   const reach=outward?.886:.311
+   B(u,reach*.5,0,bay,reach+.071,base,0x8b877e,stone)
+   B(u,reach*.5,base,bay,reach+.03,h-base+.033,trim,stone)
+   for(let t of duo)B(u+t*(bay*.5-.083),reach+.047,base,.207,.189,h-base,0xccc3b0,cornice)
+   at(u,reach,0,()=>{
+    if(outward)westMedicalEntry('常怡楼',2.652)
+    else{
+     westMedicalWindow(0,base+.989,2.334,1.701,.28)
+     for(let j=0;j<3;j++)B(0,.112,.4+j*.163,1.72,.133,.081,0x857e73,screenWall)
+    }
+    for(let j=1;j<4;j++){
+     const y=base+j*v
+     B(0,.066,y+.364,2.892,.182,2.465,0x3e5054,51,.127+.116*j)
+     for(let t of duo)B(t*.496,.164,y+.376,.078,.081,2.457,0xebe5d6,cornice)
+     B(0,.164,y+1.376,2.921,.084,.074,0xd9d4c9)
+     B(0,.159,y+.252,3.096,.287,.151,grey,cornice)
+    }
+    B(0,.074,h-.256,bay+.426,.372,.263,trim,cornice)
+   })
+   B(0,.421,h-.163,w+.692,.158,.155,0x786b5a,cornice)
+   if(outward)B(entry,.503,h-.064,bay+.748,1.202,.288,red,pantile)
+  })
+  at(s*w*.5,0,s*H,()=>{
+   for(let j=0;j<4;j++){
+    const y=base+j*v
+    westMedicalWindow(s*.914,y+1.032,1.263,1.455,.27+j*.081)
+    B(0,.041,y+.012,d+.123,.142,.083,0xc4baaa,cornice)
+   }
+   westMedicalPipe(s*(-front+.621),.157,h,steps)
+   B(0,.056,h+.383,1.755,.164,.629,0x777169,screenWall)
+   for(let i=0;i<4;i++)B(0,.138,h+.438+i*.159,1.741,.136,.067,0xb1a696,cornice)
+   B(0,.114,h+.997,1.944,.237,.101,trim,cornice)
+  })
+ }
+ // 灰白山墙收在坡下，橙瓦脊比两侧檐头稍长。
+ const rise=2.18,n=10,step=front/n
+ for(let i=0;i<n;i++){
+  const y=h-.011+rise*i/n,z=front-(i+.5)*step
+  B(0,0,y,w+.026,2*z,rise/n+.025,lime)
+  for(let s of duo){
+   B(0,s*z,y,w+.791,step+.323,rise/n+.162,red,pantile,1)
+   for(let t of duo)B(t*(w*.5+.327),s*z,y-.027,.203,step+.357,.243,0x954629,pantile)
   }
  }
- seed=old
+ for(let s of duo)B(0,s*(front+.169),h-.097,w+.911,.874,.215,0xa85234,pantile)
+ B(0,0,h+rise-.061,w+1.001,.638,.384,0xa04629,pantile)
+ B(0,0,h+rise+.277,w+1.116,.351,.106,0xbc5634,pantile)
+}
+// 常悦在南。保留浅色西段和中东部两片深色屋面，北侧凹入一条外廊。
+function westChangyueHall(){
+ const w=44.73,d=10.61,front=d*.5,back=1.39-front,step=4.003
+ const base=.377,v=3.483,h=base+4*v
+ const ash=0xd1cfc3,light=0xe8e6d9,stoneGrey=0xaaa99f,steel=0x696f68
+ const levels=[2.012,5.488,8.965,12.438]
+ cover(0,0,w,d)
+ B(0,0,0,w+.112,d+.138,base,0x848681,stone)
+ B(0,.695,base,w,d-1.39,h-base,ash,fired)
+ B(0,0,h-.133,w+.311,d+.341,.212,light,cornice)
+ for(let s of duo){
+  const x=s*(w*.5-.169)
+  B(x,back-.666,base,.325,1.435,h-base,ash,fired)
+  at(s*w*.5,0,s*H,()=>{
+   B(0,.024,.338,d-.023,.136,.194,0x9d9f97,stone)
+   for(let j=0;j<4;j++){
+    const y=base+v*j
+    westMedicalWindow(-s*2.557,y+.991,1.264,1.776,.242+.094*j,true)
+    westMedicalWindow(s*1.983,y+1.217,1.157,1.477,.183+.073*j)
+    B(0,.049,y+v-.223,d+.169,.19,.169,light,cornice)
+   }
+   westMedicalPipe(s*3.862,.179,h,levels)
+  })
+ }
+ at(0,front,0,()=>{
+  for(let j=0;j<4;j++)B(0,.06,base+(j+1)*v-.268,w+.134,.213,.179,light,cornice)
+  for(let i=-5;i<=5;i++){
+   const x=i*step
+   if(!i){
+    B(0,.241,.027,4.161,.558,h-.081,0xdad8cb,stone)
+    for(let s of duo)B(s*1.946,.518,base,.223,.234,h-base,light,cornice)
+    at(0,.528,0,()=>westMedicalEntry('常悦楼',2.448,true))
+    for(let j=1;j<4;j++){
+     const y=base+v*j
+     B(0,.562,y+.337,2.965,.195,2.633,0x3b5159,51,.32+.146*j)
+     B(0,.638,y+.237,3.218,.256,.142,0xb7b5ab,cornice)
+     B(0,.658,y+1.628,3.053,.081,.076,light)
+    }
+    B(0,.361,h-.206,4.388,.789,.274,light,cornice)
+    continue
+   }
+   const u=i>0?1:-1
+   for(let j=0;j<4;j++){
+    const y=base+v*j,r=abs(i*5+j*3+17)%11
+    westMedicalWindow(x,y+.871,2.814,1.968,.124+.057*r,true)
+    if(j&&(abs(i)===2||abs(i)===5)){
+     westMedicalUnit(x+u*1.234,y+.118,u)
+    }
+   }
+   if(abs(i)===3||abs(i)===5)westMedicalPipe(x-u*step*.503,.186,h,levels)
+   if(abs(i)===1||abs(i)===5)B(x+u*step*.489,.047,base,.137,.184,h-base-.108,light)
+  }
+ })
+ // 外廊内侧轮流排实验室门和横窗，近路一侧用半高实栏板。
+ at(0,back,PI,()=>{
+  for(let j=0;j<4;j++){
+   const y=base+j*v
+   if(j){
+    B(0,.686,y-.148,w-.076,1.492,.175,light)
+    B(0,1.297,y+.014,w-.204,.17,.736,0xcecebf,stone)
+    B(0,1.297,y+.739,w-.127,.204,.068,steel,cornice)
+    B(0,1.296,y+.986,w-.185,.098,.074,steel,cornice)
+   }
+   for(let i=-5;i<=5;i++){
+    const x=i*step
+    if(j)B(x,1.301,y+.806,.061,.071,.213,steel,cornice)
+    if(i!==5)B(x+step*.5,1.265,y-.118,.216,.243,v+.037,light)
+    if(i===0||abs(i)===4){
+     const door=x+(i===0?0:i>0?.67:-.67),ww=i===0?2.353:1.253
+     B(door,.037,y+.043,ww+.187,.161,2.685,steel)
+     B(door,.139,y+.127,ww,.068,2.515,0x3b5056,51,.522-.072*j)
+     B(door,.178,y+.151,ww-.137,.072,.567,0x737d79,cornice)
+     B(door,.193,y+2.276,ww,.069,.058,light,cornice)
+     if(i)westMedicalWindow(x+(i>0?-.86:.86),y+1.11,.919,1.522,.314)
+    }else westMedicalWindow(x,y+.99,2.667,1.722,.224+.079*((i+j+9)%6))
+   }
+  }
+  for(let t of [-4.5,-1.5,1.5,4.5])westMedicalPipe(t*step,1.473,h,levels)
+  B(0,1.319,h-.193,w+.184,.353,.218,light,cornice)
+  for(let i=0;i<3;i++)B(0,2.764-i*.536,.121*i,3.679-i*.173,.581,.126,0xaaa79a,stone)
+ })
+ const a=w*.376,b=w*.353,wl=w*.5
+ northFlatTop(w,d,h,0x6d6b63,0xa6a399)
+ B(-wl+a*.5+.231,0,h+.298,a-.249,d-.525,.16,0xa69787,roofFelt)
+ B(-wl+a+b*.5,0,h+.308,b-.164,d-.488,.289,0x444649,roofFelt)
+ B((a+b)*.5-.157,0,h+.294,w-a-b-.442,d-.513,.138,0x595759,roofFelt)
+ for(let x of [a-wl,a+b-wl])B(x,0,h+.309,.287,d-.317,.449,stoneGrey,cornice)
+ B(a-wl+b*.5,2.579,h+.585,b-.556,.192,.117,0x949593,cornice)
+ B(a-wl+b*.5,-2.183,h+.588,b-.517,.122,.093,0x82847f,cornice)
+ for(let i=0;i<4;i++)B(-wl+2.011+i*4.377,-.05,h+.448,.098,d-.597,.063,0xb3a696,cornice)
+ for(let x of [a-wl+.686,wl-1.213]){
+  B(x,-3.675,h+.397,.664,.897,.477,0xababa2,screenWall)
+  B(x,-3.675,h+.856,.767,1.024,.091,light,cornice)
+ }
+}
+function westMedicalCourt(){
+ // 两条东西山墙外的小路和楼间便道。为物理楼西侧路口留出整段转弯空间。
+ reserve(-279.02,-282.033,61.06,61.024)
+ reserve(-274.201,-242.967,32.14,11.236)
+ reserve(-246.516,-275.448,5.851,58.878)
+ for(let [x,z,w,d,a] of [
+  [-276.396,-290.234,43.83,4.502,.079],[-277.384,-305.375,43.39,4.324,.079],
+  [-272.88,-259.197,46.937,4.536,.089],[-274.156,-274.636,46.382,4.684,.089]
+ ]){
+  rect(x,z,w+.398,d+.418,'#ada899',a,.379)
+  rect(x,z,w,d,'#cdc7b8',a,.298)
+  for(let t of duo)rect(x+t*sin(a)*(d*.5-.139),z+t*cos(a)*(d*.5-.139),w-.227,.144,'#9a9b8f',a)
+ }
+ function aisle(ps,w){
+  track(ps,w+.286,'#a8a598',null,true)
+  track(ps,w,'#cbc6b6',null,true)
+ }
+ aisle([[-299.92,-314.259],[-299.92,-255.319]],2.926)
+ aisle([[-253.747,-311.256],[-253.564,-284.515]],3.296)
+ aisle([[-253.294,-280.322],[-249.733,-277.734],[-249.733,-255.319]],1.614)
+ aisle([[-299.92,-305.419],[-296.283,-304.097]],3.054)
+ aisle([[-299.92,-288.735],[-295.463,-288.736]],3.152)
+ aisle([[-299.92,-272.537],[-294.623,-272.941]],3.064)
+ aisle([[-299.92,-257.226],[-293.245,-257.524]],3.078)
+ // 各入口接上原有步行横道，偏西的楼门另铺短支路。
+ aisle([[-283.126,-290.62],[-282.501,-284.474]],4.029)
+ aisle([[-282.874,-288.58],[-278.879,-285.239],[-275.136,-284.551]],2.683)
+ aisle([[-273.817,-280.145],[-273.895,-274.891]],4.116)
+ aisle([[-272.932,-260.176],[-272.492,-255.319]],4.492)
+ aisle([[-296.522,-314.238],[-296.272,-305.497]],2.866)
+ aisle([[-255.953,-314.238],[-254.413,-306.733]],2.763)
+ // 物理楼、图书馆路旁的树干刷白，草地内留浅色树穴。
+ function treeIn(x,z,h,c,bed=false,lean=0){
+  const trunk=bed?.68:.778,count=treeCount
+  tree(x,z,h,c,{crown:lean?1.008:bed?.668:.744,trunk})
+  if(treeCount===count)return
+  if(lean){
+   // 横向伸出的两段树枝也使用本株乔木的季相。
+   const g=current.wood[current.wood.length-1]
+   const root=[x,z,h*.399],fork=[x-.291,z+lean*2.603,h*.619],tip=[x+.518,z+lean*2.507,h*.778]
+   overheadBar(...root,...fork,.148,0x6c5039)
+   overheadBar(...fork,...tip,.087,0x745542)
+   const start=boxes.length
+   B(fork[0],fork[1],h*.521,h*.304,h*.327,h*.227,0xf2f5f1,65,c)
+   B(tip[0],tip[1],h*.703,h*.221,h*.225,h*.154,0xf9faf5,65,c)
+   crownTips(g,start,fork,true)
+  }
+  const d=round(h*.336)*.25*trunk+.042
+  B(x,z,.008,d,d,1.267,0xd6d0ba)
+  if(!bed){
+   rect(x,z,1.961,1.944,'#a39e8f',0,.188)
+   rect(x,z,1.747,1.694,'#cdc5b6',0,.134)
+   B(x,z,.009,d+.394,d+.396,.142,0xb8b19e,stone)
+   for(let s of duo)B(x+s*.661,z+.079,.012,.323,.845,.071,0xc6bfac,stone)
+  }
+ }
+ // 西侧围栏内的高树和巷口的树池。
+ for(let q of [
+  [-303.922,-300.304,10.063,.316],[-303.271,-286.322,9.872,.571],[-303.43,-269.812,11.492,.352],
+  [-313.02,-294.521,12.354,.448],[-313.592,-278.87,10.765,.628],[-312.973,-262.641,11.02,.472],
+  [-250.835,-300.897,11.26,.35],[-251.128,-286.462,10.264,.525],
+  [-290.253,-311.928,10.845,.736],[-279.753,-311.48,12.174,.523],[-264.857,-311.276,11.685,.36]
+ ])treeIn(...q)
+ const bed=(x,z,w,d,a,c)=>{
+  rect(x,z,w,d,'#839755',a,.287)
+  at(x,z,a,()=>{
+   for(let s of duo){
+    B(0,s*(d*.5-.061),.002,w,.149,.149,0xb1ab99,stone)
+    B(s*(w*.5-.068),0,.001,.138,d-.16,.152,0xa7a38f,stone)
+   }
+   let n=max(2,round(w/1.282))
+   for(let i=0;i<n;i++){
+    let u=(i+.5-n*.5)*(w-.317)/n
+    B(u,.019,.034,(w-.246)/n,d-.289,.381+(i%3)*.074,tint(c,.899+.045*((i*7)%5)),pine)
+   }
+  })
+ }
+ bed(-291.823,-286.179,7.08,1.434,.061,0x648341)
+ bed(-271.998,-286.434,9.91,1.984,.049,0x57763e)
+ bed(-261.804,-287.85,6.695,1.87,.055,0x59793e)
+ bed(-286.416,-277.956,16.882,1.624,.034,0x6c874b)
+ bed(-265.494,-278.423,8.672,1.338,.048,0x5e7f47)
+ bed(-284.017,-256.331,8.262,1.062,.037,0x618648)
+ bed(-263.438,-257.213,11.377,1.667,.067,0x54713a)
+ for(let q of [
+  [-292.664,-286.036,12.765,.547,1],[-272.548,-286.418,13.615,.366,1],
+  [-267.812,-286.61,14.227,.384,1],[-261.368,-287.697,13.449,.617,1],
+  [-291.108,-277.843,13.054,.372,-1],[-284.955,-278.081,13.682,.584,-1],
+  [-278.979,-278.24,13.364,.447,-1],[-268.621,-278.28,13.111,.416,-1],[-262.134,-278.639,12.745,.531,-1],
+  [-284.37,-256.324,9.342,.34,0],[-259.878,-257.369,10.261,.62,0]
+ ])treeIn(q[0],q[1],q[2],q[3],true,q[4])
+ // 手绘导览中，常悦南边的小园留出一圈树篱，朝路一面分成两段。
+ rect(-273.414,-242.861,26.56,8.344,'#8fb45c',.013,.784)
+ for(let [x,z,u,v] of [
+  [-285.871,-239.36,-286.117,-246.835],[-286.073,-246.826,-275.857,-247.07],
+  [-270.443,-247.07,-260.994,-247.211],[-260.994,-247.211,-260.54,-239.411],
+  [-260.54,-239.411,-285.828,-238.997]
+ ])hedge(x,z,u,v,.788,.889,0x507342)
+ for(let q of [[-283.649,-241.521,10.012,.411],[-263.491,-241.904,11.642,.534]])treeIn(...q)
+ // 道旁短停区留在树列空位。
+ rect(-303.727,-292.913,3.056,6.964,'#b4b0a3',.022,.582)
+ for(let i=0;i<4;i++)parkedCycle(-303.596,-295.109+i*1.33,.238-(i%2)*.199,[0x424845,0x2f626c,0x845842,0x5a655a][i],i===2)
+ rect(-303.458,-261.896,3.199,6.209,'#bcb3a2',0,.486)
+ for(let i=0;i<3;i++)parkedCycle(-303.444,-263.639+i*1.45,.251,[0x466879,0x525c57,0xb68b47][i],i===0)
+ // 路灯按附近 17 号全景的弯臂和小灯罩绘制。
+ for(let [x,z,a]of [[-292.247,-310.459,PI],[-282.43,-277.817,PI],[-266.026,-286.815,0],[-267.922,-257.081,0]]){
+  at(x,z,a,()=>{
+   const dark=0x424b45
+   B(0,0,.014,.359,.366,.484,dark,cornice)
+   B(0,0,.472,.249,.256,.171,dark,cornice)
+   B(0,0,.62,.127,.127,3.867,dark,cornice)
+   overheadBar(0,0,4.441,0,.391,4.728,.089,dark)
+   overheadBar(0,.39,4.721,0,.773,4.828,.089,dark)
+   B(0,.782,4.65,.084,.097,.212,dark,cornice)
+   B(0,.783,4.585,.318,.294,.088,dark,cornice)
+   B(0,.783,4.501,.56,.521,.092,dark,cornice)
+   B(0,.783,4.329,.426,.404,.184,0xffecd1,bulb,.667)
+   B(0,.783,4.181,.289,.278,.159,0xffeac7,bulb,.524)
+   lamps.push([X,4.361,Z+.783*cos(a)])
+  })
+ }
 }
 
 // 西门对面十梓街南侧家属区小入口、灰砌块围墙、墙外栏板、公告栏及墙内低附房
@@ -21018,8 +22340,10 @@ function shiziPlane(x,z,h,p,ang=0){
    overheadBar(t*h*.164,t*h*.083,h*.433,t*h*.24,t*h*d*.24,h*.639,g*.411,0x887563)
    B(t*h*.204,t*h*.065,h*d,h*.343,h*.383,h*.312,t===1?0xf4f4dd:0xd9dbc9,leaf,p)
    B(t*h*.176,t*h*.061,h*(d+.118),h*.427,h*.434,h*.156,0xf4f5e8,leaf,p)
+   crownTips(growth,twigs,end)
+   const side=boxes.length
    B(t*h*.158,-t*h*.111,h*(d+.149),h*.292,h*.326,h*.27,0xf6f7e4,leaf,p)
-   crownTips(growth,twigs,[t*h*.204,t*h*.065,h*.54])
+   crownTips(growth,side,[t*h*.184,-t*h*.149,h*.603])
   }
   overheadBar(0,0,h*.276,.235,-.077,h*.687,g*.476,0x816556)
   twigFork(.235,-.077,h*.687,.295*h,h*.197,.185,true)
@@ -21246,7 +22570,7 @@ function shiziAvenuePlane(x,z,h,p,ang=0){
    overheadBar(a,d*1.691,fork-.144,m,n,q,g*(.527+.075*(j%3)),j%2?bark:base)
    overheadBar(m,n,q,u,v,y,g*.318,bark)
    let e=u+.93*r*cos(variant+j),f=v-.814*r*sin(variant+j)
-   overheadBar(m,n,q,e,f,y-.356*r,g*.173,0x5e4f41)
+   overheadBar(u,v,y,e,f,y-.356*r,g*.173,0x5e4f41)
    leafy(u,v,y,r,j,.873+.029*j)
    twigFork(u,v,y,atan2(v-n,u-m),r*.826,g*.153,true)
    twigFork(e,f,y-.356*r,atan2(f-n,e-m),r*.548,g*.099)
@@ -22047,6 +23371,7 @@ function alumniPlane(x,z,h,r,variant,hue,spread,leanZ,wet=false){
   function spray(l,m,y0,b,q,g,f,rotation){
    B(x+u*l-v*m,z+v*l+u*m,y+y0*s,b*s,q*s,g*s,tint(col,(.889+top*.066)*f),k,t+.053*m,dir+rotation)
   }
+  spray(0,0,-.526,1.248,1.211,.53,.91,.14)
   spray(0,0,-.19,1.592,1.448,.561,.997,.143)
   spray(.083,.109,.238,1.335,1.35,.534,1.123,.392)
   spray(.748,-.183,-.131,.942,.878,.582,1.064,.219)
@@ -22082,7 +23407,9 @@ function alumniPlane(x,z,h,r,variant,hue,spread,leanZ,wet=false){
   for(let side of duo){
    let dir=b+.996*side,extent=s*(side===1?.947:1.163)
    const tip=[end[0]+extent*cos(dir),end[1]+extent*sin(dir),end[2]+(side>0?.754:-.705)*s]
-   limb(knot,tip,w*.177,0x524234)
+   // Take the side shoot from the core of the tuft. A second chord
+   // from the lower fork leaves isolated strips of bark on the canopy.
+   limb(end,tip,w*.177,0x524234)
    tuft(...tip,s*(side===1?.842:.778),j+side,dir,j/5)
   }
  }
@@ -22091,6 +23418,7 @@ function alumniPlane(x,z,h,r,variant,hue,spread,leanZ,wet=false){
   let elbow=[tx-d*spread*.387,tz+leanZ*.594,h*.506],knee=[tx-d*spread*.70,tz+leanZ,h*.666]
   limb(fork,elbow,.298,0x554538)
   limb(elbow,knee,.252,0x4d3e35)
+  tuft(...knee,.247*r,12,a,.431)
   for(let i=-1;i<=1;i++){
    let p=[knee[0]-d*spread*(.366+.139*i),knee[1]+i*2.133,h*(.69+.059*i)]
    let u=[.493*knee[0]+.507*p[0],.5*(knee[1]+p[1]),p[2]+.255+sin(i*1.116)*.147]
@@ -22171,7 +23499,7 @@ function clineCourt(){
    let y1=h*(c+.116+.174*rank)
    let xm=(x1*.417+tx*.583),zm=z1*.539+tz*.461
    overheadBar(tx,tz,h*c-.273,xm,zm,y1-.55,d*.576,0x534335)
-   overheadBar(xm,zm,y1-.55,x1,z1,y1,d*.364,0x615046)
+   winterBar(xm,zm,y1-.55,x1,z1,y1,d*.364,0x615046)
    for(let k=0;k<3;k++){
     const R=r*(.477-.043*k),p=u-.974+k*1.645
     const cx=x1+cos(p)*r*.319,cz=z1+sin(p)*r*.262
@@ -22933,7 +24261,7 @@ function westLanePlanting(){
    B(0,0,.126,trunk*1.322,trunk*1.238,.378,0x796759)
    overheadBar(...base,lean,.099,3.457,trunk,0x695547)
    overheadBar(lean,.099,3.391,lean*.6,.191,h*.68,trunk*.715,0x5f5041)
-   overheadBar(lean*.6,.191,h*.635,0,0,h*.922,trunk*.455,0x685340)
+   overheadBar(lean*.6,.191,h*.635,.041,.12,h*.973,trunk*.455,0x685340)
    const r=w*.5
    for(let j=0;j<14;j++){
     let a=s+j*2.387,b=j/14
