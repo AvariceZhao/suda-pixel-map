@@ -478,6 +478,38 @@ void main(){
      float q=hash(vec2(floor((w.x+floor(w.y*.8))/4.),w.y));
      c+=vec3(.042,.056,.045)*(q-.44);
      if(q>.945)c+=vec3(.33,.23,.16)*(.5+.5*sin(time*1.57+q*381.+w.y));
+     // 法学院弧廊的两列石柱。在水面沿反射方向找到柱心所在圆弧，
+     // 再看交点是否落在柱身的高度和宽度内。仅处理此处池面。
+     if(v==0.&&wp.x>30.&&wp.x<57.5&&wp.z>181.&&wp.z<207.5){
+       vec2 p=wp.xz-vec2(56.945,181.21);
+       vec3 eye=normalize(wp-cameraPosition);
+       float u=hash(floor(wp.xz*vec2(2.8,16.)))+.5;
+       float wave=(.14+.43*wet)*sin(29.*wp.z+time*1.633+u)*.029;
+       vec3 ray=normalize(vec3(eye.x+wave,-eye.y+.62*wave,eye.z-wave*.31));
+       vec2 dir=normalize(ray.xz+vec2(.00001));
+       vec2 uv=vec2(.5)+(wp.xz+dir*8.31-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+       float canopy=smoothstep(.087,.364,texture2D(tWood,uv).b);
+       vec3 sky=mix(vec3(.637,.776,.751),vec3(.195,.318,.243),canopy);
+       vec3 mirrored=sky;
+       float m=dot(dir,p),slope=ray.y/max(length(ray.xz),.011);
+       for(int i=0;i<2;i++){
+         float radius=33.113-float(i)*4.452;
+         float run=sqrt(max(0.,m*m+radius*radius-dot(p,p)))-m;
+         vec2 loc=p+dir*run;
+         float alt=slope*run;
+         float a=atan(loc.y,-loc.x);
+         float centre=.142+.218*clamp(floor((a-.142)/.218+.5),0.,6.);
+         float dist=abs(a-centre)*radius;
+         float width=.397+.119*step(alt,2.124);
+         if(a>0.&&a<1.57){
+           if(alt<1.61)mirrored=vec3(.555,.527,.418);
+           else if(alt<10.014)mirrored=mix(mirrored,vec3(.83,.822,.737)-.246*dist,1.-smoothstep(width-.062,width+.038,dist));
+           else if(alt<15.903)mirrored=vec3(.36,.458,.459);
+         }
+       }
+       c=mix(vec3(.191,.314,.293),mirrored,(.715-.26*ray.y)*(1.-wet*.204)*(1.-night*.541));
+       c*=.959+.034*u;
+     }
      if(ice>0.)c=mix(c,vec3(.56,.792,.883),.44*ice);
    }else if(ice>0.)c=mix(c,vec3(.932,.948,.954)*c.g*1.16,.36*ice);
    if(roaming>.5&&water<.5){
@@ -628,7 +660,7 @@ void main(){
    // The red-brick halls use much finer, darker mortar. World-space courses
    // line up around corners, including the curves built out of separate voussoirs.
    vec2 face=vec2(abs(n.x)>.65?wp.z:wp.x,wp.y);
-   vec2 a=face*(k==68.?vec2(2.616,6.632):brick?vec2(1.45,3.54):vec2(.486,1.14));
+   vec2 a=face*(k==68.?vec2(2.616,6.632):k==46.?vec2(2.818,7.8125):brick?vec2(1.45,3.54):vec2(.486,1.14));
    float dd=max(fwidth(a.y),fwidth(a.x));
    if(brick)a.x+=.5*mod(floor(a.y),2.);
    float speckle=hash(floor(a))-.5;
@@ -1033,6 +1065,23 @@ void main(){
    c=mix(mix(vec3(.30,.36,.388),vec3(.984,.992,.999),f),c,.194)*tone;
    c=mix(c,vec3(.903,.942,.948),bar*.88)*(1.-.264*holes);
    sn=ice*(top*.84+.09);
+ }else if(k==77.){
+   // 张弦连廊和弧廊的银色点支幕墙。通过枝叶分布图估计树荫，
+   // 明暗随视点、天气和面板折角变化，扣件在远景平滑消隐。
+   vec3 r=reflect(normalize(wp-cameraPosition),n);
+   vec2 tex=vec2(.5)+(wp.xz+normalize(r.xz+vec2(.0001))*10.-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+   float trees=smoothstep(.044,.322,texture2D(tWood,tex).b)*(1.-smoothstep(.05,.411,r.y));
+   float sky=smoothstep(-.21,.381,r.y);
+   vec3 cool=mix(vec3(.426,.497,.506),vec3(.829,.896,.942),sky);
+   cool=mix(cool,vec3(.284,.415,.384),trees*.58);
+   vec2 p=st*max(vec2(1.),floor(panelSize*vec2(.52,.91)+.5));
+   vec2 d=abs(fract(p+.5)-.5);
+   float edge=max(joint(p.x,.014),joint(p.y,.016));
+   float bolts=(1.-smoothstep(.017,.03,length((d-vec2(.047,.067))*vec2(1.42,1.))))*(1.-smoothstep(.029,.158,fwidth(p.y)));
+   float glare=.338*pow(max(0.,dot(sunDir,r)),28.);
+   c=mix(c,cool,.713)+glare+.118*edge+.037*(hash(floor(p)+v)-.47);
+   c=mix(c,vec3(.292,.323,.329),bolts);
+   win=.618*step(.61,fract(v))*(1.-edge);
  }else if(k==47.){
    // Brushed stainless steel. Reflections break at the folds of the
    // sculpture. The broad tonal bands remain legible at low resolution.

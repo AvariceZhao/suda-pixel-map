@@ -6,6 +6,16 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 在法学院绕中庭走一圈
+
+从[王健法学院教学区](https://avaricezhao.github.io/suda-pixel-map/#tcz/lawEast/walk)的月洞门进去，左手边的楼梯通往二楼。走过连桥，沿回廊绕到南端的圆形天井，可以从另一侧的楼梯下楼。走出西侧小厅，弧廊旁的石桥通向[香樟庭院](https://avaricezhao.github.io/suda-pixel-map/updates.html#law/1)。
+
+| [天赐庄 · 红楼东翼](https://avaricezhao.github.io/suda-pixel-map/updates.html#red/1) | [独墅湖 · 医学楼圆厅](https://avaricezhao.github.io/suda-pixel-map/updates.html#med/1) |
+| --- | --- |
+| ![红楼双层拱廊](docs/atlas/red_v1.webp) | ![医学楼砖柱间的两层弧窗](docs/atlas/med_v1.webp) |
+| [阳澄湖 · 一教临池门廊](https://avaricezhao.github.io/suda-pixel-map/updates.html#yOne/1) | [未来 · 长拱廊](https://avaricezhao.github.io/suda-pixel-map/updates.html#arcade/1) |
+| ![第一教学楼的白色门廊](docs/atlas/yOne_v1.webp) | ![浅水池两边的步道](docs/atlas/arcade_v1.webp) |
+
 ## 从百步街进南门
 
 站在[百步街的小桥上](https://avaricezhao.github.io/suda-pixel-map/#tcz/south/walk)，往前走，两扇铁门会向里打开。透过校门可以看见王健法学院的月洞门。想看看教学楼里面，可以从[天赐庄东区教学楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/eastStudy/walk)前的宽阶走上二楼，向右进教室，从另一侧的门回到外廊。

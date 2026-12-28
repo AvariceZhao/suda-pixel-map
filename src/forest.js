@@ -95,6 +95,7 @@ function tree(x,z,h=12,t=-1,o={}){
  const g=crownRoot(x,z,r,c,green)
  if(green)soft(x,z,1.547*r,1.581*r,0,1.086)
  seed=g.key
+ if(o.shape){o.shape(g,x,z);seed=resume;return}
  const turn=ran()*TAU,lean=r*vary(.049,.166),wide=vary(.897,1.064)
  const br=green?5:4+(h>11?1:0),dark=tint(a,.84),light=tint(a,1.126)
  const shape=c>=.54&&c<.775?1:c>=.775?2:0
