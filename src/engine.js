@@ -1234,10 +1234,12 @@ void main(){
    float edge=min(min(14.4-abs(p.x),p.y+10.637),12.3-p.y);
    float shade=.193*(1.-smoothstep(.06,1.03,edge));
    if(v<.5){
-    float dx=min(min(abs(p.x+6.789),abs(p.x+1.649)),min(abs(p.x-6.989),abs(p.x-11.818)));
-    float dz=abs(abs(p.y-.588)-3.77);
+    // 三列长桌和靠东墙的四人桌。南面排队区只在出餐台脚下压暗。
+    float dx=min(min(abs(p.x+6.789),abs(p.x+1.649)),abs(p.x-6.989));
+    float dz=min(abs(abs(p.y-.588)-3.77),abs(p.y+9.207)+1.1735);
     vec2 foot=max(vec2(dx-1.264,dz-2.223),vec2(0.));
     shade+=.271*(1.-smoothstep(.037,.796,length(foot)))+.179*(1.-smoothstep(.375,1.85,dx))*(1.-smoothstep(1.591,2.888,dz));
+    shade+=.238*smoothstep(11.27,12.42,p.x)*(1.-smoothstep(9.72,10.18,p.y));
     float glow=(1.-smoothstep(.94,1.876,abs(fract((s.x-.741)/5.083+.5)-.5)*5.083))*(1.-smoothstep(9.4,12.8,abs(s.y)));
     c=mix(c,vec3(.898,.951,.998),.193*glow);
    }else{

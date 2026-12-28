@@ -1306,7 +1306,8 @@ function xinYuanHall(){
    for(let j=0;j<=(x?2:12);j++)B(x+width*(j/(x?2:12)-.5),11.604,y+1,.073,.112,2.624,0xe1dfd6,room)
    B(x,11.583,y+2.985,width,.088,.067,0xe8eae6,room)
   }
-  for(let j=0;j<4;j++){
+  // 南墙一楼留给整排出餐口，楼上的四扇窗仍朝南。
+  if(level)for(let j=0;j<4;j++){
    const z=8.171-j*5.353
    B(13.923,z,y+1.256,.145,3.923,2.46,0x9aabb1,room)
    B(13.818,z,y+1.329,.123,3.746,2.318,0xc2ced0,room)
@@ -1344,7 +1345,7 @@ function xinYuanHall(){
    }
   }
  }
- // 入口直行留一条取餐通道。灰柱的两侧有竖向灯槽。
+ // 入口右转留出取餐通道。灰柱的两侧有竖向灯槽。
  for(let x of [-3.116,4.593])for(let z of [-5.987,7.052]){
   B(x,z,first,.709,.742,4.357,0xb4b4b2,room)
   B(x,z,first,.733,.764,1.61,0x9c998f,room)
@@ -1381,9 +1382,9 @@ function xinYuanHall(){
 
  // 一层长桌两边是浅木曲背椅，二层小方桌配彩色座垫。椅脚单独落地。
  const ash=0xd6b285,elm=0xd8b582
- function furniture(x,z,y,up,j){
-  const w=up?1.653:1.776,d=up?2.774:4.571
-  const seats=up?2:3,wood=up?0xd4ad77:0xc7a77c,steel=up?0x6b6560:0x757676
+ function furniture(x,z,y,up,j,short=false){
+  const w=up?1.653:1.776,d=up?2.774:short?2.224:4.571
+  const seats=up||short?2:3,wood=up?0xd4ad77:0xc7a77c,steel=up?0x6b6560:0x757676
   B(x,z,y+1.113,w-.093,d-.117,.122,up?0xa2845c:0xbdafa0,room)
   B(x,z,y+1.209,w,d,.079,up?elm:0xf6f4ea,73)
   for(let side of duo){
@@ -1417,12 +1418,19 @@ function xinYuanHall(){
   B(x+.116,z+.047,c+.193,.272,.276,.063,0xfefcea,room,0,.369)
   for(let k of duo)B(x+.243+k*.028,z,c+.058,.024,.625,.019,0x83503a,room,0,.086)
  }
- let group=0
- for(let x of [-6.789,-1.649,6.989,11.818])for(let z of [-3.182,4.358])furniture(x,z,first,false,group++)
- for(let x of [-6.961,-1.897,5.23,10.812])for(let j=-1;j<=2;j++)furniture(x,j*4.077-.117,second,true,group++)
+ // 南侧腾出连续通道。东墙下改用三张四人桌，连同六张长桌仍有 48 席。
+ B(0,-10.481,first,27.86,.091,.192,0x736e67,room)
+ B(0,-10.466,first+.986,27.863,.116,.109,0xb9aea1,room)
+ let table=0
+ for(let x of [-6.789,-1.649,6.989]){
+  for(let z of [-3.182,4.358])furniture(x,z,first,false,table++)
+  furniture(x,-9.207,first,false,x<0?2:1,true)
+ }
+ let upstairs=8
+ for(let x of [-6.961,-1.897,5.23,10.812])for(let j=-1;j<=2;j++)furniture(x,j*4.077-.117,second,true,upstairs++)
  // 后厨窗口由隔墙、发光菜单、金属出餐台和玻璃挡口构成。二层按新档口分区。
  function counter(u,y,title,bright,j,upper){
-  const z=-9.722,w=6.511,silver=0xbfc4c1,deep=0x4f5557
+  const z=upper?-9.722:.866,w=upper?6.511:4.921,scale=w/6.511,silver=0xbfc4c1,deep=0x4f5557
   const colors=[0x598741,0xdfb866,0xa95b32,0x8f5833,0x87a741,0xd18b34]
   B(u,z-.709,y,w-.045,.163,3.938,0xd1d1c9,room)
   B(u,z-.594,y+1.532,w-.418,.088,1.503,0x656762,room)
@@ -1432,33 +1440,35 @@ function xinYuanHall(){
   B(u,z+.249,y+1.195,w-.215,1.576,.098,0xe0e5df,room)
   B(u,z+.719,y+.124,w-.197,.147,.145,0x696357,room)
   B(u,z+1.047,y+1.013,w-.176,.44,.108,silver,room)
-  for(let k=0;k<7;k++){
-   const x=u+(k-3)*.726
+  const trays=upper?7:5
+  for(let k=0;k<trays;k++){
+   const x=u+(k-(trays-1)*.5)*.726
    B(x,z+.306,y+1.282,.698,.734,.117,0xa1a7a0,room)
    B(x,z+.306,y+1.393,.595,.627,.052,colors[(k+j*2)%6],room)
    for(let t of duo)B(x+t*.108,z+.288+t*.092,y+1.442,.176,.179,.081,colors[(k+4+j)%6],room,0,.381)
   }
   for(let s of duo){
-   B(u+s*2.689,z+.792,y+1.287,.055,.069,1.425,deep,room)
-   B(u+s*1.893,z-.349,y+1.766,1.24,.311,.292,0xb0b3a9,room)
+   B(u+s*2.689*scale,z+.792,y+1.287,.055,.069,1.425,deep,room)
+   B(u+s*1.893*scale,z-.349,y+1.766,1.24,.311,.292,0xb0b3a9,room)
   }
   B(u,z+.793,y+2.655,w-.344,.124,.099,deep,room)
   B(u,z+.594,y+2.756,w-.232,.513,.253,0xfaf1cf,room)
   for(let k=0;k<4;k++){
-   const x=u+(k-1.5)*1.429
-   B(x,z+.899,y+2.79,1.214,.116,.165,0xfffbe1,room)
+   const x=u+(k-1.5)*1.429*scale
+   B(x,z+.899,y+2.79,1.214*scale,.116,.165,0xfffbe1,room)
    for(let s of duo)B(x+.208*s,z+.98,y+2.827,.319,.061,.066,0x926748,room)
   }
   B(u,z+.145,y+3.016,w-.081,1.493,.884,bright,room)
   B(u,z+.947,y+3.049,w-.092,.124,.046,0xd0b075,room)
   lettering(u,z+.952,y+3.476,title,Math.min(w*.871,title.length*.68),.562,0xfff1c8,false,true)
-  B(u+2.14,z+1.073,y+1.113,.11,.139,.616,deep,room)
-  B(u+2.14,z+1.14,y+1.565,.553,.209,.381,0x40464a,room)
-  B(u+2.14,z+1.257,y+1.669,.381,.048,.184,0x8ac9ca,room)
+  B(u+2.14*scale,z+1.073,y+1.113,.11,.139,.616,deep,room)
+  B(u+2.14*scale,z+1.14,y+1.565,.553,.209,.381,0x40464a,room)
+  B(u+2.14*scale,z+1.257,y+1.669,.381,.048,.184,0x8ac9ca,room)
  }
  for(let j=0;j<4;j++){
   const u=(j-1.5)*6.659
-  counter(u,first,['面点','自选菜','风味小炒','拌饭'][j],[0xb88235,0xaa712b,0xb87e33,0xa97641][j],j,false)
+  // 西门进来右手边是南墙。四块招牌、出餐台、菜盘和刷卡机一起朝向走道。
+  at(13.984,-7.803+j*5.063,-H,()=>counter(0,first,['面点','自选菜','风味小炒','拌饭'][j],[0xb88235,0xaa712b,0xb87e33,0xa97641][j],j,false))
   counter(u,second,['苏式汤面','星连大食堂','烤鸭泡饭','牛肉粉丝汤'][j],[0x476458,0xa63c32,0x9c4b3b,0x725a43][j],j,true)
  }
 
@@ -1472,13 +1482,13 @@ function xinYuanHall(){
  B(3.336,11.235,4.021,2.394,.167,.579,0x267f64,room)
  at(3.336,11.11,PI,()=>lettering(0,0,4.331,'出口',1.09,.422,0xfaffed,false,true))
  for(let side of duo){
-  const x=11.656+side*1.053,z=10.975
-  B(x,z,first+.173,1.962,.991,1.131,0x909d9f,room)
-  B(x,z,first+1.284,2.01,1.067,.107,0xd5dddb,room)
-  B(x,z,first+1.394,1.643,.792,.045,0x495756,room)
+  const x=11.656+side*1.053,z=11.143
+  B(x,z,first+.173,1.962,.778,1.131,0x909d9f,room)
+  B(x,z,first+1.284,2.01,.86,.107,0xd5dddb,room)
+  B(x,z,first+1.394,1.643,.635,.045,0x495756,room)
   for(let sign of duo){
    B(x+sign*.77,z,first,.146,.143,.222,0x555454,room)
-   B(x+sign*.483,z-.496,first+.328,.868,.048,.814,0xbdc7bf,room)
+   B(x+sign*.483,z-.397,first+.328,.868,.048,.814,0xbdc7bf,room)
   }
  }
  B(11.643,11.583,2.824,3.551,.122,.704,0x825647,room)

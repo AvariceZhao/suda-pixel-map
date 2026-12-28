@@ -30,11 +30,11 @@
 
 ## 从本研球场去莘园食堂
 
-从[本研篮球场](https://avaricezhao.github.io/suda-pixel-map/#tcz/gradCourt/walk)往东，穿过绿篱中间的缺口就能看见两根白柱。[莘园食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/dining/walk)右边的门敞着，直走是取餐台。进门左转，走到尽头再右转，沿楼梯上二楼。
+从[本研篮球场](https://avaricezhao.github.io/suda-pixel-map/#tcz/gradCourt/walk)往东，穿过绿篱中间的缺口就能看见两根白柱。[莘园食堂](https://avaricezhao.github.io/suda-pixel-map/#tcz/dining/walk)右边的门敞着。进门右转，[一楼打饭窗口](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining/6)都在南墙这一侧。进门左转，走到尽头再右转，沿楼梯上二楼。
 
-| [天赐庄 · 莘园食堂](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining/3) | [独墅湖 · 一期一食堂](https://avaricezhao.github.io/suda-pixel-map/#dsh/dOne/walk) |
+| [天赐庄 · 莘园食堂](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining/5) | [独墅湖 · 一期一食堂](https://avaricezhao.github.io/suda-pixel-map/#dsh/dOne/walk) |
 | --- | --- |
-| ![一楼灯膜下的长桌和木椅](docs/changes/dining-r31-inside.webp) | ![门口的绿牌和彩阶](docs/atlas/dOne_v4.webp) |
+| ![进门右手边的打饭窗口和排队通道](docs/changes/dining-r31-inside.webp) | ![门口的绿牌和彩阶](docs/atlas/dOne_v4.webp) |
 | [阳澄湖 · 后勤楼](https://avaricezhao.github.io/suda-pixel-map/#ych/yLogistics/walk) | [未来 · 四号公寓](https://avaricezhao.github.io/suda-pixel-map/#wl/fFlat4/walk) |
 | ![后勤楼西面的台阶和绿篱](docs/atlas/yLogistics_v5.webp) | ![朝向草坪的白墙和连桥](docs/atlas/fFlat4_v2.webp) |
 

@@ -21,7 +21,13 @@ function lamplights(){
  }else{
   for(let i=-7;i<=7;i++)lights.push([179,4.5,i*6.9,12])
  }
- let m=()=>new T.MeshBasicMaterial({map:tex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})
+ // 天空由底层画布绘制。光晕只给已覆盖的场景加光，保留轮廓的原始覆盖率，
+ // 避免后处理把透明背景上的微弱亮度除以极小的 alpha，放大成白色圆斑。
+ let m=()=>new T.MeshBasicMaterial({
+  map:tex,transparent:true,premultipliedAlpha:true,depthWrite:false,toneMapped:false,
+  blending:T.CustomBlending,blendSrc:T.DstAlphaFactor,blendDst:T.OneFactor,
+  blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor
+ })
  lamplight=new T.InstancedMesh(new T.PlaneGeometry(),m(),lights.length);halllight=new T.InstancedMesh(new T.PlaneGeometry(),m(),lights.length)
  for(let obj of [lamplight,halllight]){obj.layers.set(1);obj.frustumCulled=false;world.add(obj)}
  lights.forEach(([x,y,z,size=10],i)=>{
