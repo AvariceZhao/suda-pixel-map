@@ -6,6 +6,18 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 走过北区的空中连廊
+
+从[北区学术报告厅](https://avaricezhao.github.io/suda-pixel-map/#tcz/nHall/walk)的双塔间进门，靠左绕过长凳，沿画墙上二楼，转过平台就能看到连桥。过桥可到[逸扬楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/yiyang/walk)的白色外廊。楼下另有一条穿过桥洞的小路，向北通往[遐思楼](https://avaricezhao.github.io/suda-pixel-map/#tcz/xiasi/walk)。
+
+| [天赐庄 · 报告厅南门](https://avaricezhao.github.io/suda-pixel-map/updates.html#nHall/2) | [独墅湖 · 公教楼 302](https://avaricezhao.github.io/suda-pixel-map/updates.html#public/1) |
+| --- | --- |
+| ![从双塔间望向画廊](docs/atlas/nHall_v1.webp) | ![夹院的双层连廊和钟塔](docs/atlas/public_v3.webp) |
+| [阳澄湖 · 南区宿舍](https://avaricezhao.github.io/suda-pixel-map/updates.html#yDorm8/1) | [未来 · 创发回廊](https://avaricezhao.github.io/suda-pixel-map/updates.html#hallway/1) |
+| ![院子尽头的菱形花窗](docs/atlas/yDorm8_v2.webp) | ![中庭东南角的深色连拱](docs/atlas/hallway_v4.webp) |
+
+南门、楼梯与画廊用于漫游。北区外墙改造后的细节和未来校区二期的部分空间仍按图推定，图册里可以查看[每栋建筑的参考资料与说明](https://avaricezhao.github.io/suda-pixel-map/atlas.html#nHall)。
+
 ## 在法学院绕中庭走一圈
 
 从[王健法学院教学区](https://avaricezhao.github.io/suda-pixel-map/#tcz/lawEast/walk)的月洞门进去，左手边的楼梯通往二楼。走过连桥，沿回廊绕到南端的圆形天井，可以从另一侧的楼梯下楼。走出西侧小厅，弧廊旁的石桥通向[香樟庭院](https://avaricezhao.github.io/suda-pixel-map/updates.html#law/1)。
