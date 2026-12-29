@@ -2041,10 +2041,10 @@ function southPromenade(){
    riverSconce(shoreX(line,z)-s*.277,z,s,atan2(shoreX(line,z+.25)-shoreX(line,z-.25),.5))
   }
  }
- wall(W,108.49,243.19,-1)
- wall(E,175.993,243.742,1)
+ wall(W,108.49,246.56,-1)
+ wall(E,175.993,249.831,1)
  // 从南侧桥洞下穿行的步道与石护岸共用转折点。
- const eastPath=shoreLine(E,175.993,242.11,2.54)
+ const eastPath=shoreLine(E,175.993,249.321,2.54)
  track(eastPath,4.12,'#867c73')
  track(eastPath,3.91,'#acaba3')
  track(eastPath,3.59,'#b4ac9c',[1.83,.106])
@@ -2300,4 +2300,233 @@ function quayLanding(){
   bush(x,z,1.851+.315*sin(z))
  }
  seed=saved
+}
+
+// The walk camera can see past the edge of the illustration, especially
+// through the southern span. The following low-detail reaches are scenery,
+// estimated from the view down the canal. They don't add land to the plan.
+function riverBeyond(){
+ const start=boxes.length
+ function bend(line,side){
+  const bits=[0x527535,0x416631,0x688141,0x536d35]
+  for(let i=1;i<line.length;i++){
+   const [x,z]=line[i-1],[tx,tz]=line[i]
+   const length=hypot(tx-x,tz-z),angle=atan2(z-tz,tx-x)
+   at((x+tx)/2,(z+tz)/2,angle,()=>{
+    B(0,1.814*side,-.61,length+.474,3.643,1.264,0x76716a,stone)
+    B(0,1.799*side,.654,length+.263,3.693,.211,0xb6b3a8,6)
+    const verge=i===1?6.331:17.917
+    B(0,(2.333+verge*.5)*side,-.612,length+1.84,verge,1.255+i*.028,0x7d9863)
+    B(0,.262*side,.847,length+.125,.103,.73,0x484c4d,52,.214)
+    B(0,.284*side,1.53,length+.216,.169,.124,0x5d6163)
+    const count=ceil(length/5.16)
+    for(let j=0;j<count;j++){
+     const d=(j+.392)*length/count-length*.5,l=j+5*i+(side>0?13:0)
+     B(d,.291*side,.816,.224,.276,1.031,0x727b73)
+     if(i<3||j%2===0)B(d,.024*side,.318,.519,.221,.208,0xeddbaa,82,.294+.252*cos(l))
+     // Silhouettes in overlapping tiers alongside the towpath.
+     const h=7.28+3.119*sin(l*1.466)+i*.684,k=side*(6.884+1.64*sin(l*1.194)),r=4.74+.909*cos(l)
+     if(j%5!==1||i>1){
+      B(d,k,.642,.662,.659,h*.655,0x554337)
+      B(d,k,h*.515,r+1.148,r,h*.45,bits[l%4],2,0,.127*cos(l))
+      B(d-.538,k+.774,h*.889,r*.721,r*.868,h*.238,bits[(l+1)%4],2,.2)
+     }
+     if(j%4===1){
+      const outward=side*3.213
+      B(d,outward,.677,.184,.178,4.7,0x514d49)
+      B(d,outward,5.111,.698,.662,.845,0xffdfa5,82,.631)
+      B(d,outward,5.952,1.119,.876,.194,0x4c4c4d)
+     }
+    }
+   })
+  }
+ }
+ // Follow the cut edge of the campus exactly. Using the same river stations
+ // for the two banks and the stream avoids open seams beneath the bridge.
+ const f={p:[],n:[],c:[],code:[],uv:[],i:[]}
+ const height=(p,level)=>p.map(([x,z,y=level])=>[x,y,z])
+ // The same turf shader runs across the join. Give the larger faces a
+ // shallow ridge without moving any of the shared edges along the quay.
+ function grass(ps){
+  const first=f.i.length
+  face(height(ps,0),[0,1,0],0xa9ca6d,20,f,-6)
+  const triangles=f.i.splice(first)
+  const pos=i=>new T.Vector3().fromArray(f.p,i*3)
+  for(let i=0;i<triangles.length;i+=3){
+   const a=triangles[i],b=triangles[i+1],c=triangles[i+2]
+   const A=pos(a),B=pos(b),C=pos(c)
+   const flat=Math.abs((B.x-A.x)*(C.z-A.z)-(C.x-A.x)*(B.z-A.z))
+   if(flat<55){f.i.push(a,b,c);continue}
+   const p=A.clone().add(B).add(C).multiplyScalar(1/3)
+   const rise=flat/max(A.distanceTo(B),B.distanceTo(C),C.distanceTo(A))
+   const j=f.p.length/3
+   f.p.push(p.x,p.y+min(.427,rise*.029)*(.69+.293*sin(p.z*.17)),p.z)
+   f.c.push(.663,.792,.427,20);f.code.push(0,-6);f.n.push(0,1,0)
+   f.uv.push((p.x-current.cx)/current.texSize+.5,.5-(p.z-current.cz)/current.texSize)
+   f.i.push(a,b,j,b,c,j,c,a,j)
+  }
+ }
+ const stream=ps=>face(height(ps,-.001),[0,1,0],0x369da5,7,f,-4)
+ const border=current.border
+ function boundary(x1,x2){
+  const a=border.findIndex(v=>v[0]===x1),b=border.findIndex(v=>v[0]===x2)
+  return a<b?border.slice(a,b+1):border.slice(b,a+1).reverse()
+ }
+ const south=(line,x1,x2)=>{
+  const [[x,z],[u,v]]=boundary(x1,x2)
+  let h=z
+  for(let i=0;i<5;i++)h=z+(v-z)*(shoreX(line,h)-x)/(u-x)
+  return [shoreX(line,h),h]
+ }
+ const sw=[south(moatWest,126.274,150.512),[126.705,252.446],[120.441,268.65],[105.241,289.558],[95.806,315.785],[102.453,344.083],[128.328,371.65],[158.197,393.868]]
+ const se=[south(moatEast,180.434,150.512),[168.61,252.143],[165.76,271.51],[153,302.62],[151.43,316.528],[160.324,334.441],[194.563,370.625]]
+ const nw=[[shoreX(moatWest,-686),-686],[147.343,-690.843],[147.751,-718.83],[157.191,-743.26],[175.412,-772.722],[192.531,-784.86],[237.901,-817.858]]
+ const ne=[[shoreX(moatEast,-686),-686],[216.374,-690.711],[216.826,-710.411],[218.381,-736.28],[219.994,-764.51],[222.914,-795.857]]
+ grass([...sw,[190,425,2.441],[12.239,425,1.7],...boundary(12,126.274)])
+ grass([...se,[258,358,1.35],[266.5,295,.57],...boundary(264.677,180.434)])
+ stream([...sw,...se.slice().reverse(),[150.512,250.894]])
+ grass([...nw,[120,-842,.47],[8,-865,.48],...boundary(-55,142)])
+ grass([...ne,[245,-800],[245,-705],[226,-686]])
+ stream([...nw,...ne.slice().reverse()])
+ grass([...boundary(266.5,293),[400,-164,1.3],[420,-624,2.72]])
+ // Finish the tops and the river-facing masonry of the four joins with a
+ // gently sloping stone landing before the higher promenade starts.
+ function landing([a,b],dir){
+  const p=(q,d,h)=>[q[0]+dir*d,h,q[1]]
+  const up=(u,v,s,col)=>{
+   let ps=[p(a,u,.037),p(a,v,.037),p(b,v,s),p(b,u,s)]
+   if(dir*(b[1]-a[1])>0)ps.reverse()
+   face(ps,[0,1,0],col,6,f)
+  }
+  up(0,3.76,.867,0xb2ae9f)
+  let ps=[p(a,0,-.212),p(a,0,.037),p(b,0,.867),p(b,0,-.212)]
+  if(dir*(b[1]-a[1])>0)ps.reverse()
+  face(ps,[-dir,0,0],0x858480,stone,f)
+  for(const h of [.118,.691])overheadBar(lerp(a[0],b[0],.048)+dir*.294,lerp(a[1],b[1],.048),h+.22,b[0]+dir*.294,b[1],h+1.01,.119,0x4b5551)
+  for(let j=0;j<3;j++){
+   const t=(j+.112)/3
+   B(lerp(a[0],b[0],t)+dir*.297,lerp(a[1],b[1],t),.041+.83*t,.149,.154,.878,0x525955)
+  }
+ }
+ for(let [line,dir]of [[sw,-1],[se,1],[nw,-1],[ne,1]]){
+  landing(line,dir)
+  bend(line.slice(1),line[0][1]>0?-dir:dir)
+ }
+
+ // Hipped and stepped roof lines break up the skyline. Only a handful
+ // of windows face the river at this hour, leaving the channel dark.
+ function block(x,z,w,d,h,i,face=1){
+  const body=[0xc6c1b2,0xbcbab6,0xd3cdbf,0xd0cbbf][i%4]
+  B(x,z,-.621,w,d,h+.621,body)
+  B(x,z,h,w+.76,d+.73,.606,0x545454,5)
+  if(i%4===1){
+   B(x+.12*w,z,h+.593,w*.435,d*.778,h*.161,0x99988d)
+   B(x+.12*w,z,h*1.161,w*.497,d*.828,.763,0x64646a,5)
+  }else{
+   for(let j=0;j<3;j++)B(x,z,h+.572+j*.762,w*(.964-.121*j),d*(.789-j*.218),.776,0x534d4e,5)
+  }
+  // End bays, stairwell glass and the narrow ledges on each floor can
+  // also be seen obliquely from the towpath nearer the bend.
+  const floors=max(2,floor(h/3.2)),step=h/floors
+  const dir=x<(z>0?145:168)?1:-1
+  const edge=x+dir*w*.5
+  B(edge-dir*.048,z,.135,.296,d+.683,.419,0x837f72,6)
+  const count=clamp(floor(d/3.6),2,5)
+  for(let r=0;r<floors;r++){
+   const base=r*step
+   const plate=i%3===0&&r%2===1
+   B(edge+dir*.061,z,base+step-.376,plate?.784:.314,d+.464,.237,plate?0xc2bbb0:0xe8decb,6)
+   for(let j=0;j<count;j++){
+    const zz=z+d*((j+.5)/count-.5),stair=j===count-1&&i%4<=1
+    const on=(r+1)*7+(i+1)*17+j*5
+    const lit=on%29===2&&r>0
+    B(edge+dir*.036,zz,base+(stair?.583:.896),.193,stair?.964:1.731,stair?1.717:1.457,
+      lit?0xcdd9df:stair?0x6e817e:0x4c5f6b,lit?82:0,on%2===0?-.43:.422)
+    if(r===0||stair||on%3===2)
+     B(edge+dir*.117,zz,base+.746,.429,stair?1.27:2.11,.142,0xc9c6b9,6)
+   }
+  }
+  if(z<0&&x>270){
+   B(edge-.23,z,.094,.772,d+.971,.563,0x938e7f)
+   B(edge-.764,z-d*.226,.644,1.622,2.623,3.25,0xb4b1a5)
+   B(edge-1.582,z-d*.226,.673,.067,1.833,2.561,0x4c585e)
+   B(edge-1.15,z-d*.226,3.64,2.712,3.251,.384,0x7e7c72,6)
+  }
+
+  const bays=clamp(floor(w/3.549),2,11)
+  for(let r=0;r<min(5,floor(h/3.4));r++){
+   const y=h-2.533-r*3.33
+   for(let j=0;j<bays;j++){
+    const xx=x+w*((j+.5)/bays-.5),q=i*17+j*53+r*11
+    const on=q%16===1||q%23===14
+    if(!on&&q%2&&r>0)continue
+    B(xx,z+face*d*.5,y,w/bays*(on?.413:.626),.186,on?1.091:1.44,
+      on?0xbad9e9:0x586570,on?82:0,q%3===1?-.4:.719)
+   }
+  }
+ }
+ const houses=[
+   [77.4,335.67,14.762,15.389,8.891],[92.92,361.08,15.23,12.874,10.813],
+   [112.41,387.4,20.13,15.7,9.785],[173.718,310.32,11.719,16.831,14.698],
+   [192.218,327.29,20.884,15.167,12.567],[130.871,403.918,21.064,13.331,18.431],
+   [56.091,365.192,23.482,19.845,21.678],[71.63,314.132,14.295,17.445,11.343],
+   [57.043,285.63,12.245,10.397,10.429],[194.133,281.082,14.355,11.4,9.742],
+   [187.217,378.84,14.113,13.842,12.621],[238.291,297.577,32.874,15.399,21.168]
+ ]
+ houses.forEach((h,i)=>block(...h,i,-1))
+ // Behind the north-bank shops the neighbourhood recedes in two rows.
+ const rows=[
+   [297,-592,34,18,29],[327,-599,18,18,34],[303,-564,22,19,18],
+   [302,-521,31,16,25],[329,-533,18,20,21],[309,-431,22,17,24],
+   [292,-388,19,19,23],[331,-465,19,22,35],[337,-497,26,18,23],
+   [295,-265,20,18,17],[296,-299,18,22,18],[301,-337,21,21,25],
+   [121,-727,24,18,18],[90,-759,28,16,26],[148,-768,18,14,15],
+   [154,-790,15,13,27],[110,-784,30,18,32]
+ ]
+ rows.forEach(([x,z,w,d,h],i)=>block(x>270?x+14:x,z,w,d,h,i))
+ // Shrubs soften the grade where the paved shore becomes a planted bank.
+ function copse(x,z,h,r,i){
+  const tilt=.298*sin(i),dark=i%2===1?0x467047:0x53773d
+  if(h>4){
+   B(x,z,.0,.631,.631,h*.761,0x584537,0,0,tilt)
+   B(x,z,-.036,r*.61,r*.591,.57,0x6b813e,2,.451,tilt)
+   B(x,z,.532,r*.47,r*.453,.158,0x776143,0,0,tilt)
+  }
+  const y=h>4?h*.45:.15,depth=h-y
+  B(x,z,y,r+.631,r*.889,depth*.618,dark,2,.831,tilt)
+  B(x+.17*r,z-.267*r,y+depth*.214,r*.817,r*.857,depth*.596,i%2===0?0x5b833e:0x406d40,2,.391)
+  B(x-.132*r,z+.133*r,y+depth*.499,r*.757,r*.802,depth*.501,0x628645,2,.605,-tilt)
+ }
+ for(const [x,z,s]of [[125.761,248.52,-1],[169.074,250.496,1],[147.24,-687,-1],[216.121,-687,1]]){
+  const dir=z<0?-1:1
+  for(let j=0;j<6;j++){
+   const u=x+s*(5.3+j*.241),v=z+dir*(3.75+j*1.822)
+   copse(u,v,1.448+.582*cos(j),1.993,j)
+  }
+  for(let j=0;j<6;j++){
+   const u=x+s*(11.631+j*3.186),v=z+dir*(8.163+4.77*sin(j))
+   if(!inLoop(border,u-s*4,v-dir*4)&&!inLoop(border,u+s*4,v-dir*4))copse(u,v,8.569+2.176*cos(j),5.887,j)
+  }
+ }
+ const borderRoad=boundary(266.5,293)
+ for(let j=0;j<39;j++){
+  const z=-599.421+j*9.759,x=shoreX(borderRoad,z)+7.621
+  copse(x,z,10.4+3.179*sin(j*2.754),6.9+1.277*cos(j),j)
+  if(j%4!==1)copse(x-3.477,z+.875,2.511+.376*sin(j),3.884,j)
+ }
+
+
+ // Separate the view beyond the campus before building walk obstacles.
+ const mesh=blocksMesh(boxes.splice(start))
+ const land=terrainBuffers(f)
+ land.deleteAttribute('normal');land.computeVertexNormals()
+ const lowLand=new T.Mesh(land,terrainMat)
+ lowLand.layers.set(1)
+ mesh.add(lowLand)
+ mesh.layers.set(1)
+ mesh.frustumCulled=true
+ mesh.computeBoundingSphere()
+ mesh.visible=false
+ current.quayBackdrop=mesh
+ world.add(mesh)
 }

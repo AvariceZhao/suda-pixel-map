@@ -119,3 +119,64 @@ test('bridge views start on the requested side, preserving daylight entry and ma
  assert.deepEqual(place('south',1,1440,900,false),place('north'))
  assert.ok(place('',0).yaw<0)
 })
+
+test('the view beyond the two crossings leaves walkable land and the map untouched',()=>{
+ const paper=src('paper')
+ const outline=JSON.parse(tcz.match(/\bisland\((\[\[.*?\]\])\)/)[1])
+ const run=compileFunction(`
+  const {min,max,round,floor,ceil,sin,cos,hypot,atan2}=Math
+  const clamp=(v,a,b)=>min(b,max(v,a))
+  const stone=12,site=0,current={border:outline,cx:0,cz:0,texSize:2050},world=new T.Scene()
+  const rgb=c=>[(c>>16)/255,(c>>8&255)/255,(c&255)/255],lerp=(a,b,t)=>a+(b-a)*t
+  const mainMat=new T.MeshBasicMaterial(),terrainMat=mainMat
+  ${tcz.slice(tcz.indexOf('const moatWest='),tcz.indexOf('const moatRoad='))}
+  ${part(tcz,'shoreX')}
+  ${part(paper,'face')}
+  ${part(src('landforms'),'terrainBuffers')}
+  ${paper.slice(paper.indexOf('let X=0'),paper.indexOf('function stroke('))}
+  ${part(ground,'riverBeyond')}
+  ${part(walk,'inLoop')}
+  B(0,0,0,1,1,1,0)
+  const before=boxes.slice()
+  riverBeyond()
+  return {world,mesh:current.quayBackdrop,boxes,before,inLoop}
+ `,['T','outline'])
+ const {world,mesh,boxes,before,inLoop}=run(T,outline)
+ assert.deepEqual(boxes,before)
+ assert.ok(mesh.isInstancedMesh&&!mesh.visible&&mesh.parent===world)
+ assert.ok(mesh.count>0&&mesh.count<4000)
+ const mat=new T.Matrix4()
+ const conflicts=[]
+ for(let i=0;i<mesh.count;i++){
+  mesh.getMatrixAt(i,mat)
+  assert.ok(mat.elements.every(Number.isFinite)&&mat.determinant()>0)
+  for(const a of [-.5,0,.5])for(const b of [-.5,0,.5]){
+   const {x,z}=new T.Vector3(a,0,b).applyMatrix4(mat)
+   if(inLoop(outline,x,z))conflicts.push([i,x,z])
+  }
+ }
+ assert.equal(conflicts.length,0,JSON.stringify(conflicts.slice(0,3)))
+ const stream=mesh.children[0].geometry,idx=stream.index
+ const {position:p,tone,normal}=stream.attributes
+ const banks=new Map()
+ for(let i=0;i<idx.count;i+=3){
+  const [a,b,c]=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(p,idx.getX(i+j)))
+  const cross=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a))
+  const n=new T.Vector3().fromBufferAttribute(normal,idx.getX(i))
+  assert.ok(cross.dot(n)>0,'inverted or empty face '+i/3)
+ }
+ for(let i=0;i<p.count;i++){
+  if(tone.getW(i)!==7)continue
+  const k=p.getZ(i)>0?'south':'north'
+  const bounds=banks.get(k)||new T.Box3()
+  bounds.expandByPoint(new T.Vector3().fromBufferAttribute(p,i))
+  banks.set(k,bounds)
+ }
+ const south=banks.get('south'),north=banks.get('north')
+ assert.ok(south.min.z<247&&south.max.z>310&&south.min.x<129&&south.max.x>169)
+ assert.ok(north.min.z< -741&&north.max.z===-686&&north.min.x<148&&north.max.x>216)
+ stream.dispose()
+ mesh.geometry.dispose()
+ mesh.material.dispose()
+ mesh.dispose()
+})

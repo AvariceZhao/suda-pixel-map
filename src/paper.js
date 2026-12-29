@@ -58,11 +58,11 @@ function disc(x,z,y,r,h,c,k=0,n=16){
   B(x,z+zz*r,y,sqrt(1-zz*zz)*r*2,2*r/n+.001,h,c,k)
  }
 }
-function face(points,n,c,k=0){
- let start=facets.p.length/3,[rr,gg,b]=rgb(c)
- for(let [x,y,z] of points){facets.p.push(x,y,z);facets.n.push(...n);facets.c.push(rr,gg,b,k);facets.code.push(part,k===20?site:0);facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)}
- if(points.length===4&&n[1]===0){facets.i.push(start,start+1,start+2,start,start+2,start+3)}
- else {let poly=points.map(([x,y,z])=>new T.Vector2(x,z));let tri=T.ShapeUtils.triangulateShape(poly,[]);for(let f of tri)facets.i.push(start+f[0],start+f[2],start+f[1])}
+function face(points,n,c,k=0,out=facets,variant=k===20?site:0){
+ let start=out.p.length/3,[rr,gg,b]=rgb(c)
+ for(let [x,y,z] of points){out.p.push(x,y,z);out.n.push(...n);out.c.push(rr,gg,b,k);out.code.push(part,variant);out.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)}
+ if(points.length===4&&n[1]===0){out.i.push(start,start+1,start+2,start,start+2,start+3)}
+ else {let poly=points.map(([x,y,z])=>new T.Vector2(x,z));let tri=T.ShapeUtils.triangulateShape(poly,[]);for(let f of tri)out.i.push(start+f[0],start+f[2],start+f[1])}
 }
 function island(poly,top=0){
  current.border=poly
@@ -219,7 +219,7 @@ function buildScene(index){
  cast()
  if(!flat){
   finishTerrain()
-  if(current.moatOutline){makeMoatView(boxes);makeMoatBanksMap()}
+  if(current.moatOutline){makeMoatView(boxes);makeMoatBanksMap();riverBeyond()}
   buildWalkWorld(boxes)
   if(typeof setupLife==='function')setupLife()
   relight()

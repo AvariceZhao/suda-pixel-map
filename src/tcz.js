@@ -1936,7 +1936,7 @@ function moatLanes(){
 function moatPaving(){
  const walk=current.moatPromenade,drive=current.moatLane
  // West quay continues along the garden to the opening beneath the south bridge.
- const extension=shoreLine(moatWest,110,242.819,-2.335)
+ const extension=shoreLine(moatWest,110,246.073,-2.335)
  track(extension,4.329,'#877f77',null,true)
  track(extension,3.987,'#a5a4a0',null,true)
  track(walk,4.75,'#877f77',null,true)

@@ -82,6 +82,7 @@ function paint(){
  if(flat){flatPaint();return}
  uni.time.value=stepTime;let cam=walkState?walkCam:camera
  uni.roaming.value=walkState?1:0;uni.shoreNight.value=waterfrontDusk();lightUpdate(cam)
+ if(current.quayBackdrop)current.quayBackdrop.visible=!!walkState
  drawMoatView(cam)
  renderer.setRenderTarget(rt);renderer.render(world,cam)
  const u=post.material.uniforms
@@ -693,6 +694,10 @@ void main(){
  #ifdef LANDING
  if(k==20.){
    vec4 val=texture2D(tLand,st);
+   if(v< -5.&&wp.z>254.){
+     float patchValue=hash(floor(wp.xz*.194));
+     val.rgb=mix(val.rgb,vec3(.654,.784,.411)+.077*(patchValue-.5),smoothstep(254.,273.,wp.z));
+   }
    c=val.rgb;
    if(v==0.)eastRaceMark(c);
    bool court=courtSurface(c);
@@ -1935,12 +1940,25 @@ if(k==108.){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);
    else if(abs(activeID-id.x)<.4)base+=vec3(.027,.017,.004);
  }
+ // Blend the last few metres of the mapped water into the continuation
+ // under each crossing. The water behind the bend sees only the open sky.
+ if(water>.1&&roaming>.5&&(k==7.&&v< -3.||
+    (k==20.&&moatPixel.x>0.&&wp.x>125.&&wp.x<237.&&(wp.z< -659.||wp.z>235.)))){
+   float tail=k==7.?1.:max(smoothstep(235.,246.,wp.z),1.-smoothstep(-685.,-659.,wp.z));
+   vec2 r=floor(wp.xz*vec2(1.4,4.1));
+   float phase=6.283*hash(r);
+   float wave=.74*hash(r+vec2(3.,21.))+.26*sin(phase+time*1.873);
+   vec3 sky=mix(vec3(.057,.128,.211),vec3(.133,.115,.092),shoreNight);
+   vec3 deep=mix(vec3(.245,.666,.733),sky,night);
+   vec3 reach=deep+(.034+.102*night)*(wave*wave-.25)*mix(vec3(.66,.87,1.),vec3(1.,.839,.731),shoreNight);
+   base=mix(base,reach,tail);
+ }
  if(roaming>.5){
    float dist=distance(cameraPosition,wp);
    float mist=1.-exp(-dist*(.00161+.029*haze));
    // 站在东吴桥上能望见相门桥。让灯带穿过薄雾，浓雾仍会收掉远岸。
    float channel=step(113.,cameraPosition.x)*step(cameraPosition.x,241.)*step(-686.,cameraPosition.z)*step(cameraPosition.z,253.)
-        *smoothstep(111.,138.,wp.x)*(1.-smoothstep(253.,272.,wp.x))*(1.-smoothstep(228.,253.,wp.z));
+        *smoothstep(111.,138.,wp.x)*(1.-smoothstep(266.,382.,wp.x))*(1.-smoothstep(257.,405.,wp.z));
    channel*=step(0.,moatPixel.x-.0000001);
    mist=mix(max(mist,smoothstep(275.,550.,dist)),max(mist,smoothstep(671.,822.,dist)),channel);
    if(k==82.||k==83.||water>.1){
@@ -2041,11 +2059,22 @@ vec4 glare(vec4 layer){
    if(r<.095){
      float z=mix(a.z,b.z,t),hit=linearZ(textureLod(depth,v,0.).r);
      float visibility=smoothstep(-68.,-1.93,hit-z);
-     float width=max(1.092*unit,.00186);
+     float width=max(1.144*unit,.00201);
      float core=exp(-r*r/(width*width));
      float halo=exp(-47.22*r)*(1.-smoothstep(.042,.095,r));
-     float f=power*visibility*(.492*core+.217*halo)*(1.-smoothstep(.06,.29,abs(ab.y)/max(.1,length(ab))));
+     float f=power*visibility*(.756*core+.273*halo)*(1.-smoothstep(.06,.29,abs(ab.y)/max(.1,length(ab))));
      vec3 source=mix(vec3(.789,.748,.678),vec3(.356,.76,1.),1.-smoothstep(-1.,.291,delta.y));
+          // Keep the two decks and the five lamp points resolved at a distance.
+     // Local distances are in screen pixels along and across the projected rail.
+     float railZ=unit*z;
+     vec2 along=ab/max(.01,length(ab));
+     vec2 pix=vec2(dot(delta,along),dot(delta,vec2(-along.y,along.x)));
+     float lane=clamp(floor(((t-.5)*75.38)/13.46+.5),-2.,2.);
+     vec2 toLamp=pix+vec2((t-.5-lane*13.46/75.38)*length(ab),-3.84/max(.032,railZ));
+     float light=exp(-dot(toLamp,toLamp)*.487)+.368*exp(-length(toLamp)*.44);
+     float fixture=power*visibility*light;
+     source=mix(source,vec3(1.,.854,.604),smoothstep(.096,.461,fixture));
+     f=min(.956,f+.757*fixture);
      float alpha=layer.a+f*(1.-layer.a);
      layer=vec4(mix(layer.rgb*layer.a,source,f)/max(.0001,alpha),alpha);
    }
