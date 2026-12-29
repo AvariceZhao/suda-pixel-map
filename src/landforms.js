@@ -173,7 +173,7 @@ function gradeField(stats){
  // Roadbed grades are computed from the original centre lines, including
  // diagonal and curved spans. No second asphalt surface covers the paint.
  const segs=[],near=new Map(),step=14
- for(let r of roads){
+ for(let r of current.quays?roads.concat(current.quays):roads){
   if(r.deck||r.type< -1)continue
   let pos=0
   for(let i=1;i<r.ps.length;i++){

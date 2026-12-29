@@ -141,7 +141,6 @@ function draw(r,j){
   $('place').textContent=r.name;$('pick').value=r.key
   $('note').textContent=r.note
   $('index').textContent=pad(i+1)+' / '+pad(group.length)
-  $('walk').href='./index.html'+(r.key==='moat'?'?time=20:00':'')+'#'+r.area+'/'+r.id+'/walk'
   const list=$('places'),b=list.children[i]
   for(const item of list.children)item.setAttribute('aria-current',String(item===b))
   const t=b.getBoundingClientRect(),v=list.getBoundingClientRect()
@@ -152,6 +151,8 @@ function draw(r,j){
  }
  scene=j
  const entry=r.views[j]
+ const start=entry.start||(r.key==='moat'?'?time=20:00':'')
+ $('walk').href='./index.html'+start+'#'+r.area+'/'+r.id+'/walk'
  $('tip').lastElementChild.textContent=j<r.lead?r.earlierTip:r.tip
  const interior=!entry.b
  $('photo').classList.toggle('interior',interior)

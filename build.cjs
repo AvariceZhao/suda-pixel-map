@@ -98,7 +98,7 @@ const highlights=recent.map(({key,sub,tip,views,lead=1,earlierTip})=>{
   shown.add(key)
   const file=mode=>asset('./atlas/'+key+'_'+mode+'.webp')
   const [area,id]=r.path.split('/')
-  const frames=views.map(({title,image,street,interior,aerial})=>{
+  const frames=views.map(({title,image,street,interior,aerial,scene})=>{
     if(!title)throw Error('Missing viewpoint for '+key)
     if(aerial)return {title,anchor:'/compare',a:file('b'),b:file('a')}
     if(interior!==undefined){
@@ -108,7 +108,16 @@ const highlights=recent.map(({key,sub,tip,views,lead=1,earlierTip})=>{
     if(image!==undefined){
       if(!/^[A-Za-z0-9_-]+$/.test(image))throw Error('Invalid image: '+image)
       const prefix='./changes/'+image
-      return {title,anchor:'',a:asset(prefix+'_a.webp'),b:asset(prefix+'_b.webp')}
+      let start
+      if(scene!==undefined){
+        const {view,time,season,weather='clear'}=scene
+        if(key!=='bridge'||!['north','south','rail'].includes(view)||
+           !['spring','summer','autumn','winter'].includes(season)||
+           !['clear','cloudy','rain','snow','fog'].includes(weather)||
+           !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Invalid lighting preset for '+image)
+        start='?time='+time+'&season='+season+'&view='+view+(weather==='clear'?'':'&weather='+weather)
+      }
+      return {title,anchor:'',a:asset(prefix+'_a.webp'),b:asset(prefix+'_b.webp'),start}
     }
     const pair=r.street?.[street-1]
     if(!pair || pair[0]!==title)throw Error('Stale street view: '+key+' '+title)

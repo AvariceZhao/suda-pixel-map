@@ -1,8 +1,8 @@
 [
   {
     "key": "bridge",
-    "sub": "东吴桥上的行人",
-    "tip": "留意上扶手与行人肩膀的高度差。雨天撑伞的是同一位学生，书包、四肢和投在桥面上的影子会随步子一起动。",
+    "sub": "桥上看两岸夜色与行人",
+    "tip": "往南看，白楼的冷光和远桥下的暖光在水里碎成小段。转向北边，左岸的路灯照着树根，右岸是浮码头。拖动白线对照旧画面。",
     "views": [
       {
         "title": "迎面走来",
@@ -23,8 +23,95 @@
       {
         "title": "桥灯亮起",
         "image": "bridge-r36-lamps"
+      },
+      {
+        "title": "南望葑门桥",
+        "image": "bridge-r37-south",
+        "scene": {
+          "view": "south",
+          "time": "22:30",
+          "season": "spring"
+        }
+      },
+      {
+        "title": "北望外城河",
+        "image": "bridge-r37-north",
+        "scene": {
+          "view": "north",
+          "time": "22:30",
+          "season": "spring"
+        }
+      },
+      {
+        "title": "隔栏看灯",
+        "image": "bridge-r37-rail",
+        "scene": {
+          "view": "rail",
+          "time": "22:30",
+          "season": "spring"
+        }
+      },
+      {
+        "title": "午后河湾",
+        "image": "bridge-r37-day",
+        "scene": {
+          "view": "south",
+          "time": "14:16",
+          "season": "summer"
+        }
+      },
+      {
+        "title": "初夜",
+        "image": "bridge-r37-dusk",
+        "scene": {
+          "view": "north",
+          "time": "19:12",
+          "season": "autumn"
+        }
+      },
+      {
+        "title": "雨夜",
+        "image": "bridge-r37-drizzle",
+        "scene": {
+          "view": "south",
+          "time": "21:50",
+          "season": "spring",
+          "weather": "rain"
+        }
+      },
+      {
+        "title": "落雪",
+        "image": "bridge-r37-snow",
+        "scene": {
+          "view": "north",
+          "time": "20:56",
+          "season": "winter",
+          "weather": "snow"
+        }
+      },
+      {
+        "title": "浮码头",
+        "image": "bridge-r37-pier"
+      },
+      {
+        "title": "上岸台阶",
+        "image": "bridge-r37-hinge"
+      },
+      {
+        "title": "沿河白楼",
+        "image": "bridge-r37-house"
+      },
+      {
+        "title": "桥下步道",
+        "image": "bridge-r37-arch"
+      },
+      {
+        "title": "南段全景",
+        "image": "bridge-r37-bend"
       }
-    ]
+    ],
+    "lead": 6,
+    "earlierTip": "留意上扶手与行人肩膀的高度差。雨天撑伞的是同一位学生，书包、四肢和投在桥面上的影子会随步子一起动。"
   },
   {
     "key": "green",

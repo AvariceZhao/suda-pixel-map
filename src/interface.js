@@ -43,9 +43,14 @@ function writeHash(tail=''){
  if(location.hash!==next)try{history.replaceState(null,'',next)}catch{}
 }
 function readLocation(){
- // 只在首次打开带时间的链接时设置钟点。切换地点保留此后手动调整的时间。
+ // 分享链接只在首次打开时设置季节、天气和钟点。切换地点时沿用当前设置。
  if(!current){
-  const input=new URLSearchParams(location.search).get('time')||''
+  const params=new URLSearchParams(location.search)
+  const quarter=['spring','summer','autumn','winter'].indexOf(params.get('season'))
+  if(quarter>=0)setSeason(quarter)
+  const weather=['clear','cloudy','rain','snow','fog'].indexOf(params.get('weather'))
+  if(weather>=0)setWeather(weather)
+  const input=params.get('time')||''
   if(/^([01]?\d|2[0-3]):[0-5]\d$/.test(input)){
    const [h,m]=input.split(':').map(Number)
    setMinute(h*60+m)

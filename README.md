@@ -6,6 +6,18 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从东吴桥看两岸
+
+| [南望葑门桥](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=south#tcz/bridge/walk) | [北望外城河](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=north#tcz/bridge/walk) |
+| --- | --- |
+| [![沿河的白楼、树下的灯和葑门桥](docs/changes/bridge-r37-south_a.webp)](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=south#tcz/bridge/walk) | [![树下的车道、浮码头与远处的相门桥](docs/changes/bridge-r37-north_a.webp)](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=north#tcz/bridge/walk) |
+
+从[桥面退后几步](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=rail#tcz/bridge/walk)，能隔着成对的球头立柱看见河里的亮纹。打开[同机位对照](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/6)，选中南望、北望或雨夜，再点“从这里步行”，可以带着对应的光线和朝向进入场景。
+
+桥上夜景按四张春夜照片估绘。水面按视线、灯窗位置、波面斜率和天气近似计算倒影。栏杆、桥上视点、浮码头与沿岸房屋的尺寸未经实地测量。低处看商铺时，水面接到的灯光会更长。
+
+南段街道经过压缩。葑门桥的钢梁、仿拱和两侧桥下步道参考了[改建方案](https://news.2500sz.com/doc/2022/05/17/849798.shtml)、[苏州城投的施工记录](https://www.szct.org.cn/?p=26899)和[建成后的步道报道](https://news.2500sz.com/doc/2024/08/13/1100335.shtml)。桥头绿化、灯具和岸上小坪作了简化。
+
 ## 从路面看四个校区
 
 在[东吴桥](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/1)上迎面走来的是背书包的同学。留意他的肩宽和身旁的扶手，切到第三人称也可以比较两个人的身量。下雨时再看一眼握伞的手。

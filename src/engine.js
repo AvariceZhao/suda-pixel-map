@@ -18,8 +18,8 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
- shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
- groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},moatView:{value:null},moatBanksMap:{value:null},moatProj:{value:new T.Matrix4()},moatPixel:{value:new T.Vector2()},moatSkiff:{value:new T.Vector4(-999,-999,0,1)},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
+ shoreNight:{value:0},riverPoles:{value:[V(),V()]},railLights:{value:[V(),V(),V(),V()]},shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
+ groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},rippleTile:{value:null},moatView:{value:null},moatBanksMap:{value:null},moatProj:{value:new T.Matrix4()},moatPixel:{value:new T.Vector2()},moatSkiff:{value:new T.Vector4(-999,-999,0,1)},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -37,7 +37,7 @@ function initGPU(){
  let mat=d=>new T.ShaderMaterial({defines:d,uniforms:uni,vertexShader:vs,fragmentShader:fs})
  mainMat=mat({});terrainMat=mat({LANDING:1})
  quadCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
- post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{buf:{value:null},depth:{value:null},invSize:{value:new T.Vector2()},unit:{value:1},bloom:{value:0},ao:{value:1},perspective:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:postFS,depthTest:false,depthWrite:false}))
+ post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{buf:{value:null},depth:{value:null},invSize:{value:new T.Vector2()},unit:{value:1},bloom:{value:0},ao:{value:1},beacons:{value:Array.from({length:4},()=>new T.Vector4())},perspective:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:postFS,depthTest:false,depthWrite:false}))
  post.frustumCulled=false
  }catch(e){flat=true;if(DEBUG)console.log('Static',e.message)}
 }
@@ -81,11 +81,26 @@ function relight(update=true){
 function paint(){
  if(flat){flatPaint();return}
  uni.time.value=stepTime;let cam=walkState?walkCam:camera
- uni.roaming.value=walkState?1:0;lightUpdate(cam)
+ uni.roaming.value=walkState?1:0;uni.shoreNight.value=waterfrontDusk();lightUpdate(cam)
  drawMoatView(cam)
  renderer.setRenderTarget(rt);renderer.render(world,cam)
  const u=post.material.uniforms
  u.perspective.value=walkState?1:0
+ for(let j=0;j<4;j++){
+  const out=u.beacons.value[j],lamp=j>1?current.northStrip?.[j-2]:current.farLights?.[j]
+  out.w=0
+  if(!walkState||!lamp||uni.night.value<.01)continue
+  out.set(...lamp,1).applyMatrix4(cam.matrixWorldInverse)
+  const depth=-out.z
+  if(depth<2){out.w=0;continue}
+  out.applyMatrix4(cam.projectionMatrix)
+  const angle=max(abs(out.x),abs(out.y))/out.w
+  if(angle>=1.58){out.w=0;continue}
+  const active=j>1?fade(depth,236,485)*(1-fade(depth,765,822))*(1-fade(angle,1.23,1.58))
+        :(j?.371:1)*(1-fade(depth,230,390))*(1-fade(angle,.945,1.))
+  out.set(out.x/out.w*.5+.5,out.y/out.w*.5+.5,depth,
+   active*uni.night.value*(1-.927*uni.haze.value))
+ }
  u.unit.value=walkState?2*Math.tan(walkCam.fov*PI/360)/rt.height:(camera.top-camera.bottom)/rt.height;u.ao.value=mobile?.8:1
  renderer.setRenderTarget(null);renderer.render(post,quadCam)
  frames++
@@ -131,7 +146,8 @@ varying vec2 st;
 flat in vec2 panelSize;
 varying float roadBlend;
 uniform sampler2D tShadow;
-uniform float shadowSlope;
+uniform float shoreNight,shadowSlope;
+uniform vec3 railLights[4];
 uniform vec3 practiceRoom;
 uniform vec4 practiceMotion;
 uniform sampler2D tLand;
@@ -225,15 +241,57 @@ void woodSurface(inout vec3 c,vec2 uv,bool allow,float water){
    }
 }
 #ifdef LANDING
-uniform sampler2D moatView,moatBanksMap;
+uniform sampler2D moatView,moatBanksMap,rippleTile;
+uniform vec3 riverPoles[2];
 uniform mat4 moatProj;
 uniform vec4 moatSkiff;
 
 // 一条反射光线先与按当前视线选择的岸相交，再用交点的纵坐标修正河湾位置。
+// Radiance of a single small fixture. Evaluate the gradient of the required
+// half-vector in the local tangent plane. A tiny luminous aperture broadens
+// the lobe close to shore. The angular footprint grows at grazing incidence.
+float mirrorLamp(vec3 p,vec3 eye,vec2 tilt,vec3 source,float size,float footprint){
+ vec3 v=source-p;
+ float len=length(v);
+ vec3 wi=v/max(.015,len);
+ vec3 halfRay=eye+wi;
+ float height=max(.024,halfRay.y);
+ vec2 target=halfRay.xz/height;
+ vec2 along=length(wi.xz)>.001?normalize(wi.xz):vec2(0.,1.);
+ vec2 delta=target-tilt;
+ vec2 radius=(source.y>2.?vec2(.023,.069):vec2(.032,.042))*(1.+.417*wet);
+ float penumbra=min(.082,(size+.022*footprint)/max(.1,len*height));
+ vec2 sigma=radius+vec2(penumbra*.466,penumbra*.612);
+ vec2 d=vec2(dot(delta,vec2(-along.y,along.x)),dot(delta,along))/sigma;
+ float spec=exp(-.5*dot(d,d));
+ float fres=.0204+.9796*pow(clamp(1.-dot(wi,normalize(halfRay)),0.,1.),5.);
+ float geom=max(.02,wi.y)/(max(.02,wi.y)+.041);
+ float falloff=1./(1.+.0081*len*len/(size*size*53.));
+ return spec*geom*falloff*(.36+1.51*fres);
+}
+// The small lights closest to a reflected ray can fall between samples of
+// the mirrored elevations. Look them up by river station on the two banks.
+// B/A hold signed offsets to the nearest physical sconce, in 1/15 units.
+float mirroredSconce(vec3 p,vec3 eye,vec2 axis,vec2 tilt,float reach,float pixels){
+ if(abs(axis.x)<.023||reach>123.||p.z< -263.)return 0.;
+ float u=(p.z+axis.y*reach+688.)/944.;
+ float row=floor(clamp(u,0.,.9999)*1024.)+.5;
+ vec4 map=texture2D(moatBanksMap,vec2(row/1024.,.25));
+ bool east=axis.x>0.;
+ float code=east?map.a:map.b;
+ if(code<.003)return 0.;
+ float z=row*(944./1024.)-688.+(255.*code-128.)/15.;
+ vec4 source=texture2D(moatBanksMap,vec2(row/1024.,.75));
+ float x=east?164.+85.*source.b:122.+51.*source.r;
+ float y=(east?source.a:source.g)*(255./139.);
+ float energy=mirrorLamp(p,eye,tilt,vec3(x,y,z),.22,pixels);
+ return energy*smoothstep(.021,.114,abs(axis.x));
+}
+
 float moatRange(vec2 p,vec2 ray){
- vec2 side=texture2D(moatBanksMap,vec2((p.y+688.)*.00125,.5)).rg;
- float x=ray.x>0.?180.+63.75*side.g:132.+42.5*side.r;
- return max(.01,min(abs(x-p.x)/max(.001,abs(ray.x)),(ray.y>0.?131.-p.y:687.+p.y)/max(.001,abs(ray.y))));
+ vec2 side=texture2D(moatBanksMap,vec2((p.y+688.)/944.,.25)).rg;
+ float x=ray.x>0.?164.+85.*side.g:122.+51.*side.r;
+ return max(.01,min(abs(x-p.x)/max(.001,abs(ray.x)),(ray.y>0.?253.-p.y:687.+p.y)/max(.001,abs(ray.y))));
 }
 vec4 moatSee(vec3 q){
  vec4 v=moatProj*vec4(q,1.);
@@ -252,26 +310,32 @@ vec3 moatSurface(vec3 c){
  float pitch=length(fwidth(p.xz));
  vec2 g=p.xz;
  float rippleAA=1.-smoothstep(.48,1.78,pitch);
- float first=cos(dot(g,vec2(2.69,1.083))-5.321*t+.46*sin(.746*g.y-.79*t));
- float second=cos(dot(g,vec2(-1.342,4.345))-6.656*t);
- float shortWave=cos(dot(g,vec2(8.965,-2.261))-9.505*t)*(1.-smoothstep(.084,.43,pitch));
- vec2 slope=vec2(.0102,.0041)*first+vec2(-.0038,.0123)*second+vec2(.0126,-.0032)*shortWave;
- float wave=(first*.36+.34*second)*rippleAA+.30*shortWave;
- float capillary=cos(dot(g,vec2(12.15,5.947))-11.492*t)*(1.-smoothstep(.055,.282,pitch));
- slope=slope*rippleAA+vec2(.0075,.0037)*capillary;
- // 固定在河面上的小波。镜头转动时，波峰不会跟着视野重排。
- vec2 cells=floor(g*vec2(7.47,1.935));
- float a=mix(.5,hash(cells),.35+.65*rippleAA);
- float b=mix(.5,hash(floor(g*vec2(2.435,11.15))),.35+.65*rippleAA);
- float fine=1.-smoothstep(.08,.82,pitch);
- float flicker=sin(t*2.183+6.283*a+2.916*b);
- float ripple=.57*wave+.43*flicker;
- slope+=vec2((a-.5)*.036+.016*flicker,(b-.5)*.026+.008*ripple)*(.34+.66*fine);
- slope*=1.+.55*wet;
+ // Crossed swells advect a surface of much smaller wind-driven facets.
+ // Sample a seamless patch in world coordinates. Mipmaps attenuate subpixel
+ // slopes near the horizon, retaining short bright crests in the foreground.
+ vec2 current=vec2(.073,-.261)*t;
+ vec2 point=g+current;
+ vec2 crossWind=mat2(.969,-.247,.247,.969)*g-vec2(.142,-.109)*t;
+ vec3 waves=texture2D(rippleTile,(point*vec2(.577,2.183))/256.).rgb-.5;
+ vec3 fineWave=texture2D(rippleTile,(crossWind*vec2(1.164,7.972)+waves.xz*.572)/256.).rgb-.5;
+ vec3 cap=texture2D(rippleTile,((g+.326*current)*vec2(3.21,19.237)+1.28*waves.zy)/256.).rgb-.5;
+ float first=sin(2.713*point.y+1.336*point.x-t*3.388+3.45*waves.x);
+ float second=sin(4.647*crossWind.y-1.121*crossWind.x+2.1*waves.z-t*3.64);
+ float shortWave=fineWave.x*1.74+.22*first;
+ float capillary=1.719*cap.x;
+ vec2 slope=(vec2(.0061,.0104)*first+vec2(-.0068,.0083)*second)*rippleAA;
+ slope+=(.024*waves.xz+.041*fineWave.zx+.031*cap.yx)*vec2(.758,1.365);
+ float wave=.66*waves.x+.83*fineWave.y+.49*cap.z+.127*second*rippleAA;
+ float a=clamp(.5+.813*fineWave.y+.463*cap.z,.012,.988);
+ float b=clamp(.5+.846*fineWave.z+.476*waves.y,.018,.982);
+ float flicker=clamp(1.478*cap.x+1.207*fineWave.z+.651*waves.y,-1.,1.);
+ float ripple=.383*wave+.516*flicker;
+ slope*=1.+.62*wet;
+
  float range=moatRange(g,axis);
- vec2 bank=texture2D(moatBanksMap,vec2((g.y+axis.y*range+688.)*.00125,.5)).rg;
- float wall=axis.x>0.?180.+63.75*bank.g:132.+42.5*bank.r;
- range=max(.05,min(max(abs(wall-g.x)/max(.0001,abs(axis.x)),.08),(axis.y>0.?131.-g.y:687.+g.y)/max(.001,abs(axis.y))));
+ vec2 bank=texture2D(moatBanksMap,vec2((g.y+axis.y*range+688.)/944.,.25)).rg;
+ float wall=axis.x>0.?164.+85.*bank.g:122.+51.*bank.r;
+ range=max(.05,min(max(abs(wall-g.x)/max(.0001,abs(axis.x)),.08),(axis.y>0.?253.-g.y:687.+g.y)/max(.001,abs(axis.y))));
  float sigma=.046+.024*wet;
  // 对沿观察方向的高斯坡度做重要性采样。只积分岸边可能有窗和灯的高度，
  // 同时根据浪面斜率估计横向偏折。正视、擦过水面或登桥看，采到的光源会不同。
@@ -316,11 +380,47 @@ vec3 moatSurface(vec3 c){
  daylight=mix(daylight,vec3(1.-shadow)*vec3(.534,.704,.812)+c*.216,sky*.593);
  float glimmer=smoothstep(.47,.8,.36*shortWave+.38*capillary+.26*ripple);
  daylight+=vec3(.14,.12,.094)*glimmer*roaming;
- vec3 water=mix(vec3(.019,.043,.083),vec3(.089,.153,.209),.251+.431*sky+.136*ripple+.112*shortWave);
- water*=1.-.409*shadow;
- float energy=8.81*exp(-.0023*range);
+ // The open reach reflects the colour of the urban night sky. In a cross-
+ // channel view more of the sky is masked by actual rooflines and trees.
+
+ float streak=smoothstep(-.15,.55,axis.y)*smoothstep(63.,141.,g.y);
+ vec3 tintWater=mix(vec3(.024,.039,.066),vec3(.119,.16,.206),.14+.42*sky);
+ vec3 skyLight=mix(vec3(.027,.031,.041),vec3(.143,.132,.129),.294+.493*sky);
+ skyLight+=vec3(.077,.051,.024)*streak;
+ float waterTone=.29*ripple+.229*shortWave+.162*capillary;
+ vec3 water=mix(tintWater,skyLight,shoreNight)*(1.+waterTone);
+ water*=1.-.482*shadow;
+ float energy=8.43*exp(-.00254*range)*(1.+1.16*shoreNight*smoothstep(29.,180.,range));
  vec3 exposed=1.-exp(-light*energy);
- water+=sqrt(max(vec3(0.),exposed))*vec3(.972,.867,.689);
+ float cool=smoothstep(.001,.053,exposed.b-exposed.r);
+ vec3 sheen=mix(vec3(.973,.844,.672),vec3(.737,.946,1.072),cool);
+ float patchiness=clamp(.782+.743*flicker+.469*wave+.416*capillary,.045,1.525);
+ float gusts=roaming*smoothstep(.8,9.,cameraPosition.y);
+ water+=sqrt(max(vec3(0.),exposed))*sheen*(.986-.148*shoreNight)*mix(1.,patchiness,gusts);
+ // Lamp posts and the amber row below the parapet are finite light sources.
+ // Near the bridge the lamps separate into short bands. From low on the
+ // opposite bank the grazed rays see a much longer reflection of the shops.
+ if(night>.01){
+  float energy=mirroredSconce(p,eye,axis,slope,range,pitch);
+  float sparkle=clamp(.52+.29*wave+.513*flicker+.228*capillary,.0,1.15);
+  water+=vec3(1.,.658,.344)*energy*(.38+1.739*sparkle*sparkle)*mix(1.,patchiness,gusts*.62);
+  if(g.y>36.&&g.y<246.){
+   float westLamp=mirrorLamp(p,eye,slope,riverPoles[1],1.42,pitch);
+   float archLamp=mirrorLamp(p,eye,slope,riverPoles[0],1.643,pitch);
+   float reach=smoothstep(36.,72.,g.y)*(1.-smoothstep(227.,246.,g.y));
+   float facets=(.063+1.613*sparkle*sparkle)*mix(1.,patchiness,gusts*.774);
+   water+=vec3(1.,.887,.717)*reach*(.39*westLamp+3.548*archLamp)*facets;
+  }
+  float wavelet=pow(clamp(.432*wave+.307+.392*flicker+.197*capillary,0.,1.),3.);
+  // Shallow facets briefly pick up the bright horizon. Short glitter breaks
+  // up the dark channel between pools of light without painting a gold strip.
+  float glints=pow(clamp(.38+.54*wave+.37*flicker+.223*shortWave,0.,1.),4.);
+  float grazing=smoothstep(.024,.193,mu)*(1.-smoothstep(.73,.923,mu));
+  vec3 horizonLight=mix(vec3(.205,.183,.158),vec3(.278,.237,.182),streak);
+  water+=vec3(.126,.118,.109)*wavelet*(.412+1.34*sky)*(1.-shadow*.552);
+  water+=horizonLight*gusts*shoreNight*grazing*glints*(1.-shadow*.648);
+ }
+
  // 游船沿河心缓行。水纹用船的局部坐标，船身转向时和前进方向保持一致。
  vec2 skiffDelta=wp.xz-moatSkiff.xy;
  if(dot(skiffDelta,skiffDelta)<2048.){
@@ -608,7 +708,7 @@ void main(){
      float q=hash(vec2(floor((w.x+floor(w.y*.8))/4.),w.y));
      c+=vec3(.042,.056,.045)*(q-.44);
      if(q>.945){
-       float strength=moatPixel.x>0.&&wp.x>136.&&wp.x<237.&&wp.z> -687.&&wp.z<131.?1.-.945*roaming:1.;
+       float strength=moatPixel.x>0.&&wp.x>125.&&wp.x<237.&&wp.z> -687.&&wp.z<253.?1.-.945*roaming:1.;
        c+=vec3(.33,.23,.16)*(.5+.5*sin(time*1.57+q*381.+w.y))*strength;
      }
      // 法学院弧廊的两列石柱。在水面沿反射方向找到柱心所在圆弧，
@@ -1569,9 +1669,18 @@ else if(k==107.){
  }
  if(k==60.)base+=c*vec3(.14,.23,.27)*(1.-night);
  if(night>0.){
+   // Later in the evening a few work rooms stay lit along the river.
+   // Sample the panel's stable variant, not the world position of each fragment.
+   if(shoreNight>0.&&win>.0&&wp.z> -98.&&wp.z<192.&&wp.x>117.&&wp.x<252.){
+     if(k==14.&&wp.x>199.&&wp.z<5.){
+       win*=1.-shoreNight*(1.-step(.568,v));
+     }else win*=1.-shoreNight*(.28+.71*step(.171,fract(abs(v)*9.71)));
+   }
    float e=night*(win+lumin);
    e*=1.+.44*(1.-smoothstep(.25,.85,night));
    vec3 bulb=mix(vec3(.984,.604,.197),vec3(1.,.943,.633),fract(v*6.7));
+   if(k==14.&&wp.z> -98.&&wp.z<5.&&wp.x>199.&&wp.x<264.&&v>=.568)
+     bulb=mix(bulb,vec3(.558,.846,.962),shoreNight);
    base=mix(base,bulb,clamp(e,0.,1.));
    // Uplighting of the white east arch falls off near the soffit.
    if(k==34.){
@@ -1586,8 +1695,8 @@ else if(k==107.){
    else base=mix(base,c*vec3(.887,.836,.731),.67);
  }
  #ifdef LANDING
- if(water>.5&&k==20.&&v==0.&&moatPixel.x>0.&&wp.x>136.&&wp.x<237.&&wp.z> -687.&&wp.z<131.){
-   float blend=smoothstep(-687.,-659.,wp.z)*(1.-smoothstep(86.,131.,wp.z));
+ if(water>.5&&k==20.&&v==0.&&moatPixel.x>0.&&wp.x>125.&&wp.x<237.&&wp.z> -687.&&wp.z<253.){
+   float blend=smoothstep(-687.,-659.,wp.z)*(1.-smoothstep(235.,253.,wp.z));
    base=mix(base,moatSurface(base),blend);
  }
  if(k==20.&&v==0.&&night>.005){
@@ -1601,7 +1710,7 @@ else if(k==107.){
  }
  #endif
  if(k==82.){
-   vec3 hue=v<0.?vec3(.218,.656,1.):mix(vec3(1.21,.713,.309),vec3(1.29,1.134,.838),v);
+   vec3 hue=v<0.?(v<-.85?vec3(.218,.656,1.):vec3(.782,.978,1.16)):mix(vec3(1.21,.713,.309),vec3(1.29,1.134,.838),v);
    base=mix(base,hue,night);
  }
  if(k==83.){
@@ -1830,8 +1939,8 @@ if(k==108.){
    float dist=distance(cameraPosition,wp);
    float mist=1.-exp(-dist*(.00161+.029*haze));
    // 站在东吴桥上能望见相门桥。让灯带穿过薄雾，浓雾仍会收掉远岸。
-   float channel=step(113.,cameraPosition.x)*step(cameraPosition.x,241.)*step(-686.,cameraPosition.z)*step(cameraPosition.z,131.)
-        *smoothstep(111.,138.,wp.x)*(1.-smoothstep(253.,272.,wp.x))*(1.-smoothstep(87.,115.,wp.z));
+   float channel=step(113.,cameraPosition.x)*step(cameraPosition.x,241.)*step(-686.,cameraPosition.z)*step(cameraPosition.z,253.)
+        *smoothstep(111.,138.,wp.x)*(1.-smoothstep(253.,272.,wp.x))*(1.-smoothstep(228.,253.,wp.z));
    channel*=step(0.,moatPixel.x-.0000001);
    mist=mix(max(mist,smoothstep(275.,550.,dist)),max(mist,smoothstep(671.,822.,dist)),channel);
    if(k==82.||k==83.||water>.1){
@@ -1839,7 +1948,54 @@ if(k==108.){
      float reduction=k==82.&&v<0.?.86:water>.1?.38:.57;
      mist*=1.-reduction*channel*scatter*night;
    }
-   base=mix(base,hazeCol,mist*.97);
+   vec3 fogHue=mix(hazeCol,mix(vec3(.188,.177,.174),vec3(.266,.237,.223),
+                  smoothstep(19.,148.,wp.z)),shoreNight);
+   float voltage=step(.001,night)*(lumin+win+float(k==82.||k==83.));
+   if(shoreNight>.0&&water<.1){
+     float dim=shoreNight*(1.-clamp(voltage,0.,1.));
+     base*=mix(vec3(1.),vec3(.678,.556,.431),dim);
+     if(k==82.&&v<-.14&&v>-.83)base*=vec3(.811,.917,.984);
+   }
+   if(water>.1)mist*=1.-shoreNight*.47;
+   if(night>.0&&moatPixel.x>0.&&water<.1){
+     // The railing catches the four lanterns either side of the main span.
+     // Only its upper edge and faces actually turned to a lamp carry the sheen.
+     if(wp.x>145.&&wp.x<190.&&wp.z>69.&&wp.z<96.&&wp.y>7.){
+       float wash=0.;
+       for(int i=0;i<4;i++){
+         vec3 ray=railLights[i]-wp;
+         float d=dot(ray,ray)+.33;
+         float diffuse=clamp(dot(ray,n)*inversesqrt(d),0.,1.);
+         wash+=(.361+.673*diffuse)*exp(-.0199*d)/(1.+.042*d);
+       }
+       float metal=smoothstep(.005,.116,c.g-c.r);
+       base+=night*clamp(c,0.,1.)*wash*mix(vec3(.254,.238,.187),vec3(.473,.533,.499),metal);
+     }
+     if(wp.z>141.&&wp.z<178.&&wp.x>179.&&wp.x<205.){
+       float z=wp.z-148.173;
+       float x=189.22-.063*z;
+       float row=clamp(floor(z*.24+.5),0.,6.);
+       vec2 d=vec2(wp.x-x,wp.z-(148.173+row*4.13));
+       float r=1.24+.313*max(.0,wp.y);
+       float light=exp(-dot(d,d)/(r*r))/(1.+wp.y*.293);
+       vec2 from=wp.xz-vec2(197.5,158.);
+       light+=.536*exp(-.014*dot(from,from))/(1.+.176*wp.y);
+       base+=night*vec3(1.198,1.124,.746)*light*(.228+.938*clamp(c,0.,1.));
+     }
+     if(wp.x>135.&&wp.x<158.&&wp.z>2.&&wp.z<67.&&wp.y<4.238){
+       vec2 d=wp.xz-vec2(152.27,44.81);
+       vec2 f=wp.xz-vec2(151.494,24.77);
+       float falloff=exp(-dot(d*d,vec2(.092,.028)))+.653*exp(-dot(f*f,vec2(.092,.027)));
+       base+=night*vec3(.309,.533,.809)*falloff*(.209+.775*clamp(c,0.,1.));
+     }
+     if(wp.x>179.&&wp.x<195.&&wp.z>11.&&wp.z<39.&&wp.y<2.1){
+       // The handrail picks up light from the two fixtures beside the hinge.
+       vec2 hinge=wp.xz-vec2(189.7,33.75);
+       float lamp=exp(-.015*dot(hinge,hinge));
+       base+=night*(.074+.47*lamp)*vec3(.989,.746,.481)*clamp(c,0.,1.);
+     }
+   }
+   base=mix(base,fogHue,mist*.97);
  }else if(haze>.01)base=mix(base,hazeCol,haze*(.64+smoothstep(.3,.6,gl_FragCoord.z)*.64));
  gl_FragColor=vec4(base,1.);
 }`
@@ -1855,10 +2011,56 @@ float occ(vec2 uv,float z,float r){
  float d=z-linearZ(textureLod(depth,uv,0.).x);
  return clamp((d-.08)/(r*.94+.036),-1.,1.)*(1.-smoothstep(1.65*r+1.,5.*r+5.,abs(d)));
 }
+// The two high fixtures facing the river produce a small diffraction cross.
+// The depth test is at the actual light position so a branch, a railing or
+// a wall in front of the camera can occlude it. The halo fades to zero.
+uniform vec4 beacons[4];
+float glint(vec4 source){
+ if(source.w<=.001)return 0.;
+ vec2 d=(v-source.xy)/invSize;
+ float radius=clamp(.572/(unit*source.z),1.63,6.71);
+ float r=length(d)/radius;
+ if(r>=23.)return 0.;
+ float hit=linearZ(textureLod(depth,source.xy,0.).x);
+ float visible=smoothstep(-1.528,-.375,hit-source.z);
+ vec2 q=mat2(.782,.623,-.623,.782)*d;
+ float star=(exp(-abs(q.x)*1.597)+.72*exp(-abs(q.y)*1.557)+.41*exp(-abs(d.y)*1.256))*exp(-.136*r);
+ float core=.86*exp(-.889*r*r)+.517*exp(-.319*r)+.297*exp(-.142*r);
+ return clamp(source.w*visible*(core+.438*star)*(1.-smoothstep(14.,23.,r)),0.,1.);
+}
+vec4 glare(vec4 layer){
+ if(perspective<.5||bloom<.01)return layer;
+ // Subpixel glare along the white and blue strips on the distant north bridge.
+ vec4 a=beacons[2],b=beacons[3];
+ float power=min(a.w,b.w);
+ if(power>.001){
+   vec2 ab=(b.xy-a.xy)/invSize,ap=(v-a.xy)/invSize;
+   float t=clamp(dot(ap,ab)/max(1.,dot(ab,ab)),0.,1.);
+   vec2 delta=ap-t*ab;
+   float r=length(delta)*unit;
+   if(r<.095){
+     float z=mix(a.z,b.z,t),hit=linearZ(textureLod(depth,v,0.).r);
+     float visibility=smoothstep(-68.,-1.93,hit-z);
+     float width=max(1.092*unit,.00186);
+     float core=exp(-r*r/(width*width));
+     float halo=exp(-47.22*r)*(1.-smoothstep(.042,.095,r));
+     float f=power*visibility*(.492*core+.217*halo)*(1.-smoothstep(.06,.29,abs(ab.y)/max(.1,length(ab))));
+     vec3 source=mix(vec3(.789,.748,.678),vec3(.356,.76,1.),1.-smoothstep(-1.,.291,delta.y));
+     float alpha=layer.a+f*(1.-layer.a);
+     layer=vec4(mix(layer.rgb*layer.a,source,f)/max(.0001,alpha),alpha);
+   }
+ }
+ float w=clamp(glint(beacons[0])+glint(beacons[1]),0.,1.);
+ if(w<.001)return layer;
+ vec3 source=mix(vec3(1.,.762,.438),vec3(1.,.999,.958),sqrt(w));
+ float alpha=layer.a+(1.-layer.a)*w;
+ return vec4(mix(layer.rgb*layer.a,source,w)/max(.0001,alpha),alpha);
+}
+
 void main(){
  vec4 c=texture2D(buf,v);vec3 a=c.rgb;
  if(c.a<.001){
-  if(perspective>.5){gl_FragColor=vec4(0.);return;}
+  if(perspective>.5){gl_FragColor=glare(vec4(0.));return;}
   float da=texture2D(buf,v+vec2(0.,invSize.y*6.)).a;
   if(da>.12)gl_FragColor=vec4(.076,.216,.259,.18*da);
   else gl_FragColor=vec4(0.);
@@ -1889,7 +2091,7 @@ void main(){
    }
    a+=b*.046*bloom;
  }
- gl_FragColor=vec4(a,c.a);
+ gl_FragColor=glare(vec4(a,c.a));
 }`
 
 
@@ -1900,7 +2102,7 @@ function makeMoatView(arr){
  const copy=[]
  for(let i=0;i<arr.length;i+=11){
   const x=arr[i],z=arr[i+1],y=arr[i+2],w=arr[i+3],d=arr[i+4],h=arr[i+5],k=arr[i+7]
-  if(x<99||x>271||z< -686||z>107||y+h*.5<.135)continue
+  if(x<99||x>271||z< -686||z>253||y+h*.5<.135)continue
   if(k===52||k===35||k===45||k===24||k===57||k===61||k===67||k===dormantTwig)continue
   const light=k===4||k===82||k===83
   if(!light&&(max(w,d)*h<1.74&&w*d<4.21||k===1||k===56||k===59))continue
@@ -1915,7 +2117,7 @@ function makeMoatView(arr){
  if(!mesh){material.dispose();return}
  mesh.layers.set(1);mirror.add(mesh)
  current.moatView={
-  mirror,mesh,box:new T.Box3(V(135,-1,-689),V(238,.5,133)),frustum:new T.Frustum(),
+  mirror,mesh,box:new T.Box3(V(124,-1,-689),V(238,.5,254)),frustum:new T.Frustum(),
   proj:new T.Matrix4(),last:new T.Matrix4(),target:null,season:-1
  }
 }
@@ -1989,25 +2191,51 @@ void main(){
  if(k==3.&&v>.46)power=.126;
  if(k==27.&&v>.55)power=.121;
  if(k==15.&&v>.734)power=.19;
- vec3 hue=v<0.?vec3(.068,.54,1.):mix(vec3(1.,.362,.053),vec3(1.,.769,.326),clamp(v,0.,1.));
+ vec3 hue=v<0.?(v<-.85?vec3(.068,.54,1.):vec3(.557,.821,1.)):mix(vec3(1.,.362,.053),vec3(1.,.769,.326),clamp(v,0.,1.));
  // RGB 只记录实体发光部件，A 记录岸上物体挡住天光的程度，空白处为零。
  gl_FragColor=vec4(hue*power,1.-.74*dot(sun,vec3(.2126,.7152,.0722)));
 }`
 
 // 逐行缓存两岸的折线和挑水平台。反射方向沿河时，第二次插值随河道弯曲。
 function makeMoatBanksMap(){
- const n=1024,buf=new Uint8Array(n*4)
+ for(let i=0;i<4;i++)uni.railLights.value[i].set(...(current.railLights?.[i]||[0,0,0]))
+ for(const [i,lamp] of current.farLights.entries())uni.riverPoles.value[i].set(...lamp)
+ if(!uni.rippleTile.value){
+  // Shared, reproducible microstructure, independent of the tree seed.
+  let noise=324813
+  const px=new Uint8Array(256*256*4)
+  for(let i=0;i<px.length;i++){
+   noise=(Math.imul(1664525,noise)+1013904223)>>>0
+   px[i]=noise>>>24
+  }
+  const t=new T.DataTexture(px,256,256)
+  t.wrapS=t.wrapT=T.RepeatWrapping
+  t.generateMipmaps=true;t.magFilter=T.LinearFilter
+  t.minFilter=T.LinearMipmapLinearFilter
+  t.needsUpdate=true;uni.rippleTile.value=t
+ }
+ const n=1024,buf=new Uint8Array(n*8)
  for(let j=0;j<n;j++){
-  const z=-688+(j+.5)*800/n
+  const z=-688+(j+.5)*944/n
   let east=shoreX(moatEast,z),west=shoreX(moatWest,z)
   for(const [a,mid,b,d] of current.moatPiers||[])if(abs(z-mid)<d)east=min(east,a)
   if(min(abs(z+255),abs(z+215))<6.75)west=150.07
   if(abs(z-moatPavilion()[1])<4.52)west=moatPavilion()[0]+4.07
-  buf[j*4]=round(clamp((west-132)*6,0,255))
-  buf[j*4+1]=round(clamp((east-180)*4,0,255))
-  buf[j*4+3]=255
+  buf[j*4]=round(clamp((west-122)*5,0,255))
+  buf[j*4+1]=round(clamp((east-164)*3,0,255))
+  for(const side of duo){
+   let best=7.9
+   for(const [x,h,s,k] of current.quayLights||[]){
+    if(k!==side||abs(s-z)>=best)continue
+    best=abs(s-z)
+    const at=side<0?0:1,offset=n*4+j*4+2*at
+    buf[j*4+2+at]=round(128+(s-z)*15)
+    buf[offset]=round(side<0?(x-122)*5:(x-164)*3)
+    buf[offset+1]=round(h*139)
+   }
+  }
  }
- const tex=new T.DataTexture(buf,n,1)
+ const tex=new T.DataTexture(buf,n,2)
  tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true
  uni.moatBanksMap.value=current.moatBanksMap=tex
 }

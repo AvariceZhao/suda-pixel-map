@@ -42,7 +42,7 @@ function buildWalkWorld(arr){
  // Bucket only the local segments. Overpasses can share a tile with a
  // second stretch of the spiral, a towpath or the road below.
  current.deckCells=new Map()
- for(let r of roads)if(r.deck)for(let i=1;i<r.ps.length;i++){
+ for(let r of current.quayDecks?roads.concat(current.quayDecks):roads)if(r.deck)for(let i=1;i<r.ps.length;i++){
   let [a,b]=r.ps[i-1],[u,v]=r.ps[i],dx=u-a,dz=v-b
   let half=r.w*.5-(r.stairs ? .56 : 1.01),inv=1/(dx*dx+dz*dz)
   let edge={a,b,dx,dz,inv,half,y:r.deck[i-1],rise:r.deck[i]-r.deck[i-1],stairs:r.stairs}
@@ -114,7 +114,7 @@ function inLoop(poly,x,z){
 function inWater(x,z){
  let lake=current.lotusEdge&&x>531&&x<587&&z>74&&z<105&&inLoop(current.lotusEdge,x,z)
  // 独墅湖一期的外环为岸线，内环为可上岸的小岛。
- if(!lake&&current.moatOutline&&x>=137&&x<=237&&z<130&&z>=-693){
+ if(!lake&&current.moatOutline&&x>=125&&x<=237&&z<253&&z>=-693){
   const terrace=x>145.15&&x<150.07&&min(abs(z+255),abs(z+215))<=6.75
   const [px,pz]=moatPavilion()
   const perch=typeof moatShen==='function'&&abs(z-pz)<4.52&&x>=px-4.05&&x<=px+3.92
@@ -563,10 +563,14 @@ function streetStart(id=''){
   return {x,z,y:stepLevel(x,z,0)??0,yaw,pitch}
  }
  if(id==='bridge'){
-  // 入夜后从北侧栏杆旁看两岸。白天保留向西的原落脚点。
-  if(uni.night.value>.54){
-   const x=167.992,z=78.846
-   return {x,z,y:bridgeLevel(x,z,null),yaw:.095,pitch:-.131}
+  // 夜间分享链接只选起点，不锁定时间或相机。竖屏收拢朝向，让远桥落在画内。
+  const view=readingLink?new URLSearchParams(location.search).get('view'):''
+  if(uni.night.value>.54||['north','south','rail'].includes(view)){
+   const narrow=clamp((1.14-W/D)*1.46,0,1)
+   const [x,z,yaw,pitch]=view==='south'?[162.146,85.135,2.944+narrow*.157,-.087]
+        :view==='rail'?[165.44,80.115,3.024+narrow*.051,.005]
+        :[167.008,78.895,.136-narrow*.067,-.079+narrow*.05]
+   return {x,z,y:bridgeLevel(x,z,null),yaw,pitch}
   }
   let [x,z]=p.entry
   return {x,z,y:bridgeLevel(x,z,null),yaw:-1.668,pitch:-.127}
@@ -672,7 +676,7 @@ function drawWalkMap(o){
  let nearest=spots.reduce((a,p)=>hypot(o.x-p.x,o.z-p.z)<hypot(o.x-a.x,o.z-a.z)?p:a,spots[0])
  // At a selected viewpoint the nearest centre can be the building behind us.
  let atStart=by[o.id]&&o.initial&&hypot(o.x-o.initial.x,o.z-o.initial.z)<5.5
- let msg=atStart?'起点 · '+by[o.id].short:bridgeLevel(o.x,o.z,o.y)>=0?'东吴桥':nearest.short+'附近'
+ let msg=atStart?'起点 · '+by[o.id].short:bridgeLevel(o.x,o.z,o.y)>=0?(current.quayDecks&&o.z>216?'葑门桥':current.quayDecks&&o.z>180?'外城河步道':'东吴桥'):nearest.short+'附近'
  if(o.trail)msg='前往'+by[o.trail.to].short
  if($('nearby').textContent!==msg)$('nearby').textContent=msg
  let k=round(o.yaw*4/PI)
@@ -757,10 +761,23 @@ function animateStudent(o){
   arms[j].rotation.x=(j?-1:1)*stride*.468+.065
  }
 }
+// Urban light reflected by the air on the late-night waterfront. Gradually
+// return to the campus sky when walking inland, before dusk and in fog.
+function waterfrontDusk(){
+ const m=skyData,o=walkState
+ if(site!==0||!o||!m||m.night<=0)return 0
+ const banks=fade(o.x,88,144)*(1-fade(o.x,218,284))*fade(o.z,-565,-241)*(1-fade(o.z,243,320))
+ const late=m.hr<12?1-fade(m.hr,4,6):fade(m.hr,19.25,22.211)
+ return m.night*banks*(.286+.714*late)*(skyType===4?.46:1)
+}
 function walkSky(g,t){
  let o=walkState,m=skyData,F=D/(2*Math.tan(walkCam.fov*PI/360))
  let tilt=o.camTilt||0,horizon=D/2+F*Math.tan(tilt),b=max(2,round(D/252))
  let topCol=m.c[0],baseCol=m.c[1],mist=blendColor(baseCol,m.c[2],.43)
+ const city=waterfrontDusk()
+ topCol=blendColor(topCol,0x111119,city)
+ baseCol=blendColor(baseCol,0x2a282a,city)
+ mist=blendColor(mist,0x453e3e,city)
  let grad=g.createLinearGradient(0,horizon-D*1.06,0,horizon+D*.28)
  grad.addColorStop(0,hx(topCol));grad.addColorStop(.46,hx(topCol));grad.addColorStop(.72,hx(baseCol))
  grad.addColorStop(.801,hx(mist));grad.addColorStop(1,hx(blendColor(baseCol,0x498887,.69)))
@@ -769,10 +786,22 @@ function walkSky(g,t){
    let delta=a-o.yaw,u=cos(delta),y=Math.tan(alt),f=u*cos(tilt)+y*sin(tilt)
    return f<.04?[-5000,-5000]:[round(W*.5+F*sin(delta)/f),round(D*.5-F*(y*cos(tilt)-u*sin(tilt))/f)]
  }
+ // The light dome follows the distant streets in world space.
+ if(city>.01){
+  for(const [x,z,width,k] of [[153,344,.667,.394],[194,-716,.617,.243]]){
+   const [cx,cy]=projected(atan2(x-o.x,o.z-z),.029)
+   if(cx< -W||cx>2*W)continue
+   const r=F*width,grad=g.createRadialGradient(cx,cy,0,cx,cy,r)
+   grad.addColorStop(0,cssAlpha(z>0?0xffdcba:0xbfc9d6,k*city))
+   grad.addColorStop(.427,cssAlpha(z>0?0xf8dccc:0xb3b9c1,k*.38*city))
+   grad.addColorStop(1,cssAlpha(0xeeb995,0))
+   g.fillStyle=grad;g.fillRect(cx-r,cy-r,r*2,r*2)
+  }
+ }
  let saved=seed;seed=8291
  if(m.night>.2)for(let i=0;i<520;i++){
   let [x,y]=projected(ran()*TAU,.072+ran()*1.453)
-  g.fillStyle=cssAlpha(0xfffbcb,(.49+.36*sin(i+t))*m.night*(1-m.cloudy));g.fillRect(x,y,b,b)
+  g.fillStyle=cssAlpha(0xfffbcb,(.49+.36*sin(i+t))*m.night*(1-m.cloudy)*(1-.95*city));g.fillRect(x,y,b,b)
  }
  if(m.cloudy<.75){
   let a=atan2(m.v.x,-m.v.z),e=Math.asin(clamp(m.v.y,-1,1))
@@ -790,7 +819,7 @@ function walkSky(g,t){
   let [x,y]=projected((i*.193+ran()*.136+t*.00187)%TAU,.09+ran()*.76)
   let r=(1+round(ran()*2))*b
   if(x<-r*50||x>W+r*50)continue
-  g.fillStyle=cssAlpha(m.cloud,(m.night>.6?.15:.68)*(.75+.14*sin(i)))
+  g.fillStyle=cssAlpha(m.cloud,(m.night>.6?.15:.68)*(.75+.14*sin(i))*(1-.86*city))
   for(let [u,v,w,h] of [[-16,0,37,2],[-10,-3,23,3],[-5,-6,13,3],[-2,-7,8,1],[13,-2,4,2],[-19,1,3,1]])g.fillRect(x+u*r,y+v*r,w*r,h*r)
  }
  seed=saved
@@ -799,7 +828,8 @@ function walkSky(g,t){
   let bw=b*6,jump=floor(o.yaw*F/bw),f=o.yaw*F-jump*bw
   for(let i=-1;i<W/bw+2;i++){
    let k=i+jump,h=b*round((j?6:10)+sin(k*.6)*3+sin(k*13.2+j)*3),x=i*bw-round(f)
-   g.fillStyle=cssAlpha(j?0x4e8180:0x87adb5,(j?.45:.34)*(1-m.cloudy*.64))
+   h*=1-.818*city
+   g.fillStyle=cssAlpha(blendColor(j?0x4e8180:0x87adb5,j?0x292732:0x655851,city),(j?.45:.34)*(1-m.cloudy*.64))
    g.fillRect(x,horizon-h,bw,h+10*b)
   }
  }

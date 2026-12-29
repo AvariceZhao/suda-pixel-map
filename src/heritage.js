@@ -3680,6 +3680,74 @@ function bridge(){
   }
   f.i.push(n,n+1,n+2,n,n+2,n+3)
  }
+ // 中跨以两排灯为界。伸缩缝两边各立一柱，灯心和东端梯口仍用原坐标。
+ const waterStart=p.findIndex((q,i)=>i>join&&q.x>=146.8)
+ const waterRail=i=>i>=waterStart&&i<eastExit
+ function waterPanel(i,side){
+  const [x,y,z]=vertex(p[i],side*sill,0),[u,h,v]=vertex(p[i+1],side*sill,0)
+  const run=hypot(u-x,v-z),grade=(h-y)/run,tilt=atan2(h-y,run)
+  const offset=j=>j===waterStart||j===eastExit?0:(j-join)%4===2?.228:(j-join)%4===0?.151:0
+  const l=offset(i),r=run-offset(i+1),span=r-l,atY=t=>y+grade*t
+  // 球头与桥板共用同一批三角面。八边经圈加五道纬带，小尺寸仍有连续的高光。
+  function knob(t){
+   const [cx,cz]=dot(t,0),cy=atY(t)+1.907,f=facets,n=f.p.length/3
+   const [rr,gg,bb]=rgb(0x9ad3bc)
+   for(let j=0;j<=5;j++)for(let k=0;k<8;k++){
+    const a=k*PI/4,b=j*PI/5,nx=sin(b)*cos(a),ny=cos(b),nz=sin(b)*sin(a)
+    f.p.push(cx+.115*nx,cy+.114*ny,cz+.115*nz);f.n.push(nx,ny,nz)
+    f.c.push(rr,gg,bb,6);f.code.push(part,0);f.uv.push(0,0)
+    if(j===5)continue
+    let m=n+8*j+k,q=n+8*j+(k+1)%8
+    if(j)f.i.push(m,q,m+8)
+    if(j<4)f.i.push(q,q+8,m+8)
+   }
+  }
+  at(x,z,atan2(z-v,u-x),()=>{
+   function post(t){
+    B(t,0,atY(t)+.223,.146,.153,1.574,rail,6)
+    B(t,0,atY(t)+1.767,.159,.165,.042,cap,6)
+    knob(t)
+   }
+   if(i===waterStart)B(0,0,y+.195,.206,.204,1.61,rail,6)
+   else post(l)
+   if(r<run)post(r)
+   // 灯下的深色细立管直落石缘，两个球头从两边让开，不挡原灯体。
+   if(i!==waterStart&&(i-join)%4===2){
+    B(0,0,y+.217,.142,.144,1.493,0x35413c,6)
+    B(0,0,y+.237,.21,.182,.094,0x42574f,6)
+   }
+   // 长线脚与桥面同坡，只接进立柱，双柱之间不连通。
+   function bar(alt,thick,wide,tint){
+    const mid=(l+r)*.5
+    B(mid,0,atY(mid)+alt,span/cos(tilt)+.018,wide,thick,tint,overheadSteel,tilt)
+   }
+   bar(.476,.062,.092,rail)
+   bar(1.412,.062,.101,rail)
+   bar(1.642,.084,.133,cap)
+   // 每格八根鼓腹小立杆与三对细花杆，卷云只在上、下两道窄带内。
+   for(let t of [.069,.143,.35,.429,.571,.65,.857,.931]){
+    const a=l+t*span,b=atY(a)
+    B(a,0,b+.526,.038,.041,.902,rail,6)
+    B(a,0,b+.756,.063,.062,.443,0x82bfa9,6)
+    B(a,0,b+.931,.103,.073,.086,0x76b69d,6)
+   }
+   for(let t of [.246,.5,.754]){
+    const a=l+t*span
+    for(let s of duo){
+     const b=a+s*.074
+     B(b,0,atY(b)+.527,.035,.043,.902,rail,6)
+     function curl(path,gauge,col){
+      for(let j=1;j<path.length;j++){
+       const [w,k]=path[j-1],[d,q]=path[j],m=a+s*w,n=a+s*d
+       overheadBar(m,0,atY(m)+k,n,0,atY(n)+q,gauge,col)
+      }
+     }
+     curl([[0,1.473],[.086,1.502],[.134,1.576],[.109,1.633],[.067,1.621],[.048,1.574]],.024,0x93cdb6)
+     curl([[0,.607],[.077,.54],[.133,.607],[.074,.677]],.025,rail)
+    }
+   }
+  })
+ }
  current.bridgeSolids=[];by.bridge.boxes=[]
  for(let i=0;i<p.length-1;i++){
   let a=p[i],b=p[i+1]
@@ -3757,9 +3825,12 @@ function bridge(){
      panel(t+.011,t+.215/9,-.109,.176,0x555a57)
     }
    }
-   band(r-.067,r+.067,.445,.55,rail,6)
-   band(r-.083,r+.083,1.295,1.429,rail,6)
-   band(r-.119,r+.119,1.56,1.726,cap,6)
+   if(waterRail(i))waterPanel(i,side)
+   else{
+    band(r-.067,r+.067,.445,.55,rail,6)
+    band(r-.083,r+.083,1.295,1.429,rail,6)
+    band(r-.119,r+.119,1.56,1.726,cap,6)
+   }
    paintLine(r-.492*side-.07,r-.492*side+.07,.026,0xf4f0df)
    solid(r,.46,0,1.73)
   }
@@ -3800,7 +3871,7 @@ function bridge(){
  for(let i=0;i<p.length;i++){
   let a=p[i],b=p[i+1],angle=atan2(a.nx,a.nz)
   for(let side of duo){
-   if(side===1&&i===40)continue
+   if(waterRail(i)||side===1&&i===40)continue
    let [x,y,z]=vertex(a,side*sill,.195)
    B(x,z,y,.206,.204,1.61,rail,6,0,angle)
    if(i<=join&&(i%3===0||!b))B(x,z,y+1.53,.286,.284,.163,cap,6,0,angle)
@@ -3837,7 +3908,10 @@ function bridge(){
     B(x,z,y+1.082,.689,.674,.123,0x37443f)
     B(x,z,y+1.2,.513,.494,.098,0x38433e)
     B(x,z,y+1.29,.231,.249,.127,0x38433e)
-    lamps.push([x,y+.832,z])
+    if(x>155&&x<177&&z>71&&z<92){
+     ;(current.railLights??=[]).push([x,y+.832,z])
+     lamps.push([x,y+.832,z,8.28])
+    }else lamps.push([x,y+.832,z])
    }
   }
   if(i===23||i===34||i===46){
