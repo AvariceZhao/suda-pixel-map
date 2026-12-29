@@ -69,3 +69,45 @@ test('feet alternate support without sliding below the pavement', () => {
     assert.equal(lifted.size,2)
   }
 })
+
+// Exercise the same body dimensions, path endpoints and swimming motion as
+// the app. The exaggerated negative level also catches implicit y=0 resets.
+const flock = compileFunction(`
+  const {sin,cos,atan2,hypot,PI}=Math,TAU=PI*2,duo=[-1,1],boxes=[]
+  const lerp=(a,b,t)=>a+(b-a)*t
+  function B(x,z,y,w,d,h){boxes.push(x,z,y,w,d,h,0,0,0,0,0)}
+  ${source}
+  addDucks()
+  return {boxes,actors,at:(o,t)=>swim(o,o.segments[0],t)}
+`, ['site', 'creekLine'])
+
+test('ducks sit in the water, with smaller young and no jumps at the ends', () => {
+  for (let site=0;site<4;site++) {
+    const {actors,boxes,at}=flock(site,-2.71)
+    assert.equal(actors.length,4)
+    const period=Math.PI*actors[0].length/actors[0].speed
+    for (const bird of actors) {
+      let lo=Infinity, hi=-Infinity, top=-Infinity, keel=Infinity
+      for (let i=bird.st;i<bird.end;i+=11) {
+        lo=Math.min(lo,boxes[i+1]-boxes[i+4]/2)
+        hi=Math.max(hi,boxes[i+1]+boxes[i+4]/2)
+        keel=Math.min(keel,boxes[i+2])
+        top=Math.max(top,boxes[i+2]+boxes[i+5])
+      }
+      assert.ok(keel<0 && top>.3 && top<.55)
+      assert.ok(bird.bird<2 ? hi-lo>.86 && hi-lo<1 : hi-lo>.62 && hi-lo<.76)
+      const [x,z,,angle]=at(bird,0), [u,v,,a]=at(bird,period)
+      assert.ok(Math.hypot(x-u,z-v,Math.sin(a-angle))<1e-7)
+    }
+    for (let k=0;k<=360;k++) {
+      const t=period*k/360
+      const points=actors.map(b=>at(b,t))
+      points.forEach(([x,z,h,a],j)=>{
+        assert.ok(Math.abs(h-(site ? 0 : -2.71))<.012)
+        const [u,v]=at(actors[j],t+.001)
+        assert.ok((u-x)*Math.sin(a)+(v-z)*Math.cos(a)>0, 'beak must face the direction of travel')
+        for (const [px,pz] of points.slice(j+1)) assert.ok(Math.hypot(px-x,pz-z)>.87)
+      })
+    }
+  }
+})

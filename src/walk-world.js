@@ -121,6 +121,9 @@ function inWater(x,z){
   const pier=current.moatPiers?.some(([a,mid,b,r])=>x>=a&&x<=b&&abs(z-mid)<r)
   lake=!pier&&!perch&&!terrace&&inLoop(current.moatOutline,x,z)
  }
+ if(!lake&&current.beds&&x>=-108&&x<144&&z>=-184&&z<251){
+  for(const bed of current.beds)if(inLoop(bed,x,z)){lake=true;break}
+ }
  if(!lake&&current.lakeBounds){
   const b=current.lakeBounds
   if(x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3]){

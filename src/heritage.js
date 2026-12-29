@@ -1389,7 +1389,8 @@ function zunShiXuan(){
 
  // 局部辅助：水中石脚墩（暗湿基脚 + 浅灰石柱身）
  function pier(x,z,topY=.84,w=.50,d=.50){
-  B(x,z,0,w+.04,d+.04,.26,stoneWet,stone)
+  B(x,z,creekLine-.21,w+.04,d+.04,.43,stoneWet,stone)
+  B(x,z,creekLine+.22,w,d,.04-creekLine,stoneMid,stone)
   B(x,z,.26,w,d,topY-.26,stoneLight,stone)
  }
  // 局部辅助：暗红细柱与方形石柱础
@@ -2865,7 +2866,7 @@ function eastLingCourt(){
  // 北墙外，一排树沿着田径场的围网。
  for(let [j,x] of [537.574,544.156,551.182,558.783,566.547,573.394].entries()){
   rect(x,14.946,1.637,1.498,'#89755a',0,.323)
-  sapling(x,14.926,6.884+1.314*sin(j*1.39),.281+.082*j,.958)
+  sapling(x,14.926,9.143+1.27*sin(j*1.39),.281+.082*j,.919)
  }
  // 南门廊前的深色矮花箱，树荫下停有单车。
  for(let x of [524.146,528.532,532.912,537.306,544.972]){
@@ -3930,6 +3931,10 @@ function bridge(){
   let h=a.y-a.depth,angle=atan2(a.nx,a.nz)
   at(a.x,a.z,angle,()=>{
    let w=wide?2.19:1.51,spread=wide?4.78:3.43
+   if(a.x<117){
+    B(0,0,creekLine-.114,w+.65,spread+.54,.34,0x7b796c,stone)
+    B(0,0,creekLine+.226,w+.65,spread+.54,-creekLine-.226,0xaaa496,stone)
+   }
    B(0,0,0,w+.65,spread+.54,min(h,.65),0xb9b4a6)
    B(0,0,.29,w,spread,h-.28,0xc9c1b2)
    B(0,0,h-.53,w+.4,5.82,.76,0xbdb5a7)
@@ -4054,7 +4059,7 @@ function bridge(){
  for(let side of duo){
   let z=102+3.69*side
   track([[95,102+side*3.19],[120,102+side*3.19]],.16,'#eeeadd',null,true)
-  let length=side<0?15.52:11.93,n=side<0?9:7,x=104.31+length/2
+  let length=15.52,n=9,x=104.31+length/2
   B(x,z,0,length,.35,.34,cement,6)
   B(x,z,.32,length,.15,.2,rail,6)
   B(x,z,1.3,length,.16,.15,cap,6)
@@ -4385,7 +4390,8 @@ function zunShiCrossing(){
   let len=hypot(x1-x0,z1-z0)
   l.push([x-(z1-z0)*1.691/len,z+(x1-x0)*1.691/len])
   r.push([x+(z1-z0)*1.691/len,z-(x1-x0)*1.691/len])
-  B(x,z,0,2.54,2.614,.393,0x928774,stone)
+  B(x,z,creekLine-.16,1.437,2.355,.28-creekLine,0x8b8577,stone)
+  B(x,z,-.072,2.54,2.614,.465,0x928774,stone)
  }
  for(let i=1;i<pts.length;i++){
   let [x,z]=pts[i-1],[u,v]=pts[i],d=hypot(x-u,z-v),a=atan2(z-v,u-x)

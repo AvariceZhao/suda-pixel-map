@@ -15,8 +15,9 @@ function tcz(){
  yard(-52,-481,84,13);yard(-100,-435,41,13);yard(66,-407,44,32)
  yard(-45,-367,116,10)
  yard(0,14.61,50,14.68);yard(0,-15.686,59.147,15.212);yard(0,-105,37.58,15.362);yard(-4,159,76,14);lawGardenPlan()
- river([[-141,142],[-96,161.83],[-75,165.443],[-50.96,179.12],[-18.64,203.36],[-5.84,212.96],[12,225],[47,230],[64,245],[88,246],[100,238],[106,219],[115,201],[130,194],[137.12,192.913]],9,true)
- fill([[136.027,188.542],[146.21,187.344],[143.104,195.991],[137.919,197.154]],'#3aa5b6')
+ innerReach([[-104.95,157.47],[-96,161.83],[-75,165.443],[-50.96,179.12],[-18.64,203.36],[-5.84,212.96],[12,225],[47,230],[64,245],[88,246],[100,238],[106,219],[115,201],[130,194],[137.12,192.913]],9,true)
+ if(flat)fill([[136.027,188.542],[146.21,187.344],[143.104,195.991],[137.919,197.154]],'#3aa5b6')
+ else campusCreek()
  rect(131.4,68,30.5,37,'#8dbe58',0,12);rect(130.8,67,24.8,25.1,'#96c55d',0,11.9)
  rect(0,90,75,124,'#94bf4d')
  for(let j=-3;j<=3;j++)rect(j*9.8,90,9.8,123,j%2?'#9ac656':'#96c150')
@@ -759,8 +760,10 @@ function tczEastRoads(){
  reserve(291,59.173,46,15.319,.188)
  reserve(336.117,53.188,53.634,11.261,.097)
  road([[360,50.616],[366,49.62],[397,45.137]],10.5,1)
- road([[397,45.137],[422,45.58],[456,46.116],[499,45.82],[510,40],[519,10.715],[532,9.734],[579,9.734],[581,12]],7.34,1)
- road([[581,12],[596,26.43],[668,26.43],[742,26.43],[750,38]],4.652,1)
+ road([[397,45.137],[422,45.58],[456,46.116],[499,45.82],[510,40],[519.3,10.238]],7.34,1)
+ // A through road separates the southern bend and the north face of Lingyun.
+ hor(10.238,506,596,6.417,1)
+ road([[580.787,10.238],[596,26.43],[668,26.43],[742,26.43],[750,38]],4.652,1)
  road([[596,49.645],[668,49.645],[742,49.645],[750,38]],4.77,1)
  hor(38,668,750,3.291,-1);hor(38,574.5,608.71,4.197,-1)
  ver(706,26.43,49.645,4.185,-1)
@@ -824,8 +827,8 @@ function eastSide(){
  S('lotus','荷花塘',559,89.6,4.412,'风景','西岸石台的栏柱上刻着圆纹。向北能望见水边的小亭和弧形石阶，向东隔着一池荷叶便是紫藤长廊。',{rank:2,size:81,angle:-.872,elev:.624,entry:[533.024,90.716],alias:'荷塘 莲花池 紫藤长廊 紫藤花架'})
  own('lotus',eastPondDetails)
  boxHot('lotus',559,89.6,49.6,21.713,.84)
- S('field','东区田径场',555,-58,6.4,'运动','西侧蓝看台的两段阶梯之间是白色主席台，南边另有一座灰顶小棚。春秋运动会时，檐口会挂起红色横幅。',{short:'东区操场',rank:1,angle:-.51,size:174,elev:.86,alias:'足球场 大操场 小足球场 东区网球场',entry:[555,12]})
- own('field',()=>{stadium(555,-58,66,125,0,0,'east');eastGrandstand()});boxHot('field',555,-58,66,125,.9)
+ S('field','东区田径场',555,-60.75,6.4,'运动','西侧蓝看台中间是白色主席台，跑道外围是白底绿网。南弯外的车道隔着两排树，另一侧就是凌云楼。',{short:'东区操场',rank:1,angle:-.51,size:174,elev:.86,alias:'足球场 大操场 小足球场 东区网球场',entry:[555,12]})
+ own('field',()=>{stadium(555,-60.75,66,125,0,0,'east');eastGrandstand()});boxHot('field',555,-60.75,66,125,.9)
  eastTrackEdge()
  rect(707,-50.8,47.8,12.9,'#cebea8',0,1.12)
  reserve(707,-51,48,14)
@@ -1897,6 +1900,132 @@ function shoreLine(line,start,end,d=0){
  const pt=z=>[shoreX(line,z)+d,z]
  return [pt(start),...line.filter(p=>p[1]>start&&p[1]<end).map(([x,z])=>[x+d,z]),pt(end)]
 }
+// 内河两岸按原有河道放样。南端绕过法学院，在百步街桥下转弯。
+// 水位以照片里的石栏、驳岸与廊柱为参照，取一个常水位。
+const creekLine=-1.62
+function innerReach(points,w,thin){
+ river(points,w,thin)
+ // On the 3D map only the earth rim remains on the ground. The blue line
+ // on the 2D map still follows the old channel, including its narrow ends.
+ if(!flat)track(points,w+.66,'#998e72')
+}
+function campusCreek(){
+ const edge=[
+  [101.14,-123.36],[102.13,4.1],[106.13,113.3],[110.09,188.35],
+  [108.04,195.74],[105.12,204.85],[102.15,217.07],[96.35,235.26],
+  [86.78,241.64],[65.71,240.76],[49.85,226.77],[47.61,225.73],[13.59,220.87],
+  [-4.49,209.83],[-16.13,200.02],[-48.37,175.67],[-72.87,161.7],[-74.27,161.2],
+  [-94.78,157.67],[-104.97,154.34],[-107.22,160.66],[-97.67,165.8],
+  [-76.47,169.56],[-53.33,182.73],[-21.16,206.72],[-8.48,215.15],[9.59,228.57],
+  [11.39,229.27],[45.11,234.08],[61.15,248.23],[63.82,249.31],[87.82,250.31],
+  [90.39,249.59],[102.39,241.59],[104.11,239.3],[110.01,220.62],
+  [118.18,204.27],[131.14,198.22],[140.74,197.28],[143.67,188.55],
+  [129.6,189.71],[120.84,193.52],[121.86,188.69],[117.86,112.74],
+  [113.87,3.87],[112.87,-122.82],[113.16,-156.51],[113.07,-177.83],
+  [112.73,-179.89],[111.61,-181.59],[109.56,-182.79],[107.9,-183.04],
+  [106.08,-182.95],[104.23,-181.6],[103.03,-179.65],[102.66,-177.39],[103.45,-156.39]
+ ]
+ current.beds=[edge]
+ // Keep the water mask for the plan and walking. Stone, not a second water
+ // decal, meets the visible edge of the terrain at elevation zero.
+ fill(edge,'#817968')
+ track(edge.concat([edge[0]]),1.9,'#958b78')
+ face(edge.map(([x,z])=>[x,creekLine,z]),[0,1,0],0x438d86,lake,facets,-2.6)
+ const point=(i,d,h)=>{
+  const [x,z]=edge[i],[a,b]=edge[(i-1+edge.length)%edge.length],[u,v]=edge[(i+1)%edge.length]
+  const q=atan2(z-b,x-a),r=atan2(v-z,u-x),m=1+cos(r-q)
+  return [x+(sin(q)+sin(r))*d/m,h,z-(cos(q)+cos(r))*d/m]
+ }
+ let phase=0
+ for(let i=0;i<edge.length;i++){
+  const j=(i+1)%edge.length,[x,z]=edge[i],[u,v]=edge[j]
+  const len=hypot(u-x,v-z),nx=(v-z)/len,nz=(x-u)/len
+  function side(a,b,t,d,c,k){
+   const A=point(i,a,t),B=point(j,a,t),C=point(j,b,d),D=point(i,b,d)
+   const run=hypot(b-a,t-d)
+   const n=[nx*(t-d)/run,(b-a)/run,nz*(t-d)/run]
+   landQuad(A,B,C,D,n,c,k,phase,len,run)
+  }
+  // Top face runs from the land to the channel. The recessed masonry
+  // descends past the waterline so the ripple can never expose a gap.
+  side(-.51,-.51,-.05,.065,0x958f80,101)
+  side(-.51,.095,.065,.065,0xc4bdab,100)
+  side(.095,.128,.065,.028,0xbeb5a1,100)
+  side(.128,.128,.028,-.155,0xb2a690,101)
+  side(.128,-.02,-.155,-.155,0x867968,101)
+  side(-.02,.033,-.155,creekLine-.27,0x958c78,109)
+  phase+=len
+ }
+ // 校方内河照片里的草丛聚在局部的水线和石缝，桥孔和泊岸要留空。
+ // 每一丛都从驳岸石缝或水面下长出，位置沿真实的折线边界量取。
+ function onBank(i,t,fn){
+  const [x,z]=edge[i],[u,v]=edge[(i+1)%edge.length]
+  at(lerp(x,u,t),lerp(z,v,t),atan2(z-v,u-x),fn)
+ }
+ for(const [i,t,r] of [[0,.186,.873],[0,.73,.421],[1,.146,1.236],[1,.398,.42],[1,.807,.715],
+  [2,.394,.559],[2,.86,.985],[7,.682,1.073],[12,.638,.505],[16,.723,.8],[21,.115,1.08],
+  [28,.67,.687],[34,.43,1.31],[42,.556,.879],[43,.408,.874],[43,.91,.543],[45,.586,.754]]){
+  onBank(i,t,()=>{
+   const n=round(8*r)+4
+   for(let j=0;j<n;j++){
+    const a=landNoise(i,j,1),b=landNoise(i,j,8),f=landNoise(i,j,5)
+    const start=r*(j/n-.5)*2.193,tip=start+(b-.485)*.671*r
+    const h=creekLine+(.426+.961*r)*(.807+.425*a-.53*abs(j/n-.5))
+    const d=.161+.527*r*f
+    const stem=a<.34?0x887442:0x75733c
+    overheadBar(start,-d*.746,creekLine-.117,tip,-d,h,.039+.027*b,stem)
+    const y=lerp(creekLine,h,.52)
+    B(tip,-d,y,.117,.113,h-y,a<.33?0x5e773c:0x819238,38,b)
+    if(a>.48)B(tip,-d,h-.025,.097,.091,.096+.215*f,0xb99563)
+    B(start,-d,creekLine-.029,.177,.194,.225+.216*f,0x5b733c,38,a)
+   }
+  })
+ }
+ // 石壁上零散的常春藤，枝条越过压顶，冬季落叶后保留褐色老茎。
+ for(const [i,t,w] of [[1,.115,1.73],[1,.743,1.227],[2,.537,1.42],[5,.46,1.67],[14,.41,1.96],
+  [22,.578,1.694],[27,.843,2.617],[42,.84,1.44],[43,.804,1.677],[44,.092,1.8]]){
+  onBank(i,t,()=>{
+   for(let j=0;j<6;j++){
+    const n=landNoise(i,j,4),r=landNoise(i,j,2)
+    const x=(j-2.5)*.166*w,d=.157+.091*r,y=-.163-.873*n
+    overheadBar(x,.292,.082,x,-d,.079,.042,0x66513d)
+    overheadBar(x,-d,.079,x+.13*(n-.5),-d,y,.033,0x66513d)
+    B(x,.032,.064,.243+.128*r,.579,.079+.166*n,0x46662e,38,2+n)
+    for(let k=0;k<3;k++){
+     const t=(k+.5)/3
+     B(x+t*.13*(n-.5),-d-.036,lerp(.134,y,t),.301-.118*t+.076*r,.158+.095*n,
+       (.148-y)*.314,k===2?0x699546:0x4b7b38,38,2+r)
+    }
+   }
+  })
+ }
+
+ // Low vehicle crossing at the foot of the helix and short Baibu Street
+ // bridge. Carry the already painted lane across the cut on an actual slab.
+ const xl=104.343,xr=119.811,zn=98.185,zs=105.815
+ face([[xl,.015,zn],[xr,.015,zn],[xr,.015,zs],[xl,.015,zs]],[0,1,0],0xffffff,20)
+ B((xl+xr)*.5,102,-.495,xr-xl,zs-zn-.027,.497,0x8d887b,stone)
+ for(let side of duo){
+  B(112.077,102+3.794*side,-.424,15.45,.141,.293,0xb4ad9a,stone)
+  B(112.077,102+3.811*side,-.128,15.45,.172,.134,0xd1caba,cornice)
+  // Slab end bearings are set back from the bank lips.
+  B(side<0?105.545:117.691,102,creekLine-.298,.746,7.73,.329-creekLine,0x928c7d,stone)
+ }
+ at(-10.96,193.12,baibuAngle,()=>{
+  B(0,12.81,-.44,7.744,11.828,.46,0x968f7c,stone)
+  for(let s of duo){
+   B(3.795*s,12.81,-.351,.248,11.867,.333,0xc4b9a3,stone)
+   B(0,12.81+s*4.485,creekLine-.19,7.695,.759,.168-creekLine,0x918873,stone)
+  }
+ })
+ // The towpath crosses the short outlet on the east. Recess the dark
+ // opening behind a pair of jambs rather than leaving a step of cyan sky.
+ at(142.19,192.944,1.247,()=>{
+  B(0,0,creekLine-.04,7.88,.353,1.334,0x333731)
+  for(let s of duo)B(3.94*s,0,creekLine-.09,.742,.622,1.61,0x877f72,stone)
+  B(0,0,-.436,8.67,.757,.445,0xb5ad9b,stone)
+ })
+}
 function moatWater(){
  const outline=moatWest.concat(moatEast.slice().reverse())
  current.moatOutline=outline
@@ -1910,7 +2039,7 @@ function moatWater(){
   const l=shoreX(moatWest,z),r=shoreX(moatEast,z)
   reserve((l+r)/2,z,r-l+.7,12.45)
  }
- river([[108.53,-177.61],[109.33,-156.29],[107,-123],[108,4],[112,113],[116,189],[113,201],[108.6,212.4]],12,true)
+ innerReach([[108.53,-177.61],[109.33,-156.29],[107,-123],[108,4],[112,113],[116,189],[113,201],[108.6,212.4]],12,true)
 }
 function moatLanes(){
  const W=moatWest

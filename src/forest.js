@@ -396,7 +396,12 @@ function allows(x,z,r,strict=false){
  for(let [u,v,w,d,c,s] of blocks)if(abs((x-u)*c-(z-v)*s)<w+r+.5&&abs((z-v)*c+(x-u)*s)<d+r+.5)return false
  for(let [u,v,R] of busy)if(abs(x-u)<R+r&&hypot(x-u,z-v)<(R+r)*(strict?.826:.98))return false
  for(let [u,v,s,t,b] of rivers)if(distLine(x,z,u,v,s,t)<r*.5+b)return false
- for(let o of roads)for(let j=1;j<o.ps.length;j++)if(distLine(x,z,...o.ps[j-1],...o.ps[j])<r*.67+o.w*.5+.94)return false
+ for(let o of roads)for(let j=1;j<o.ps.length;j++){
+  // A walker on a high stair meets the crown, not just the trunk. Keep
+  // new trees far enough from a rising flight for their summer branches.
+  const reach=o.deck&&max(o.deck[j-1],o.deck[j])>1.58?1.68:.67
+  if(distLine(x,z,...o.ps[j-1],...o.ps[j])<r*reach+o.w*.5+.94)return false
+ }
  return true
 }
 function garden(){

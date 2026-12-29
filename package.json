@@ -5,7 +5,8 @@
   "description": "苏州大学像素地图",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node --test tests/landforms.cjs tests/people.cjs tests/shore.cjs"
+    "test": "node --test tests/landforms.cjs tests/people.cjs tests/shore.cjs",
+    "test:glare": "node --test tests/glare.cjs"
   },
   "dependencies": {
     "three": "0.172.0"

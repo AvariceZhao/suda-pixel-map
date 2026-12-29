@@ -2239,6 +2239,7 @@ function dongWuLiu(n){
 function parkedCycle(x,z,ang,c,scooter=false){
   const rubber=0x283039,steel=0x889599
   at(x,z,ang,()=>{
+   if(abs(Y)<.23)groundKeep(X,Z,2.286,.783,A)
    const r=scooter?.286:.38,L=scooter?.632:.697
    const joint=(a,b,u,v,t,col)=>overheadBar(a,0,b,u,0,v,t,col)
    for(let s of duo){
@@ -8009,28 +8010,100 @@ function eastTrackEdge(){
   B(x+.123,z+.083,h+2.346,r*1.583,r*1.537,r*.676,0xd2d8c9,1,c)
   B(x-.238,z+.264,h+3.179,r*1.305,r*1.175,r*.584,0xd2d8c9,1,c)
  }
- // 白基座上的低绿网，外侧修剪成段的树篱。通往泳池与凌云楼的路口不封闭。
- function net(x,z,w,a){
-  const n=max(1,round(w/3.274)),span=w/n,fe=0x597b70
-  at(x,z,a,()=>{
-   B(0,0,.014,w,.254,.196,0xe7e6de,6)
-   B(0,0,.209,w,.064,1.261,0x486e5c,35,.417)
+ // 东区运动会照片里，围场是白色预制矮座加独立绿网片。弯道
+ // 和栏网之间仍有草肩，背面接看台，临路侧留出能双向通过的门口。
+ const fe=0x426f5e,frame=0x638575,top=0x779687,seat=0xe1dfd4
+ const N=-125.06,S=3.822,L=512.083,R=589.858
+ function panel(width,gate=false){
+  const high=gate?1.797:1.682,bottom=gate?.114:.226
+  B(0,0,bottom+.045,width-.101,.042,high-bottom-.083,gate?0x386452:0x466c5a,35,.336)
+  for(let h of [bottom,high-.049])B(0,0,h,width,.071,.055,frame)
+  for(let s of duo)B(s*(width*.5-.033),0,bottom,.063,.073,high-bottom,fe)
+  if(gate){
+   B(0,0,.317,width,.077,.087,fe)
+   overheadBar(-width*.465,0,.361,width*.465,0,high-.082,.066,fe)
+   B(width*.5-.141,0,.816,.109,.116,.172,0xa4a699)
+  }
+ }
+ const postEnds=new Set()
+ function run(x,z,u,v,green=0){
+  const len=hypot(x-u,z-v),angle=atan2(z-v,u-x)
+  const n=max(1,round(len/3.727)),span=len/n
+  at((x+u)/2,(z+v)/2,angle,()=>{
+   B(0,0,-.058,len,.325,.148,0xb7b6aa,6)
    for(let k=0;k<n;k++){
-    const u=span*(k+.5-n*.5)
-    for(let h of [.251,1.432])B(u,0,h,span-.085,.066,.071,fe)
-    for(let s of duo)B(u+s*(span*.5-.066),0,.253,.067,.075,1.184,fe)
-    const high=1.077+.163*sin(x+(k+1)*1.602)
-    B(u,-.644,.057,span+.06,.811,high,k%4===1?0x4f744b:0x4d7444,2)
-    B(u,-.62,high,span-.063,.643,.183,0x55784d,2)
+    const t=span*(k+.5-n*.5),m=(k*17+round(x+z))%5
+    B(t,0,.079,span-.011,.276,.139,m===2?0xd5d5c8:seat,6)
+    at(t,0,0,()=>panel(span-.114))
+    if(green){
+     const h=(green===1?.957:.706)+.104*sin(x+k*1.612)
+     B(t,-.639,.026,span-.031,.763,h,m===3?0x507346:0x4b733e,2)
+     B(t,-.607,h,span-.131,.606,.118,0x62874f,2)
+    }
    }
-   for(let k=0;k<=n;k++)B(span*(k-n*.5),0,.022,.348,.321,.257,0xe0e0d6,6)
+   for(let k=0;k<=n;k++){
+    if(k===0||k===n){
+     const a=k===0?x:u,b=k===0?z:v
+     // Share each corner post, and leave the jambs to the gates.
+     if(a!==L&&(a!==R||b!==N&&b!==S))continue
+     const end=a+','+b
+     if(postEnds.has(end))continue
+     postEnds.add(end)
+    }
+    const t=span*(k-n*.5)
+    B(t,0,.039,.238,.329,.231,seat,6)
+    B(t,0,.224,.084,.097,1.49,fe)
+    B(t,0,1.712,.117,.122,.052,top,6)
+    for(let y of [.366,1.533])B(t,0,y,.18,.104,.048,frame)
+   }
   })
  }
- // 以跑道外缘和现有入口为界，遮挡处的断口位置按通路估计。
- net(589.858,-81.063,71.746,-H)
- net(589.858,-19.527,34.253,-H)
- net(565.296,-120.821,46.797,0)
- net(527.192,-120.821,20.243,0)
+ function gate(x,z,w,a,depth,wide=false){
+  // 两扇门分别朝内贴边，石门限在开口处收至路面。
+  at(x,z,a,()=>{
+   for(let s of duo){
+    const pivot=s*w*.5
+    B(pivot,0,-.064,.427,.427,.278,seat,6)
+    B(pivot,0,.193,.193,.204,1.738,fe)
+    B(pivot,0,1.93,.236,.244,.074,top,6)
+    const l=w*.471
+    if(depth>l)at(pivot+.156*s,l*.5,.066*s+H,()=>panel(l,true))
+    else at(pivot+s*l*.5,.296,0,()=>panel(l,true))
+    for(let h of [.302,1.412])B(pivot,.12,h,.214,.106,.167,0x849489)
+    // Paved wings taper into the grass at both sides of the opening.
+    B(s*(w*.5+.081),depth*.5,.003,.158,depth,.072,0xbdb5a5,6)
+   }
+   B(0,0,.002,w,.458,.044,0xaaa89c,6)
+   const [a,b]=dot(0,-1.824),[c,d]=dot(0,depth)
+   track([[a,b],[c,d]],w-.12,wide?'#b4ad9d':'#c1b8a2',null,true)
+  })
+ }
+ // East entrance and north path. The stands form the solid side to the west.
+ run(R,N,R,-45.19,1);run(R,-36.65,R,S,1)
+ run(L,N,537.31,N,1);run(541.9,N,R,N,1)
+ run(L,-108.601,L,N);run(L,S,L,-12.901)
+ gate(R,-40.92,8.54,-H,3.184,true)
+ gate(539.605,N,4.59,0,4.445)
+ // 南弯和凌云楼之间的车行道，两排树中间保留完整路幅。
+ run(552.547,S,L,S,2);run(R,S,557.453,S,2)
+ gate(555,S,4.906,PI,1.263)
+ ;(current.aprons??=[]).push([555,10.238,1,0,3.21],[539.605,-132,1,0,4])
+ const trees=[515.326,521.823,527.869,534.358,541.492,548.341,561.229,568.148,574.817,581.31,587.57]
+ reserve(551.1,4.53,79.338,4.07)
+ seed=6526107
+ for(let [i,x] of trees.entries()){
+  const z=5.481+.112*cos(i*2.753)
+  const h=10.783+1.265*sin(i*1.492)+.427*cos(i*5.116)
+  rect(x,z,1.825,1.296,'#8b785d',0,.187)
+  tree(x,z,h,.421+.207*sin(i*1.721),{trunk:.799,crown:.873+.061*cos(i*2)})
+  const collar=round(h*.084*4)*.25*.799+.024
+  B(x,z,.014,collar,collar,1.233+.074*sin(i*2.91),0xe3ded0,6)
+  for(let s of duo){
+   B(x+.874*s,z,.007,.127,1.329,.142,0xc3bbaa,6)
+   B(x,z+s*.618,.007,1.675,.126,.143,0xccc5b4,6)
+  }
+  B(x,z,.019,1.62,1.096,.079,0x78634b,105)
+ }
  seed=saved
 }
 // 天赐庄东区，文辉楼北侧。现校图把空地横向压窄，按照片保留四块并排的蓝紫网球场和南边条纹足球场。

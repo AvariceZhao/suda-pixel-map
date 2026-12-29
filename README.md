@@ -6,6 +6,16 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 沿内河走到东吴桥
+
+| [内河石岸和鸭群](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/23) | [东区操场和凌云楼之间的路](https://avaricezhao.github.io/suda-pixel-map/updates.html#field/4) |
+| --- | --- |
+| [![石岸和水里的树影](docs/changes/bridge-r39-ivy_a.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/23) | [![操场外的绿网和行道树](docs/changes/field-r39-lane_a.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#field/4) |
+
+沿校内河道往南，水面低于压顶石，树冠和桥墩映在水里。转上[西侧螺旋引桥](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/21)，沥青路面沿着栏杆一直上到桥面。夜间可以比较朝[南](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/19)和朝[北](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/20)的远灯。两张旧画面用预乘透明度复现了部分设备上的白斑。
+
+[校内河道](https://www.suda.edu.cn/home/scene/202202/fde1f8d7-2bba-41ce-a03b-47ee1160f27b.jsp)与[水榭](https://www.suda.edu.cn/home/scene/201705/9611c967-3ec4-44b6-9654-e334064a73ac.jsp)参考苏大时景。东区操场的网片、矮座和看台参考[春季运动会](https://math.suda.edu.cn/b3/38/c10750a701240/page.htm)和[学校航拍](https://xcb.suda.edu.cn/6d/f8/c31026a683512/page.htm)。内河常水位、车道宽度与围栏开口按照片比例估绘。
+
 ## 从东吴桥看两岸
 
 | [南望葑门桥](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=south#tcz/bridge/walk) | [北望外城河](https://avaricezhao.github.io/suda-pixel-map/?time=22:30&season=spring&view=north#tcz/bridge/walk) |
@@ -338,8 +348,11 @@
 
 ```sh
 npm ci
+npm test
 npm run build
 ```
+
+如已安装 Chrome 或 Chromium，可运行 `npm run test:glare`，在独立的临时浏览器配置中检查两个方向的远桥灯光。非默认安装位置可通过 `CHROME_BIN` 指定浏览器的可执行文件。
 
 仓库已包含构建产物。可直接运行 `python -m http.server 8080 --directory docs` 并访问[本地地图](http://localhost:8080)。
 

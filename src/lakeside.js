@@ -1625,6 +1625,7 @@ function enlingPlanting(){
  for(let i=-5;i<7;i++)path([[-22.484+i*3.512,21.83],[-21.429+i*3.512,36.36-i*.548]],.039,'#aba99e')
  at(-22.431,32.029,0,()=>{
   const r=3.457
+  groundKeep(X,Z,2*r+.472,2*r+.472,A)
   arc(0,TAU,28,.006,r,.02,.143,0x666968,0x444e51,0x44484a)
   arc(0,TAU,28,r,r+.236,.017,.327,0x929694,0xadb2b1,0x676e71)
   rail(0,TAU,18,r+.107,.301,.712,0x798487,.068)
@@ -4530,11 +4531,15 @@ function pianoGarden(){
  const lawn='#96bd64',chalk=0xf8f8f1,cladding=0xeaece5
  reserve(-187.53,4.37,42.218,87.764)
  rect(-187.53,4.329,43.231,88.375,lawn,0,9.41)
+ // 下方步石与草坪交给 dushuSquare 在植树后统一建模。
+ const stones=current.pianoPavers={tiles:[],paths:[]}
+ let link=false
  function path(x,z,u,v){
   const dx=u-x,dz=v-z,len=hypot(dx,dz),count=max(1,round(len/1.246))
+  stones.paths.push([(x+u)/2,(z+v)/2,len,atan2(-dz,dx)])
   for(let j=0;j<count;j++){
    const t=(j+.5)/count
-   rect(x+t*dx,z+t*dz,len/count-.171,1.293,j%4?'#e1e0d3':'#d5d5c6',atan2(-dz,dx),.056)
+   stones.tiles.push([x+t*dx,z+t*dz,len/count-.171,1.293,atan2(-dz,dx),j%4?0xd8d6ca:0xc8c7b9,link])
   }
  }
  function hut(x,z,turn,idx){
@@ -4580,7 +4585,7 @@ function pianoGarden(){
     B(1.919,1.853,.429,.052,.059,1.777,0xa4a69e)
    })
    const [padX,padZ]=dot(1.021,2.601)
-   rect(padX,padZ,1.248,.507,'#dddacc',turn,.045)
+   stones.tiles.push([padX,padZ,.507,1.248,turn-H,0xd2cec0,false,true])
   })
  }
 
@@ -4606,6 +4611,7 @@ function pianoGarden(){
   if(i)path(...arc[i-1],...p)
   arc.push(p)
  }
+ link=true
  for(const j of [1,4,8]){
   const [x1,z1]=paths[0][j],[x2,z2]=paths[1][j]
   path(x1-.518,z1-3.258,x2-.513,z2-3.792)
@@ -15149,7 +15155,7 @@ function dushuWaterPark(){
     B(0,0,5.709,.224,.223,.074,0x7d8583,roof)
    })
   })
-  for(const [x,z] of [[175.6,-87.3],[181.2,-91.4],[184.3,-98.4],[178.2,-106.4],[182.9,-109.2],[187.4,-78.4],[179.7,-71.9]]){
+  for(const [x,z] of [[176.361,-87.377],[179.964,-89.675],[184.3,-98.4],[178.2,-106.4],[182.247,-109.68],[186.873,-78.726],[179.7,-71.9]]){
    B(x,z,.014,.165,.159,.62,0x3c4241)
    B(x,z,.623,.238,.241,.198,0xf4dfb7,bulb,.77)
    B(x,z,.819,.289,.278,.121,0x454847,6)

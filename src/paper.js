@@ -219,7 +219,9 @@ function buildScene(index){
  cast()
  if(!flat){
   finishTerrain()
-  if(current.moatOutline){makeMoatView(boxes);makeMoatBanksMap();riverBeyond()}
+  makeWaterMaps()
+  makeCreekMirror(boxes)
+  if(current.moatOutline){makeMoatView(boxes);riverBeyond()}
   buildWalkWorld(boxes)
   if(typeof setupLife==='function')setupLife()
   relight()

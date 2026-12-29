@@ -263,11 +263,41 @@ function punt(){
  B(0,0,5.99,.64,11.7,.38,slate)
  for(let s of duo)for(let i=-2;i<=2;i++)B(2.36*s,i*1.76,2.3,.29,1.26,1.77,0xffdf99,4,.47)
 }
-function swan(duck=false){
- let c=duck?0xffc539:milk
- B(0,0,.08,1.41,2.03,.82,c);B(0,.76,.68,.68,.7,1.12,c)
- B(0,.95,1.57,.88,.88,.74,c);B(0,1.52,1.72,.55,.72,.29,0xf3922c)
- for(let s of duo)B(s*.42,1.09,1.96,.17,.17,.21,0x2d4143)
+// Waterline at local y=0. The keel is submerged, with only the rounded
+// back, folded wings and a short neck silhouetted above the water.
+function waterBird(j){
+ const young=j>=2,s=young?(j===2?.704:.758):j?.939:1
+ const body=[0xeee6d0,0xb4834f,0xe8b648,0xe9c760][j]
+ const wing=[0xd8d3bd,0x866144,0xd99b38,0xd9aa42][j]
+ const head=j===1?0x655341:young?0xf5d66f:0xf9f3dc
+ const block=(x,z,y,w,d,h,c)=>B(s*x,s*z,s*y,s*w,s*d,s*h,c)
+ block(0,-.043,-.077,.382,.562,.254,body)
+ block(0,-.084,.154,.278,.356,.063,body)
+ block(0,-.347,.024,.265,.166,.122,wing)
+ block(0,-.42,.091,.189,.127,.083,body)
+ block(0,.208,-.043,.306,.174,.196,body)
+ block(0,.157,.143,.189,.211,.197,body)
+ block(0,.202,.297,.257,.254,.217,head)
+ block(0,.232,.259,.237,.195,.066,head)
+ block(0,.382,.317,.157,.178,.069,j===1?0xd09344:0xef9134)
+ for(let a of duo){
+  block(a*.19,-.115,.038,.093,.359,.113,wing)
+  block(a*.148,-.247,.112,.096,.217,.062,body)
+  block(a*.129,.258,.414,.033,.041,.044,0x241f18)
+ }
+}
+function swim(o,seg,t){
+ // A looping arc lets the birds turn at the ends without swapping banks
+ // or jumping to the opposite side of the group.
+ const phase=TAU*(o.offset+t*o.speed/(o.length*PI))
+ const nx=(seg.v-seg.z)/seg.d,nz=(seg.x-seg.u)/seg.d
+ const radius=seg.d*.5-.65-.942*o.bird
+ const along=.5-radius*cos(phase)/seg.d,bend=o.lane+.871*sin(phase)+.126*sin(phase*3-o.offset*14)
+ const dx=sin(phase)*radius,dz=.871*cos(phase)+.378*cos(phase*3-o.offset*14)
+ const x=lerp(seg.x,seg.u,along)+nx*bend,z=lerp(seg.z,seg.v,along)+nz*bend
+ const a=atan2(-nz*dx+nx*dz,nx*dx+nz*dz)
+ const y=seg.y+.011*sin(2.844*t+84*o.offset)
+ return [x,z,y,a]
 }
 function actor(type,path,speed,fn,offset=ran(),lane=0){
  let length=0,st=boxes.length,segments=[]
@@ -277,6 +307,14 @@ function actor(type,path,speed,fn,offset=ran(),lane=0){
   segments.push({x,z,y,u,v,h,d,a:atan2(u-x,v-z),start:length});length+=d
  }
  actors.push({type,path,rig,st,end:boxes.length,length,segments,speed,offset,lane})
+}
+function addDucks(){
+ const waterway=[[[108,6],[110,55]],[[166,-172],[173,-118]],[[115,-44],[131,20]],[[-93,-323.349],[-43,-325.651]]][site]
+ if(!site)for(const p of waterway)p[2]=creekLine
+ for(let j=0;j<4;j++){
+  actor('duck',waterway,1.26,()=>waterBird(j),[.304,.284,.278,.261][j],[.573,-1.682,1.697,-.552][j])
+  actors[actors.length-1].bird=j
+ }
 }
 function setupLife(){
  if(!site)fangtaGuests()
@@ -302,8 +340,7 @@ function setupLife(){
  for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,site===1&&ps===buses[0]?3.65:1.97)
  if(!site)actor('boat',[[181.4,-538],[183.6,-462],[186.6,-332],[184.3,-212],[178.8,-96],[175.2,-13],[170.5,58],[168,132],[164,172]],6.15,punt,.329)
  if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
- let swans=[[[108,6],[110,55]],[[166,-172],[173,-118]],[[115,-44],[131,20]],[[-93,-323.349],[-43,-325.651]]][site]
- for(let j=0;j<4;j++)actor('duck',swans,1.32,()=>swan(j>0),.31-j*.039,j%2===1?-1.38:1.43)
+ addDucks()
  let good=roads.filter(o=>!o.deck&&o.type<2&&o.ps.length===2&&hypot(o.ps[0][0]-o.ps[1][0],o.ps[0][1]-o.ps[1][1])>53)
  for(let i=0;i<min(good.length*2,54);i++){
   const r=good[i%good.length],[[x,z]]=r.ps
@@ -361,8 +398,14 @@ function life(t){
    if(moving.count>o.st/11)uni.moatSkiff.value.set(u,w,b,c)
    else uni.moatSkiff.value.set(-999,-999,0,1)
   }
+  if(o.type==='duck'){
+   ;[u,w,h,a]=swim(o,seg,t);c=cos(a);b=sin(a)
+   const wake=uni.birds.value[o.bird]
+   if(moving.count>o.st/11)wake.set(u,w,b,c)
+   else wake.set(-2000,-2000,0,1)
+  }
   if(flag){a=-.472+.172*sin(t*.519+u*.004);c=cos(a);b=sin(a)}
-  if(walkState&&!flag&&hypot(u-walkState.x,w-walkState.z)<(walk?1.55:7.14)&&abs(h-walkState.y)<3)h-=25
+  if(walkState&&!flag&&o.type!=='duck'&&hypot(u-walkState.x,w-walkState.z)<(walk?1.55:7.14)&&abs(h-walkState.y)<3)h-=25
   if(walk){
    walkPassenger(o,t,u,w,h,c,b)
    footprint(o,u,w,h,c,b)

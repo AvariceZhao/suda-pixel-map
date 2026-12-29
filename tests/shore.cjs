@@ -28,7 +28,7 @@ const setup=compileFunction(`
  ${part(ground,'southArch')}
  ${part(walk,'inLoop')}
  ${part(walk,'inWater')}
- ${part(engine,'makeMoatBanksMap')}
+ ${part(engine,'makeWaterMaps')}
  let X=0,Z=0,A=0
  function dot(u,v){return [X+cos(A)*u+sin(A)*v,Z-sin(A)*u+cos(A)*v]}
  function at(x,z,a,fn){
@@ -46,7 +46,7 @@ const setup=compileFunction(`
  current.moatOutline=moatWest.concat([...moatEast].reverse())
  southArch()
  northPontoon()
- return {current,quads,lamps,inWater,moatWest,moatEast,shoreX,uni,makeMoatBanksMap}
+ return {current,quads,lamps,inWater,moatWest,moatEast,shoreX,uni,makeWaterMaps}
 `,['T'])
 
 test('the deck sampler, fascia and light on the arch use the same stations',()=>{
@@ -76,10 +76,10 @@ test('pontoon and gangway are walkable but the inlet beside them remains water',
 })
 
 test('GPU bank map preserves the side, station and height of each nearby light',()=>{
- const {current,makeMoatBanksMap,uni}=setup(T)
+ const {current,makeWaterMaps,uni}=setup(T)
  current.farLights=[current.archLight,[144.084,13.643,192.5]]
  current.quayLights=[[149.22,.544,164.72,-1],[189.338,.562,32.13,1]]
- makeMoatBanksMap()
+ makeWaterMaps()
  const {data,width,height}=uni.moatBanksMap.value.image
  assert.equal(height,2)
  for(const [x,y,z,s]of current.quayLights){
@@ -93,7 +93,7 @@ test('GPU bank map preserves the side, station and height of each nearby light',
  }
  assert.deepEqual(uni.riverPoles.value[0].toArray(),current.archLight)
  const tile=uni.rippleTile.value
- makeMoatBanksMap()
+ makeWaterMaps()
  assert.equal(uni.rippleTile.value,tile)
  assert.equal(tile.generateMipmaps,true)
 })

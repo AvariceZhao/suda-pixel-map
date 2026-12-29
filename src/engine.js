@@ -18,14 +18,14 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
- shoreNight:{value:0},riverPoles:{value:[V(),V()]},railLights:{value:[V(),V(),V(),V()]},shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
+ creekView:{value:null},creekActive:{value:0},birds:{value:Array.from({length:4},()=>new T.Vector4(-2000,-2000,0,1))},shoreNight:{value:0},riverPoles:{value:[V(),V()]},railLights:{value:[V(),V(),V(),V()]},shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
  groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},rippleTile:{value:null},moatView:{value:null},moatBanksMap:{value:null},moatProj:{value:new T.Matrix4()},moatPixel:{value:new T.Vector2()},moatSkiff:{value:new T.Vector4(-999,-999,0,1)},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
- let ctx=stage.getContext('webgl2',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:false,antialias:false,powerPreference:"high-performance"})
+ let ctx=stage.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:false,antialias:false,powerPreference:"high-performance"})
  if(!ctx)throw Error('no WebGL2')
- renderer=new T.WebGLRenderer({canvas:stage,context:ctx,alpha:true,antialias:false,premultipliedAlpha:false})
+ renderer=new T.WebGLRenderer({canvas:stage,context:ctx,alpha:true,antialias:false,premultipliedAlpha:true})
  renderer.setClearColor(0,0)
  renderer.setPixelRatio(1)
  renderer.autoClear=true
@@ -138,6 +138,36 @@ void main(){
   wp=q.xyz;vn=normalize(mat3(modelMatrix)*n);vc=tone;id=code;st=uv;
   gl_Position=projectionMatrix*viewMatrix*q;
 }`
+const foliageGLSL=`vec3 foliage(float t){
+ if(quarter<.5) {
+  if(t<.18)return vec3(.235,.633,.416);
+  if(t<.365)return vec3(.54,.794,.365);
+  if(t<.56)return vec3(.39,.752,.473);
+  if(t<.66)return vec3(.971,.926,.805);
+  if(t<.87)return vec3(1.,.683,.754);
+  return vec3(1.,.814,.819);
+ }else if(quarter<1.5){
+  if(t<.16)return vec3(.135,.509,.382);
+  if(t<.38)return vec3(.326,.648,.29);
+  if(t<.66)return vec3(.476,.735,.304);
+  if(t<.85)return vec3(.256,.576,.342);
+  return vec3(.606,.772,.36);
+ }else if(quarter<2.5){
+  if(t<.155)return vec3(.21,.55,.402);
+  if(t<.33)return vec3(.423,.668,.299);
+  if(t<.5)return vec3(.622,.744,.309);
+  if(t<.608)return vec3(.867,.761,.232);
+  if(t<.768)return vec3(1.,.691,.136);
+  if(t<.878)return vec3(.964,.448,.155);
+  if(t<.97)return vec3(.826,.289,.198);
+  return vec3(.744,.245,.207);
+ }else{
+  if(t<.33)return vec3(.256,.537,.499);
+  if(t<.50)return vec3(.452,.612,.514);
+  if(t<.63)return vec3(.782,.497,.343);
+  return vec3(.634,.72,.731);
+ }
+}`
 const fs=`
 flat in vec4 vc;
 varying vec3 vn;
@@ -183,36 +213,7 @@ float shade(vec3 p){
  }
  return l*.25;
 }
-vec3 foliage(float t){
- if(quarter<.5) {
-  if(t<.18)return vec3(.235,.633,.416);
-  if(t<.365)return vec3(.54,.794,.365);
-  if(t<.56)return vec3(.39,.752,.473);
-  if(t<.66)return vec3(.971,.926,.805);
-  if(t<.87)return vec3(1.,.683,.754);
-  return vec3(1.,.814,.819);
- }else if(quarter<1.5){
-  if(t<.16)return vec3(.135,.509,.382);
-  if(t<.38)return vec3(.326,.648,.29);
-  if(t<.66)return vec3(.476,.735,.304);
-  if(t<.85)return vec3(.256,.576,.342);
-  return vec3(.606,.772,.36);
- }else if(quarter<2.5){
-  if(t<.155)return vec3(.21,.55,.402);
-  if(t<.33)return vec3(.423,.668,.299);
-  if(t<.5)return vec3(.622,.744,.309);
-  if(t<.608)return vec3(.867,.761,.232);
-  if(t<.768)return vec3(1.,.691,.136);
-  if(t<.878)return vec3(.964,.448,.155);
-  if(t<.97)return vec3(.826,.289,.198);
-  return vec3(.744,.245,.207);
- }else{
-  if(t<.33)return vec3(.256,.537,.499);
-  if(t<.50)return vec3(.452,.612,.514);
-  if(t<.63)return vec3(.782,.497,.343);
-  return vec3(.634,.72,.731);
- }
-}
+${foliageGLSL}
 // Step the detail back as a panel approaches pixel size. The map and the
 // walking camera share the same geometry, including the deep reveals.
 float joint(float x,float halfWidth){
@@ -242,10 +243,11 @@ void woodSurface(inout vec3 c,vec2 uv,bool allow,float water){
    }
 }
 #ifdef LANDING
-uniform sampler2D moatView,moatBanksMap,rippleTile;
+uniform sampler2D moatView,moatBanksMap,rippleTile,creekView;
+uniform float creekActive;
 uniform vec3 riverPoles[2];
 uniform mat4 moatProj;
-uniform vec4 moatSkiff;
+uniform vec4 moatSkiff,birds[4];
 
 // 一条反射光线先与按当前视线选择的岸相交，再用交点的纵坐标修正河湾位置。
 // Radiance of a single small fixture. Evaluate the gradient of the required
@@ -299,6 +301,43 @@ vec4 moatSee(vec3 q){
  vec2 uv=v.xy/max(.0001,v.w)*vec2(.435,.354)+.5;
  float inside=step(.0001,v.w)*step(max(abs(uv.x-.5),abs(uv.y-.5)),.498);
  return texture2D(moatView,uv)*inside;
+}
+// Small ripples break the reflection, leaving a quieter strip in the lee
+// of the masonry. Mipmapped slopes roll off with viewing distance.
+vec3 creekSurface(vec3 c,float sun){
+ vec2 p=wp.xz;
+ vec2 drift=vec2(-.161,.39)*time;
+ float pitch=length(fwidth(p));
+ float detail=1.-smoothstep(.12,1.49,pitch);
+ vec3 wave=texture2D(rippleTile,((p+drift)*vec2(.945,3.82))/256.).xyz-.5;
+ vec2 q=mat2(.834,.552,-.552,.834)*p;
+ vec3 fine=texture2D(rippleTile,((q-drift*.67)*vec2(2.761,9.11)+1.36*wave.xy)/256.).xyz-.5;
+ float crest=sin(p.y*5.46+p.x*1.56-time*2.02+3.36*wave.x);
+ vec2 ripple=.026*wave.xy+.017*fine.zx+vec2(.0018,.0066)*crest*detail;
+ ripple*=1.+wet*.48;
+ vec3 eye=normalize(mix(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),cameraPosition-wp,roaming));
+ float grazing=1.-clamp(dot(eye,normalize(vec3(ripple.x,1.,ripple.y))),.0,1.);
+ float fresnel=.038+.861*pow(grazing,3.69);
+ vec3 tint=mix(vec3(.227,.473,.413),vec3(.317,.572,.564),1.-roaming);
+ tint*=quarter>.5&&quarter<1.5?vec3(.84,.971,.827):quarter>2.5?vec3(1.03,.986,1.07):vec3(1.);
+ vec3 bed=mix(c,tint,.617)*(.716+.261*sun);
+ vec3 sky=mix(vec3(.563,.721,.754),hazeCol,.589);
+ sky=mix(sky,vec3(.078,.13,.201),night);
+ vec3 reflection=sky;
+ if(creekActive>.5){
+   vec4 clip=moatProj*vec4(wp,1.);
+   vec2 uv=clip.xy/clip.w*vec2(.435,.354)+.5;
+   vec2 offset=ripple*vec2(.67,.951)*(.41+.59*grazing);
+   vec4 image=texture2D(creekView,uv+offset);
+   vec3 walls=image.rgb*mix(vec3(.94,1.043,.957),vec3(.146,.165,.211),night);
+   reflection=sky*(1.-image.a)+walls;
+ }
+ float crestLight=pow(clamp(.452+.553*wave.y+.621*fine.y+.122*detail*crest,0.,1.),6.);
+ bed=mix(bed,vec3(.028,.109,.126),night);
+ vec3 surface=mix(bed,reflection,clamp(.136+fresnel*.854,0.,.794));
+ surface+=vec3(.074,.103,.091)*(wave.x+.394*fine.z+.17*crest*detail)*(1.-night*.593);
+ surface+=crestLight*(.147+.205*grazing)*sun*(1.-night*.794)*(1.-.66*wet);
+ return surface;
 }
 // 水对空气的折射率取 1.333。波面以厘米量级起伏，只求坡度，不推动河岸的几何。
 vec3 moatSurface(vec3 c){
@@ -624,7 +663,7 @@ float eastDigit(int lane,vec2 q,vec2 footprint){
  return mix(a,b,t.y)*(1.-smoothstep(.8,2.1,max(footprint.x,footprint.y)));
 }
 void eastRaceMark(inout vec3 base){
- vec2 p=(wp.xz-vec2(555.,-58.))*vec2(80./66.,136./125.);
+ vec2 p=(wp.xz-vec2(555.,-60.75))*vec2(80./66.,136./125.);
  vec2 px=max(vec2(.0005),fwidth(p));
  vec2 d=abs(p);
  if(d.x>41.52||d.y>67.41)return;
@@ -713,7 +752,7 @@ void main(){
      float q=hash(vec2(floor((w.x+floor(w.y*.8))/4.),w.y));
      c+=vec3(.042,.056,.045)*(q-.44);
      if(q>.945){
-       float strength=moatPixel.x>0.&&wp.x>125.&&wp.x<237.&&wp.z> -687.&&wp.z<253.?1.-.945*roaming:1.;
+       float strength=1.-.945*roaming;
        c+=vec3(.33,.23,.16)*(.5+.5*sin(time*1.57+q*381.+w.y))*strength;
      }
      // 法学院弧廊的两列石柱。在水面沿反射方向找到柱心所在圆弧，
@@ -1700,9 +1739,31 @@ else if(k==107.){
    else base=mix(base,c*vec3(.887,.836,.731),.67);
  }
  #ifdef LANDING
+ if(k==7.&&v< -2.5&&v> -2.7)base=creekSurface(base,sh);
+ if(water>.5&&k==20.&&v>.5&&roaming>.5){
+   // The other campuses retain their distinct plan colours and bank lines.
+   base=mix(base,creekSurface(base,sh),.864);
+ }
  if(water>.5&&k==20.&&v==0.&&moatPixel.x>0.&&wp.x>125.&&wp.x<237.&&wp.z> -687.&&wp.z<253.){
    float blend=smoothstep(-687.,-659.,wp.z)*(1.-smoothstep(235.,253.,wp.z));
    base=mix(base,moatSurface(base),blend);
+ }
+ if(water>.5){
+   // The wake follows the actual heading, including both turns.
+   for(int j=0;j<4;j++){
+     vec4 bird=birds[j];
+     vec2 d=wp.xz-bird.xy;
+     if(dot(d,d)>5.)continue;
+     vec2 p=vec2(abs(dot(d,vec2(bird.w,-bird.z))),-dot(d,bird.zw));
+     float body=j<2?1.:.716;
+     vec2 q=p/body;
+     float shade=1.-smoothstep(.31,.58,length(q*vec2(1.53,.757)));
+     float ripple=abs(q.x-.188-.291*q.y-.042*sin(12.4*q.y-time*4.7+float(j)));
+     float edge=1.-smoothstep(.004,.046+min(.08,length(fwidth(wp.xz))),ripple);
+     float wake=edge*smoothstep(-.05,.34,q.y)*(1.-smoothstep(.34,2.07,q.y));
+     base*=1.-.43*shade;
+     base+=vec3(.209,.263,.241)*wake*(1.-night*.84);
+   }
  }
  if(k==20.&&v==0.&&night>.005){
    // 本研两片球场各用一对侧灯。亮斑沿灯杆朝向落在边线内，边缘平滑收暗。
@@ -1896,6 +1957,22 @@ else if(k==107.){
 // Real curb stones, footway slabs, channels, grass blades and exposed earth.
  // The short chamfers have their own normals. Grain and joints fade as soon
  // as they become narrower than a pixel.
+ if(k==109.){
+   // Three staggered courses with bevels, wet grass stains and old mortar.
+   vec2 p=vec2(st.x+v,-wp.y-.155);
+   float row=floor(p.y/.437);
+   vec2 tile=vec2(p.x+row*.593,p.y)/vec2(1.272,.437);
+   vec2 d=abs(fract(tile+.5)-.5)*vec2(1.272,.437);
+   float grain=hash(floor(p*12.4));
+   float fw=max(fwidth(p.x),fwidth(p.y));
+   float joints=1.-smoothstep(.007,.024+.34*fw,min(d.x,d.y));
+   float fade=1.-smoothstep(.041,.344,fw);
+   float block=hash(floor(tile));
+   base*=.968+.204*(block-.5)*fade+.13*(grain-.5)*fade-.315*joints*fade;
+   float line=smoothstep(.79,1.45,p.y+.193*grain+.164*block);
+   base*=mix(vec3(1.),vec3(.521,.673,.563),line);
+   base*=1.-.232*(1.-smoothstep(.0,.205,p.y));
+ }
  if(k>=100.&&k<=106.){
    float fw=max(fwidth(wp.x),fwidth(wp.z));
    float fade=1.-smoothstep(.033,.223,fw);
@@ -2046,6 +2123,9 @@ float glint(vec4 source){
  float core=.86*exp(-.889*r*r)+.517*exp(-.319*r)+.297*exp(-.142*r);
  return clamp(source.w*visible*(core+.438*star)*(1.-smoothstep(14.,23.,r)),0.,1.);
 }
+// The page sky is a second canvas. Keep the final layer premultiplied,
+// including sky pixels where coverage is zero. Never divide the dim ends
+// of the bridge lights by their own alpha before browser compositing.
 vec4 glare(vec4 layer){
  if(perspective<.5||bloom<.01)return layer;
  // Subpixel glare along the white and blue strips on the distant north bridge.
@@ -2064,7 +2144,7 @@ vec4 glare(vec4 layer){
      float halo=exp(-47.22*r)*(1.-smoothstep(.042,.095,r));
      float f=power*visibility*(.756*core+.273*halo)*(1.-smoothstep(.06,.29,abs(ab.y)/max(.1,length(ab))));
      vec3 source=mix(vec3(.789,.748,.678),vec3(.356,.76,1.),1.-smoothstep(-1.,.291,delta.y));
-          // Keep the two decks and the five lamp points resolved at a distance.
+     // Keep the two decks and the five lamp points resolved at a distance.
      // Local distances are in screen pixels along and across the projected rail.
      float railZ=unit*z;
      vec2 along=ab/max(.01,length(ab));
@@ -2075,15 +2155,13 @@ vec4 glare(vec4 layer){
      float fixture=power*visibility*light;
      source=mix(source,vec3(1.,.854,.604),smoothstep(.096,.461,fixture));
      f=min(.956,f+.757*fixture);
-     float alpha=layer.a+f*(1.-layer.a);
-     layer=vec4(mix(layer.rgb*layer.a,source,f)/max(.0001,alpha),alpha);
+     if(f>.00196)layer=mix(layer,vec4(source,1.),f);
    }
  }
  float w=clamp(glint(beacons[0])+glint(beacons[1]),0.,1.);
- if(w<.001)return layer;
+ if(w<.00196)return layer;
  vec3 source=mix(vec3(1.,.762,.438),vec3(1.,.999,.958),sqrt(w));
- float alpha=layer.a+(1.-layer.a)*w;
- return vec4(mix(layer.rgb*layer.a,source,w)/max(.0001,alpha),alpha);
+ return mix(layer,vec4(source,1.),w);
 }
 
 void main(){
@@ -2091,7 +2169,7 @@ void main(){
  if(c.a<.001){
   if(perspective>.5){gl_FragColor=glare(vec4(0.));return;}
   float da=texture2D(buf,v+vec2(0.,invSize.y*6.)).a;
-  if(da>.12)gl_FragColor=vec4(.076,.216,.259,.18*da);
+  if(da>.12)gl_FragColor=vec4(vec3(.076,.216,.259)*(.18*da),.18*da);
   else gl_FragColor=vec4(0.);
   return;
  }
@@ -2120,10 +2198,93 @@ void main(){
    }
    a+=b*.046*bloom;
  }
- gl_FragColor=glare(vec4(a,c.a));
+ gl_FragColor=glare(vec4(min(a,vec3(1.))*c.a,c.a));
 }`
 
 
+// At walking height the close bank reflects trees, colonnades and piers.
+// Reuse the same projected camera as the moat but mirror around the lower
+// water level. The small texture is allocated only when a reach is in view.
+function makeCreekMirror(arr){
+ const plane=current.beds?creekLine:0
+ // Bounds from the same shorelines and ponds used on the map. A short
+ // list of tiles avoids testing every campus block against every bank.
+ const reaches=[]
+ if(current.beds){
+  for(const bank of current.beds)for(let i=0;i<bank.length;i++){
+   const [x,z]=bank[i],[u,v]=bank[(i+1)%bank.length]
+   reaches.push([min(x,u)-7,min(z,v)-7,max(x,u)+7,max(z,v)+7])
+  }
+ }else{
+  for(const [x,z,u,v,w] of rivers)reaches.push([min(x,u)-w,min(z,v)-w,max(x,u)+w,max(z,v)+w])
+  for(const [x,z,w,d] of waters)reaches.push([x-w/2,z-d/2,x+w/2,z+d/2])
+  if(current.lakeLoops){
+   const points=current.lakeLoops[0]
+   const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
+   reaches.push([min(...xs),min(...zs),max(...xs),max(...zs)])
+  }
+ }
+ if(!reaches.length)return
+ const near=new Set()
+ for(const [x,z,u,v] of reaches){
+  for(let row=floor((z-29)*.0625);row<=floor((v+29)*.0625);row++)
+   for(let col=floor((x-29)*.0625);col<=floor((u+29)*.0625);col++)near.add(col+row*4096)
+ }
+ const copy=[],crown=[]
+ for(let i=0;i<arr.length;i+=11){
+  const x=arr[i],z=arr[i+1],y=arr[i+2],w=arr[i+3],d=arr[i+4],h=arr[i+5],k=arr[i+7]
+  if(y+h*.5<plane||!near.has(floor(x*.0625)+4096*floor(z*.0625)))continue
+  if(k<0||k===7||k===16||k===17||k===35||k===52||k===61||k===dormantTwig)continue
+  if(k!==4&&max(w,d)*h<1.24&&w*d<2.1)continue
+  for(let j=0;j<11;j++)copy.push(arr[i+j])
+  const b=current.buds.get(i)
+  if(b)crown.push(b.spring,b.autumn,b.winter,b.russet)
+  else crown.push(-1,0,0,0)
+ }
+ if(!copy.length)return
+ const mat=new T.ShaderMaterial({
+  side:T.BackSide,defines:{BROOK:1},uniforms:{quarter:uni.quarter,ice:uni.ice,plane:{value:plane}},
+  vertexShader:moatVS,fragmentShader:creekFS
+ })
+ const mesh=blocksMesh(copy,mat),scene=new T.Scene()
+ mesh.geometry.setAttribute('crown',new T.InstancedBufferAttribute(new Float32Array(crown),4))
+ mesh.layers.set(1);scene.add(mesh)
+ current.creek={scene,mesh,proj:new T.Matrix4(),frustum:new T.Frustum(),last:new T.Matrix4(),target:null,
+  reaches:reaches.map(([x,z,u,v])=>new T.Box3(V(x,plane-.03,z),V(u,plane+.03,v)))}
+}
+function drawCreekMirror(cam,r){
+ const c=current.creek
+ uni.creekActive.value=0
+ if(!c||!walkState||!c.reaches.some(b=>b.distanceToPoint(cam.position)<92&&r.frustum.intersectsBox(b)))return
+ const scale=min(.692,(mobile?478:902)/max(rt.width,rt.height))
+ const w=max(1,round(scale*rt.width)),h=max(1,round(scale*rt.height))
+ if(!c.target)c.target=new T.WebGLRenderTarget(w,h,{magFilter:T.LinearFilter,minFilter:T.LinearFilter})
+ uni.creekView.value=c.target.texture;uni.creekActive.value=1
+ if(c.target.width===w&&c.target.height===h&&c.last.equals(r.proj)&&c.season===season&&c.ice===uni.ice.value)return
+ c.target.setSize(w,h);c.last.copy(r.proj);c.season=season;c.ice=uni.ice.value
+ renderer.setRenderTarget(c.target)
+ renderer.render(c.scene,cam)
+}
+const creekFS=`
+flat in vec4 tint;
+flat in float variance;
+varying float y0,normalUp;
+uniform float quarter,ice,plane;
+${foliageGLSL}
+void main(){
+ if(y0<plane||tint.w==38.&&quarter>2.5)discard;
+ vec3 c=tint.rgb;
+ float k=tint.w,v=variance;
+ if(k==1.||k==56.||k==65.||k==59.){
+   vec3 leaf=foliage(k==65.&&quarter<.5?v*.55+.083:v);
+   if(k==65.&&v>2.15)leaf=quarter<.5?vec3(.951,.636,.689):quarter<1.5?vec3(.427,.201,.228):vec3(.708,.246,.142);
+   if(k==59.)leaf=quarter<.5?mix(vec3(1.,.941,.899),vec3(.981,.67,.767),v*.648):foliage(v*.57+.217);
+   c*=leaf;
+ }
+ if((tint.w==5.||tint.w==6.)&&ice>0.)c=mix(c,vec3(.898,.922,.982),ice*.8);
+ if(tint.w==4.)c=vec3(1.,.785,.441);
+ gl_FragColor=vec4(c*(.705+.184*normalUp),1.);
+}`
 // 外城河的倒影只投两岸实景。筛选一次灯、屋面和主要体块，不在每帧重画四十多万方块。
 // 关于水面的镜像由顶点阶段完成；亮窗使用实体窗格的朝向、尺寸和亮灯条件。
 function makeMoatView(arr){
@@ -2139,7 +2300,7 @@ function makeMoatView(arr){
   for(let j=0;j<11;j++)copy.push(arr[i+j])
  }
  const material=new T.ShaderMaterial({
-  uniforms:{quarter:uni.quarter,ice:uni.ice},side:T.BackSide,
+  uniforms:{quarter:uni.quarter,ice:uni.ice,plane:{value:0}},side:T.BackSide,
   vertexShader:moatVS,fragmentShader:moatFS
  })
  const mirror=new T.Scene(),mesh=blocksMesh(copy,material)
@@ -2151,17 +2312,23 @@ function makeMoatView(arr){
  }
 }
 function releaseMoatView(){
+ const c=current?.creek
+ if(c){c.target?.dispose();c.mesh.geometry.dispose();c.mesh.material.dispose();c.mesh.dispose()}
+ uni.creekView.value=null;uni.creekActive.value=0
  const r=current?.moatView
  if(r){r.target?.dispose();r.mesh.geometry.dispose();r.mesh.material.dispose();r.mesh.dispose()}
  uni.moatView.value=null
  uni.moatPixel.value.set(0,0)
 }
 function drawMoatView(cam){
- const r=current.moatView
+ const r=current.moatView||current.creek
  if(!r)return
  cam.updateMatrixWorld()
  r.proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
  r.frustum.setFromProjectionMatrix(r.proj)
+ uni.moatProj.value.copy(r.proj)
+ drawCreekMirror(cam,r)
+ if(!r.box)return
  if(!r.frustum.intersectsBox(r.box)){
   uni.moatPixel.value.set(0,0)
   return
@@ -2175,7 +2342,6 @@ function drawMoatView(cam){
  }
  uni.moatPixel.value.set(1/rt.width,1/rt.height)
  uni.moatView.value=r.target.texture
- uni.moatProj.value.copy(r.proj)
  // 静止时只更新波面。灯光强度在水面着色时混合，切换时间也能复用同一帧。
  if(r.lastW===rt.width&&r.lastH===rt.height&&r.last.equals(r.proj)&&r.season===season&&r.ice===uni.ice.value)return
  r.lastW=rt.width;r.lastH=rt.height
@@ -2186,6 +2352,11 @@ function drawMoatView(cam){
 const moatVS=`
 attribute vec4 tone;
 attribute vec2 code;
+uniform float plane;
+#ifdef BROOK
+uniform float quarter;
+attribute vec4 crown;
+#endif
 flat out vec4 tint;
 flat out float variance;
 varying float y0,normalUp;
@@ -2193,10 +2364,18 @@ void main(){
  vec4 p=instanceMatrix*vec4(position,1.);
 
  tint=tone;variance=code.y;
+ #ifdef BROOK
+  if(crown.x>=0.){
+   vec3 center=instanceMatrix[3].xyz;
+   float scale=quarter<.5?crown.x:quarter<1.5?1.:quarter<2.5?crown.y:crown.z;
+   if(quarter>1.5&&quarter<2.5&&crown.w>0.)variance=crown.w;
+   p.xyz=mix(center,p.xyz,scale);
+  }
+ #endif
  normalUp=abs(normal.y);
  y0=p.y;
  // 把真实几何关于水面翻转，额外保留视野边缘以供有坡度的水波采样。
- p.y=-p.y;
+ p.y=2.*plane-p.y;
  gl_Position=projectionMatrix*viewMatrix*p;
  gl_Position.xy*=vec2(.87,.708);
 }`
@@ -2226,9 +2405,7 @@ void main(){
 }`
 
 // 逐行缓存两岸的折线和挑水平台。反射方向沿河时，第二次插值随河道弯曲。
-function makeMoatBanksMap(){
- for(let i=0;i<4;i++)uni.railLights.value[i].set(...(current.railLights?.[i]||[0,0,0]))
- for(const [i,lamp] of current.farLights.entries())uni.riverPoles.value[i].set(...lamp)
+function makeWaterMaps(){
  if(!uni.rippleTile.value){
   // Shared, reproducible microstructure, independent of the tree seed.
   let noise=324813
@@ -2243,6 +2420,9 @@ function makeMoatBanksMap(){
   t.minFilter=T.LinearMipmapLinearFilter
   t.needsUpdate=true;uni.rippleTile.value=t
  }
+ if(!current.moatOutline)return
+ for(let i=0;i<4;i++)uni.railLights.value[i].set(...(current.railLights?.[i]||[0,0,0]))
+ for(const [i,lamp] of current.farLights.entries())uni.riverPoles.value[i].set(...lamp)
  const n=1024,buf=new Uint8Array(n*8)
  for(let j=0;j<n;j++){
   const z=-688+(j+.5)*944/n

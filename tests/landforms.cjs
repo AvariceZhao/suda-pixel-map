@@ -8,7 +8,7 @@ const three = require('three')
 // used by the terrain pass, with a fresh scope and vertex buffer for each test.
 const source = readFileSync(require.resolve('../src/landforms.js'), 'utf8')
 const load = compileFunction(`
-  const {abs,ceil,cos,floor,hypot,max,min,round,sin,sqrt}=Math
+  const {abs,atan2,ceil,cos,floor,hypot,max,min,round,sin,sqrt}=Math
   const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t), DEBUG=false
   const duo=[-1,1], clamp=(x,lo,hi)=>min(hi,max(lo,x))
   const boxes=[], facets={p:[],i:[],uv:[],code:[],c:[],n:[]}
@@ -62,9 +62,9 @@ const area = topRing.reduce((sum, [x,z], i) => {
   return sum + (x*b-z*a)/2
 }, 0)
 
-function island(site, mobile, roadWidth=8) {
+function island(site, mobile, roadWidth=8, {ramp,beds}={}) {
   const size = site === 0 ? 1024 : 512
-  const current = {cx:0, cz:90, texSize:size, topRing, keptLand:[],
+  const current = {cx:0, cz:90, texSize:size, topRing, beds, keptLand:[],
     courts:[[-14,74,0,3,2]], footings:[[9,107,4,4]], aprons:[[0,90,1,0,roadWidth/2]]}
   const data = new Uint8ClampedArray(size*size*4)
   for (let z=60; z<=120; z++) for (let x=-32; x<=32; x++) {
@@ -74,6 +74,7 @@ function island(site, mobile, roadWidth=8) {
     data.set(color, 4*(x+size/2+(z-90+size/2)*size))
   }
   const roads = [{type:1, w:roadWidth, ps:[[-23,90],[23,90]]}]
+  if (ramp) roads.push(ramp)
   const api = load(three, site, mobile, current, roads, data)
   api.groundKeep(-14, 106, 12, 3, Math.PI/4)
   const g = api.gradeField({})
@@ -139,3 +140,57 @@ for (const [site, campus] of campuses.entries()) for (const mobile of [false, tr
     near(projected, area)
   })
 }
+
+test('sloped, curved approaches reserve the entire deck even on a diagonal', () => {
+  const path = [[-12,82],[-6,75],[2,72],[9,78]]
+  const deck = [2.93,.47,.18,.14]
+  for (const mobile of [false,true]) for (const reverse of [false,true]) {
+    const order = a => reverse ? [...a].reverse() : a
+    const ramp = {ps:order(path), w:4.6, deck:order(deck)}
+    const {g,landLevel} = island(0, mobile, 8, {ramp})
+    for (let j=1; j<path.length; j++) {
+      const [x,z]=path[j-1], [u,v]=path[j], len=Math.hypot(u-x,v-z)
+      for (let n=0; n<=32; n++) {
+        const t=n/32, level=(1-t)*deck[j-1]+t*deck[j]
+        for (const side of [-2.28,-1.16,0,1.16,2.28]) {
+          const height=landLevel(g, x+(u-x)*t+side*(v-z)/len, z+(v-z)*t-side*(u-x)/len)
+          assert.ok(height < level, 'a painted edge of the ramp is buried')
+          if (level<=1.5) near(height,0)
+        }
+      }
+    }
+    // A bridge high above the ground must not flatten the meadow beneath it.
+    const raised = island(0, mobile, 8, {ramp:{...ramp,deck:[7,7,7,7]}})
+    assert.ok(raised.landLevel(raised.g,0,74)>.1)
+  }
+})
+
+test('the terrain ends at each inner bank without a lid over the water', () => {
+  const beds = [
+    [[1.77,68.7],[6,69.1],[7,81],[4,81.3]],
+    [[-11,99],[-10,103],[-6,102],[-6,98]]
+  ]
+  const size = poly => Math.abs(poly.reduce((sum,[x,z],i) => {
+    const [u,v] = poly[(i+1)%poly.length]
+    return sum+(x*v-u*z)/2
+  },0))
+  for (const mobile of [false,true]) {
+    const {facets:{p,i}}=island(0,mobile,8,{beds})
+    let projected=0
+    for (let j=0;j<i.length;j+=3) {
+      const a=3*i[j],b=3*i[j+1],c=3*i[j+2]
+      const twice=(p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2])
+      assert.ok(twice>0, 'reversed or degenerate face beside water')
+      projected+=twice/2
+      const x=(p[a]+p[b]+p[c])/3,z=(p[a+2]+p[b+2]+p[c+2])/3
+      for (const bed of beds) {
+        const sides = bed.map(([u,v],k) => {
+          const [m,n]=bed[(k+1)%bed.length]
+          return Math.sign((m-u)*(z-v)-(n-v)*(x-u))
+        })
+        assert.ok(sides.some(a=>a<0)&&sides.some(a=>a>0), 'terrain covers the channel')
+      }
+    }
+    near(projected, area-size(beds[0])-size(beds[1]))
+  }
+})

@@ -2,12 +2,12 @@
 // then give the turf, roads and shoulders their own elevations. Hand-modelled
 // banks, tree pits and stonework can reserve a rectangle in world coordinates.
 function groundKeep(x,z,w,d,angle=0){
- current.keptLand.push([x,z,w,d,angle])
+ ;(current.keptLand??=[]).push([x,z,w,d,angle])
 }
 function buildLandforms(){
  const oldSeed=seed,oldPart=part,first=facets.i.length
  current.startLandBox=boxes.length
- current.keptLand=[]
+ current.keptLand??=[]
  part=0
  ;[tianciLandform,dushuLandform,yangchengLandform,wujiangLandform][site]()
  seed=oldSeed
@@ -127,17 +127,18 @@ function gradeField(stats){
  }
  // Masks are derived before the cast-shadow pass. The millimetre-high
  // paint of a crossing is not mistaken for the material beneath a tree.
- const poly=topRing.map(([x,z])=>[(x-ox)/s,(z-oz)/s])
+ const gridLoop=loop=>loop.map(([x,z])=>[(x-ox)/s,(z-oz)/s])
+ const contours=[topRing,...(current.beds||[])].map(gridLoop)
  for(let j=0;j<=N;j++){
   const cuts=[]
-  for(let i=0;i<poly.length;i++){
+  for(const poly of contours)for(let i=0;i<poly.length;i++){
    const a=poly[i],b=poly[(i+1)%poly.length]
    if((a[1]>j)!==(b[1]>j))cuts.push(a[0]+(j-a[1])*(b[0]-a[0])/(b[1]-a[1]))
   }
   cuts.sort((a,b)=>a-b)
   for(let i=0;i<cuts.length;i+=2)inside.fill(1,p*j+max(0,ceil(cuts[i])),p*j+min(p,ceil(cuts[i+1])))
  }
- for(let j=0;j<poly.length;j++){
+ for(const poly of contours)for(let j=0;j<poly.length;j++){
   const a=poly[j],b=poly[(j+1)%poly.length],n=ceil(hypot(b[0]-a[0],b[1]-a[1])*1.35)+1
   for(let i=0;i<=n;i++){
    const x=floor(lerp(a[0],b[0],i/n)),z=floor(lerp(a[1],b[1],i/n))
@@ -148,16 +149,54 @@ function gradeField(stats){
   }
  }
  for(let [x,z,angle,w,d] of current.courts)occupy(x,z,w*2,d*2,angle,2,1.18)
- for(let [x,z,w,d,a] of current.keptLand)occupy(x,z,w,d,a,4,.41)
+ // Reserve the footprint of each low deck, including bent and pitched
+ // approaches made of triangles. A centreline test misses the outside of
+ // the bend and the ground can interpolate back through the painted edge.
+ // Leave room underneath elevated spans for lawns and streets.
+ for(const r of current.quayDecks?roads.concat(current.quayDecks):roads){
+  if(!r.deck)continue
+  for(let j=1;j<r.ps.length;j++){
+   const a=r.deck[j-1],b=r.deck[j]
+   if(min(a,b)>1.6)continue
+   const [x,z]=r.ps[j-1],[u,v]=r.ps[j],len=hypot(u-x,v-z)
+   if(len<.001)continue
+   const end=(a>1.6||b>1.6)?(1.6-min(a,b))/abs(b-a):1
+   const t=a<=b ? .5*end : 1-.5*end
+   // Each corner of a terrain cell contributes to the surface. Measure
+   // its reach in the segment frame, even on diagonal roads.
+   const reach=s*(abs(u-x)+abs(v-z))/len
+   occupy(lerp(x,u,t),lerp(z,v,t),len*end,r.w,atan2(z-v,u-x),4,reach+.09)
+  }
+ }
+ for(let [x,z,w,d,a] of current.keptLand)occupy(x,z,w,d,a,4,.68*s)
+ // Lock the grid corners under low, hand-laid triangles too. A curved
+ // apron can extend beyond its rectangular reserve at a path junction.
+ if(stats.hand){
+  const {p:pos,i:indices}=facets
+  for(let j=indices.length-3*stats.hand;j<indices.length;j+=3){
+   const a=indices[j]*3,b=indices[j+1]*3,c=indices[j+2]*3
+   const low=min(pos[a+1],pos[b+1],pos[c+1])
+   if(low<.002||low>.24)continue
+   const x=pos[a],z=pos[a+2],u=pos[b],v=pos[b+2],m=pos[c],n=pos[c+2]
+   if((v-z)*(m-x)-(u-x)*(n-z)<.00004)continue
+   const left=max(0,floor((min(x,u,m)-ox)/s)),right=min(N,ceil((max(x,u,m)-ox)/s))
+   const north=max(0,floor((min(z,v,n)-oz)/s)),south=min(N,ceil((max(z,v,n)-oz)/s))
+   for(let row=north;row<=south;row++)for(let col=left;col<=right;col++)lock[col+row*p]|=4
+  }
+ }
  for(let [x,z,w,d] of current.footings||[])occupy(x,z,w,d,0,16,.566)
  for(let j=0;j<boxes.length;j+=11){
   const w=boxes[j+3],d=boxes[j+4],ht=boxes[j+5],k=boxes[j+7],y=boxes[j+2]-ht*.5
-  if(y>.22||y+ht<.013||k===1||k===2||k===7||k<0||max(w,d)<.483)continue
+  if(y>.22||y+ht<.013||k===1||k===2||k===7||k<0||max(w,d)<.483&&!(ht<=.65&&w*d>.1&&k!==64))continue
   // Avoid burying the plinths of buildings, existing kerbs and apron stairs.
   // A bollard or tree instead meets the earth along its original buried foot.
   if(w*d<.36&&ht>.85)continue
   if(y<-.5&&ht>4&&w*d>700)continue
-  occupy(boxes[j],boxes[j+1],w,d,boxes[j+9],1,min(w,d)<.83?.45:.76)
+  const a=boxes[j+9]
+  // A low tread, sill or paving stone may be narrower than one grid cell.
+  // Hold its supporting vertices at datum; keep soil around trunks.
+  const pad=y+ht<=.238&&k!==64?s*(abs(cos(a))+abs(sin(a))):min(w,d)<.83?.45:.76
+  occupy(boxes[j],boxes[j+1],w,d,a,1,pad)
  }
  for(let j=1;j<N;j++)for(let i=1;i<N;i++){
   let u=i+p*j
@@ -258,7 +297,7 @@ function gradeField(stats){
   peak=max(peak,h[u]);total++
  }
  stats.turf=total;stats.asphalt=roadCount;stats.peak=+peak.toFixed(3)
- return {N,p,s,ox,oz,h,inside,border,lock,turf,lane,dist,hard,cell,pixel,img,segs,near,step,fall,stats,poly}
+ return {N,p,s,ox,oz,h,inside,border,lock,turf,lane,dist,hard,cell,pixel,img,segs,near,step,fall,stats,contours}
 }
 
 // Keep full precision for world coordinates, UVs and the phase along a long
@@ -301,7 +340,7 @@ function placeMargins(){
 // Long stretches of flat paving can stay extremely coarse. Curved road crowns,
 // banks and the contour are refined without introducing T junctions.
 function terrainSkin(g){
- const {N,p,s,ox,oz,h,inside,border,poly}=g
+ const {N,p,s,ox,oz,h,inside,border,contours}=g
  const split=new Uint8Array(p*p)
  const tolerance=mobile?.054:.034
  // Any triangle touching the contour is subdivided down to a single cell.
@@ -376,7 +415,11 @@ function terrainSkin(g){
  const faceted=f.i.length
  // Cut the outside cells against the original island's ears. These vertices
  // sit exactly at datum so that the exposed strata meet the turf without gaps.
- const src=T.ShapeUtils.triangulateShape(poly.map(v=>new T.Vector2(v[0],v[1])),[])
+ // The banks and the cut terrain share the same contour. Clip against
+ // the island and its inner openings before emitting the edge cells.
+ const loops=contours.map(path=>path.map(v=>new T.Vector2(...v)))
+ const poly=contours.flat()
+ const src=T.ShapeUtils.triangulateShape(loops[0],loops.slice(1))
  const rim=src.map(indices=>{
   const ps=indices.map(i=>poly[i]),xs=ps.map(v=>v[0]),ys=ps.map(v=>v[1])
   return {ps,l:min(...xs),r:max(...xs),n:min(...ys),b:max(...ys)}
@@ -429,7 +472,11 @@ function terrainSkin(g){
    area+=d*.5
   }
   g.stats.reverse=reversed
-  g.stats.areaDelta=+(area-current.topRing.reduce((sum,[x,z],j)=>{const u=current.topRing[(j+1)%current.topRing.length];return sum+.5*(x*u[1]-z*u[0])},0)).toFixed(6)
+  const size=loop=>abs(loop.reduce((sum,[x,z],j)=>{
+   const u=loop[(j+1)%loop.length]
+   return sum+.5*(x*u[1]-z*u[0])
+  },0))
+  g.stats.areaDelta=+(area-size(current.topRing)+(current.beds||[]).reduce((s,b)=>s+size(b),0)).toFixed(6)
  }
 }
 
