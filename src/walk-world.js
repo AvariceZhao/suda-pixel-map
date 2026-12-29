@@ -84,7 +84,9 @@ function buildWalkWorld(arr){
    crown.buds.push(bud);batch=crown.arr
   }
   for(let j=0;j<11;j++)batch.push(arr[i+j])
-  if(kind===24||kind===45||seasonal||kind===overheadSteel||kind===solarCollector||cy-h>16||cy+h<.12||w+d<.17)continue
+  if(kind===24||kind===45||seasonal||kind===overheadSteel||kind===solarCollector||cy-h>16||w+d<.17)continue
+  // Retain the soles of broad, low pavers underfoot, but skip grass tufts and grilles.
+  if(cy+h<.12&&!(i>=current.startLandBox&&cy+h>.038&&cy-h<=.04&&4*w*d>=.55))continue
   let a=arr[i+9]
   const solid={x,z,w,d,base:cy-h,top:cy+h,c:cos(a),s:sin(a),kind,n,deck:n===bridgePart}
   if(bud)bud.solid=solid
@@ -167,7 +169,7 @@ function stepLevel(x,z,y,r=.63){
  if(!onCampus(x,z))return null
  let deck=bridgeLevel(x,z,y)
  if(deck<0&&inWater(x,z))return null
- let list=current.walkCells.get(walkKey(x,z)),top=max(0,deck)
+ let list=current.walkCells.get(walkKey(x,z)),top=max(landHeight(x,z),deck)
  if(list){
   for(let o of list){
    if(o.top<=top||o.top-y>.64&&o.kind!==10||o.kind===10&&o.top-y>1.14||o.deck||o.kind===1||o.kind===2||o.kind===56||o.kind===59)continue
@@ -194,7 +196,7 @@ function cameraBlock(x,z,y,r=.24,skip=0){
  return false
 }
 const starts=[
- [0,63.65,0,.133], [0,-94,0,.21], [-86,-6,H,.071], [237,0,-H,.285]
+ [0,63.65,0,.133], [0,-94,0,.21], [-86,-2.62,H,.071], [237,0,-H,.285]
 ]
 function facePlace(p,x,z,y){
  let d=hypot(p.x-x,p.z-z)
@@ -480,7 +482,7 @@ const campusArrivals={
  dHomeB09:[20.735,194.041,2.298,0.504],
  // 阳澄湖
  yGate:[-297.679,8.657,1.997,0.186,0],
- avenue:[-86,-6,1.571,.071],
+ avenue:[-86,-2.62,1.571,.071],
  ylib:[-11.14,-21.184,2.211,0.306],
  yMain:[-279.681,-84.09,1.573,0.361,0],
  metal:[151.953,-210.1,1.483,0.094],
@@ -571,14 +573,14 @@ function streetStart(id=''){
  }
  // 一号停车场的南段靠校内沿河路。晚上从柳树下往东看，转身就能看到两排车。
  if(id==='moatLot'&&uni.night.value>.54){
-  return {x:136.39,z:-124.288,y:0,yaw:1.393,pitch:-.036}
+  return {x:136.39,z:-124.288,y:landHeight(136.39,-124.288),yaw:1.393,pitch:-.036}
  }
  const arrival=campusArrivals[id]
  if(arrival){
   const [x,z,yaw,pitch,y=0]=arrival
   // An edited shore or entrance can invalidate an older viewpoint.
-  const surface=stepLevel(x,z,y)
-  if(surface!=null&&abs(surface-y)<.35&&!cameraBlock(x,z,surface+2.4,.34))return {x,z,y:surface,yaw,pitch}
+  const base=max(y,landHeight(x,z)),surface=stepLevel(x,z,base)
+  if(surface!=null&&abs(surface-base)<.35&&!cameraBlock(x,z,surface+2.4,.34))return {x,z,y:surface,yaw,pitch}
  }
  let from=nav.nodes[p.node],target=clamp(max(p.size*.414,p.h*1.4),27,115)
  function consider(x,z,y,extra){
@@ -725,6 +727,9 @@ function makeWalker(){
  }
  const shadow=new T.Mesh(new T.CircleGeometry(.93,14),new T.MeshBasicMaterial({transparent:true,opacity:.34,color:0x27271a,depthWrite:false}))
  shadow.rotation.x=-H;shadow.layers.set(1)
+ // 保留背包和发梢的轮廓，缩窄肩宽，脚底仍是旋转中心。
+ model.scale.set(.605,.804,.654)
+ shadow.scale.setScalar(.654)
  world.add(model,shadow)
  current.student={model,torso,head,legs,arms,shadow,normal:V(0,1,0),flat:V(0,0,1)}
  return current.student
@@ -737,6 +742,10 @@ function animateStudent(o){
  // Keep shoes on the grade, independently of camera smoothing.
  normal.set(0,1,0)
  let onDeck=bridgeLevel(o.x,o.z,o.y,normal)>=0
+ if(!onDeck){
+  const {x,z}=o,dx=landHeight(x-.48,z)-landHeight(x+.48,z),dz=landHeight(x,z-.48)-landHeight(x,z+.48)
+  if(dx*dx+dz*dz<.247)normal.set(dx,.96,dz).normalize()
+ }
  model.position.set(o.x,(onDeck?o.y:o.alt)+.072*bob,o.z)
  shadow.quaternion.setFromUnitVectors(flat,normal)
  model.rotation.y=-o.facing

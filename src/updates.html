@@ -102,7 +102,7 @@ function button(parent,cls,html,fn){
 for(const [code,label] of Object.entries(schools)){
  const group=items(code)
  if(!group.length)continue
- button($('campuses'),'camp',label+'<span>'+group.length+'</span>',()=>draw(group[0],0)).dataset.code=code
+ button($('campuses'),'camp',label+'<span>'+group.length+'</span>',()=>draw(group[0])).dataset.code=code
 }
 const pad=x=>String(x).padStart(2,'0')
 function campus(code){
@@ -112,7 +112,7 @@ function campus(code){
  $('places').replaceChildren()
  $('pick').replaceChildren()
  for(const [i,r] of group.entries()){
-  const b=button($('places'),'item','<img alt="" width="72" height="45"><span><b>'+r.name+'</b><small>'+r.sub+'</small></span>'+icon('next'),()=>draw(r,0))
+  const b=button($('places'),'item','<img alt="" width="72" height="45"><span><b>'+r.name+'</b><small>'+r.sub+'</small></span>'+icon('next'),()=>draw(r))
   b.querySelector('img').loading='lazy'
   b.querySelector('img').src=r.t
   $('pick').append(new Option(r.name,r.key))
@@ -130,16 +130,16 @@ function cut(n){
 }
 $('slider').oninput=e=>cut(+e.target.value)
 for(const b of $$('.flip button')) b.onclick=()=>cut(+b.dataset.cut)
-$('pick').onchange=e=>draw(group.find(r=>r.key===e.target.value),0)
-function draw(r,j=0){
+$('pick').onchange=e=>draw(group.find(r=>r.key===e.target.value))
+function draw(r,j){
  if(!r)r=all[0]
- if(!r.views[j])j=0
+ if(!r.views[j])j=r.lead
  if(current?.area!==r.area)campus(r.area)
  if(current!==r){
   current=r
   const i=group.indexOf(r)
   $('place').textContent=r.name;$('pick').value=r.key
-  $('note').textContent=r.note;$('tip').lastElementChild.textContent=r.tip
+  $('note').textContent=r.note
   $('index').textContent=pad(i+1)+' / '+pad(group.length)
   $('walk').href='./index.html'+(r.key==='moat'?'?time=20:00':'')+'#'+r.area+'/'+r.id+'/walk'
   const list=$('places'),b=list.children[i]
@@ -152,6 +152,7 @@ function draw(r,j=0){
  }
  scene=j
  const entry=r.views[j]
+ $('tip').lastElementChild.textContent=j<r.lead?r.earlierTip:r.tip
  const interior=!entry.b
  $('photo').classList.toggle('interior',interior)
  $('slider').disabled=interior
@@ -185,7 +186,7 @@ function draw(r,j=0){
   try{history.replaceState(null,'',hash)}catch{location.hash=hash}
  }
 }
-function next(n){const i=all.indexOf(current);draw(all[(i+n+all.length)%all.length],0)}
+function next(n){const i=all.indexOf(current);draw(all[(i+n+all.length)%all.length])}
 for(const dir of ['prev','next'])for(const el of $$('.'+dir))el.onclick=()=>next(dir==='prev'?-1:1)
 function zoom(){
  if(expanded){$('wide').close();return}
@@ -208,5 +209,5 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();draw(current,(scene+(e.key==='ArrowUp'?-1:1)+current.views.length)%current.views.length)}
 })
 function read(){const [id,n]=location.hash.slice(1).split('/');draw(all.find(r=>r.key===id),Number(n)-1)}
-window.addEventListener('hashchange',read);read();cut(43)
+window.addEventListener('hashchange',read);read();cut(current.key==='bridge'?29:43)
 </script></body></html>

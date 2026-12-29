@@ -6,6 +6,20 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 从路面看四个校区
+
+在[东吴桥](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/1)上迎面走来的是背书包的同学。留意他的肩宽和身旁的扶手，切到第三人称也可以比较两个人的身量。下雨时再看一眼握伞的手。
+
+| [天赐庄 · 大草坪](https://avaricezhao.github.io/suda-pixel-map/updates.html#green/1) | [独墅湖 · 水公园](https://avaricezhao.github.io/suda-pixel-map/updates.html#water/6) |
+| --- | --- |
+| ![路沿、树池与长椅](docs/changes/green-r36-see_a.webp) | ![草坡和木桩](docs/changes/water-r36-toe_a.webp) |
+| [阳澄湖 · 湖畔林地](https://avaricezhao.github.io/suda-pixel-map/updates.html#yLake/6) | [未来校区 · 学术会议中心](https://avaricezhao.github.io/suda-pixel-map/updates.html#meeting/4) |
+| ![林间土路](docs/changes/yLake-r36-ruts_a.webp) | ![圆厅前的石板](docs/changes/meeting-r36-walk_a.webp) |
+
+[林荫大道](https://avaricezhao.github.io/suda-pixel-map/updates.html#avenue/4)的过街处压低了路沿，[东区田径场](https://avaricezhao.github.io/suda-pixel-map/updates.html#field/1)的内圈加了排水槽。草地、泥地和铺装都由三维网格构成，行人脚下的高度随坡面变化。地面高差、树池和排水构件按照片和行走尺度估绘，未经实地测量。东区田径场南端沿用较早的航拍轮廓。
+
+行人身量参考校方的[《走在东吴桥上》](https://www.suda.edu.cn/home/scene/201612/8a9ebc36-2205-49b6-a5d1-bf9955aa9e8e.jsp)和[《驻足东吴桥下梨花林》](https://www.suda.edu.cn/home/scene/201805/bff5b5fb-9174-4aeb-b6d3-80c6c659b4fd.jsp)。[校运会影像](https://www.suda.edu.cn/suda_news/sdyw/202610/2182a051-7d80-4ac9-bd71-6ab654dbbed9.html)用于核对跑道与场边关系。
+
 ## 存菊堂和图书馆的窗里
 
 从[存菊堂二楼](https://avaricezhao.github.io/suda-pixel-map/updates.html#cun/1)看过去，红椅之间的过道通向舞台两侧。换到[台口](https://avaricezhao.github.io/suda-pixel-map/updates.html#cun/2)，可以看到挑台下的门厅和两侧木墙里的灯带。隔着一片樱林，情人坡西侧有几级[嵌进草坡的土阶](https://avaricezhao.github.io/suda-pixel-map/updates.html#hill/1)。

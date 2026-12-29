@@ -4,7 +4,8 @@
   "private": true,
   "description": "苏州大学像素地图",
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "test": "node --test tests/landforms.cjs tests/people.cjs"
   },
   "dependencies": {
     "three": "0.172.0"

@@ -77,6 +77,7 @@ function tree(x,z,h=12,t=-1,o={}){
  if(o.strict&&!allows(x,z,r*.56,true))return
  let [u,v]=dot(x,z);if(!part&&inLane(u,v,.41))return
  busy.push([u,v,r*.79]);treeCount++
+ if(!flat&&abs(Y)<.14&&(!o.shape||n))(current.rootstock??=[]).push([u,v,s,h,a,n])
  soft(x,z,s*2,s*2,0,1.09)
  if(n){
   B(x,z,0,s,s,h*.61,a)
@@ -317,20 +318,74 @@ function woodlandMap(){
  tex.needsUpdate=true
  current.woodTexture=uni.tWood.value=tex
 }
+// Keep the planting line and its sequence of random samples. Subdivide
+// the exposed faces into smaller clipped shoots using a local variation.
 function hedge(x,z,u,v,w=2,h=1.75,c=0x6a9e46){
- stroke(x,z,u,v,0,w,h,c,2)
- let n=ceil(hypot(u-x,v-z)/2.76)
- for(let j=0;j<=n;j++)B(lerp(x,u,j/n),lerp(z,v,j/n),h*.53,w*.96,w*.91,h*vary(.45,.83),tint(c,vary(.91,1.14)),2)
+ const length=hypot(u-x,v-z),angle=atan2(z-v,u-x)
+ const tx=cos(angle),tz=-sin(angle),seed=treeSeed(...dot(x,z),92)
+ stroke(x,z,u,v,-.023,w*.77,h*.785,tint(c,.768),2,.11)
+ const n=ceil(length/2.76)
+ for(let j=0;j<=n;j++){
+  let t=n?j/n:0,q=vary(.45,.83),color=tint(c,vary(.91,1.14))
+  B(lerp(x,u,t),lerp(z,v,t),h*.421,w*.771,w*.747,h*q,color,2,0,angle)
+ }
+ const count=max(1,ceil(length/clamp(w*.496,.57,1.16))),step=length/count
+ for(let j=0;j<count;j++){
+  const t=(j+.5)/count,a=lerp(x,u,t),b=lerp(z,v,t)
+  const key=landNoise(seed,j,3),turn=angle+.143*(key-.5)
+  const top=h*(.933+.107*cos(t*7.73)+.14*key)
+  B(a,b,h*.543,step*1.074+.054,w*(.689+.126*key),max(.058,top-.532*h),tint(c,.898+.226*key),2,0,turn)
+  for(let s of duo){
+   const f=landNoise(seed,j,6+s),off=(.327+.048*f)*w*s
+   const m=(f-.5)*step*.41,q=landNoise(seed,j,9+s)
+   B(a+tx*m-tz*off,b+tz*m+tx*off,.044*h,.826*step+.149,w*(.261+.142*q),h*(.629+.428*f),tint(c,.73+.298*q),2,0,turn)
+   if(q>.357&&!mobile)B(a+tx*m-tz*off,b+tz*m+tx*off,h*(.507+.391*f),.376*step+.042,.183*w,.268*h,tint(c,.972+.166*f),2,0,turn)
+  }
+ }
 }
 function bush(x,z,w=3.2,c=0x77aa42){
- B(x,z,0,w*.89,w,.55*w,tint(c,.8),2);B(x,z,w*.41,w*.74,w*.79,w*.37,c,2)
- B(x-.4*w,z+.21*w,0,w*.52,w*.71,w*.54,tint(c,1.09),2);soft(x,z,w,w)
+ const seed=treeSeed(...dot(x,z),31)
+ // The shaded skirt meets the soil. Shorter tufts break the horizontal
+ // silhouette without expanding the plant into a neighbouring footway.
+ B(x-.081*w,z,-.008,.715*w,.709*w,.488*w,tint(c,.719),2)
+ B(x-.037*w,z,.279*w,.648*w,.594*w,.361*w,tint(c,.868),2)
+ B(x-.067*w,z,.542*w,.403*w,.382*w,.231*w,tint(c,1.038),2)
+ const count=mobile||w<1.85?7:10
+ for(let j=0;j<count;j++){
+  let a=TAU*(j+.39*landNoise(seed,j))/count,k=landNoise(seed,j,3),l=landNoise(seed,j,8)
+  const b=x+w*(-.066+cos(a)*(.324+.055*l)),p=z+w*sin(a)*(.315+.072*k)
+  const h=w*(.372+.241*k)
+  B(b,p,.011*w,w*(.24+.136*l),w*(.24+.093*k),h,tint(c,.753+.277*l),2,0,.242*(k-.5))
+  if(j%2===0||w>2.3&&!mobile){
+   B(lerp(b,x,.414),lerp(p,z,.361),h*.681,.286*w,.251*w,w*(.298+.052*l),tint(c,.971+.221*k),2,0,.226*(l-.5))
+  }
+ }
+ soft(x,z,w,w)
 }
 function flowers(x,z,w,d,count=20){
  rect(x,z,w,d,'#6e9d47',0,.7)
  for(let j=0;j<count;j++){
-  let u=x+vary(-.48,.48)*w,v=z+vary(-.48,.48)*d,h=vary(.67,1.36)
-  B(u,v,0,1.15,1.1,h,0x7fa342,2);B(u,v,h,.87,.84,.55,pick([0xff8543,0xff6682,0xfff4d1,0xffd82d]),6)
+  // 沿用原种植点和四次随机抽样，枝叶分叉只取地表噪声。
+  const u=x+vary(-.48,.48)*w,v=z+vary(-.48,.48)*d,h=vary(.67,1.36)
+  const c=pick([0xff8543,0xff6682,0xfff4d1,0xffd82d])
+  const a=TAU*landNoise(round(37*u),round(51*v),j+183),size=.90+.18*sin(a*3)
+  const level=.306+.243*h,core=c===0xffd82d?0xda802e:0xefb249
+  B(u,v,-.018,.416*size,.402*size,level+.018,tint(0x60813c,.94+.13*sin(a)),2,0,a)
+  // 叶尖高低不齐，外瓣搭在叶丛上。花瓣与蕊同用落花材质，入冬只保留低矮叶丛。
+  for(let i=0;i<4;i++){
+   const theta=a+i*H,dx=cos(theta)*size,dz=sin(theta)*size
+   const leaf=level-.071+.051*cos(1.78*a+i*4)
+   B(u+.219*dx,v+.211*dz,.069,.343*size,.248*size,leaf-.069,tint(0x779a47,.966+.156*sin(i+v)),2,0,-theta)
+   B(u+.104*dx,v+.102*dz,level-.021,.146*size,.123*size,.104+.018*cos(theta),tint(c,.965+.08*cos(i+a)),38,0,-theta)
+  }
+  B(u,v,level+.012,.106*size,.109*size,.094,core,38,0,-a)
+  const x1=u+.223*size*cos(a),z1=v+.221*size*sin(a)
+  const low=level-.082+.051*cos(1.78*a)
+  B(x1,z1,low,.132,.141,.083,c,38,0,-a)
+  if(sin(a)>-.25){
+   B(x1+.078,z1-.061,low-.002,.119,.117,.072,tint(c,1.058),38)
+   B(x1+.038,z1-.019,low+.061,.076,.082,.044,core,38)
+  }
  }
  reserve(x,z,w,d)
 }

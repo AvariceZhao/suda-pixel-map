@@ -101,8 +101,10 @@ varying vec3 wp;
 flat out vec2 id;
 varying vec2 st;
 flat out vec2 panelSize;
+varying float roadBlend;
 void main(){
   vec4 p=vec4(position,1.);
+  roadBlend=-tone.z;
   vec3 n=normal;
   panelSize=vec2(1.);
   #ifdef USE_INSTANCING
@@ -127,6 +129,7 @@ varying vec3 wp;
 flat in vec2 id;
 varying vec2 st;
 flat in vec2 panelSize;
+varying float roadBlend;
 uniform sampler2D tShadow;
 uniform float shadowSlope;
 uniform vec3 practiceRoom;
@@ -649,6 +652,53 @@ void main(){
      float fall=1.-smoothstep(12.,68.,distance(wp,cameraPosition));
      c+=(pat*(.043+blade*.058)+.017*(hash(floor(wp.xz*1.55))-.5))*fall;
    }
+// Grade information is interpolated over the land mesh. Move the joints
+   // with the pavement, including the slanted streets on the lake campuses.
+   if(!court&&water<.5&&ice<.999){
+     float range=distance(wp,cameraPosition);
+     float detail=roaming*(1.-smoothstep(19.,74.,range));
+     float filterWidth=max(fwidth(wp.x),fwidth(wp.z));
+     bool turf=val.g>val.r*1.067&&val.g>val.b*1.13;
+     if(turf){
+       // Broad changes in value describe the actual soil slopes. Fine flecks
+       // follow the map pixel scale and fade before the first distant mip.
+       float slope=clamp(.073*n.y+.52*n.x-.57*n.z,-.13,.178);
+       float tuft=hash(floor(wp.xz*5.7));
+       float blade=hash(floor(wp.xz*12.));
+       float cut=smoothstep(.015,.331,wp.y);
+       float dapple=hash(floor(wp.xz*1.14));
+       float clod=(tuft-.5)*.104+(blade-.5)*.1;
+       vec3 grass=c*vec3(.939,.953,.932)*(.843+.088*cut+slope);
+       // Use a muted straw tint only at the dry edges. The winter palette
+       // remains separate from the actual snow cover.
+       grass+=vec3(.029,.02,-.002)*(1.-cut);
+       grass+=vec3(.682,.911,.482)*((.106*dapple-.053)*detail+clod*detail*(1.-smoothstep(.017,.106,filterWidth)));
+       c=mix(c,grass,1.-ice);
+     }else if(roadBlend>.05){
+       float shoulder=smoothstep(.566,1.,roadBlend-1.);
+       vec3 pavement=c;
+       if((val.r>.648&&val.r-val.b>.052&&val.r-val.g>.016)||(val.r>.713&&abs(val.r-val.b)<.139&&roadBlend<.965)){
+         // The pale walkways are made of staggered, slightly worn slabs.
+         vec2 p=wp.xz/vec2(1.681,.883);
+         p.x+=mod(floor(p.y),2.)*.5;
+         vec2 seam=abs(fract(p+.5)-.5)*vec2(1.681,.883);
+         float width=.018+min(.045,filterWidth)*.417;
+         float joint=1.-smoothstep(.002,width,min(seam.x,seam.y));
+         float variation=hash(floor(p))-.5;
+         vec3 stone=c*(val.r-val.b>.134?vec3(.895,.939,1.018):vec3(.964,.969,.991));
+         stone*=.98+.068*variation*detail-.172*joint*detail*(1.-smoothstep(.02,.09,filterWidth));
+         pavement=stone;
+       }else if(val.r<.706&&abs(val.r-val.b)<.148&&val.g<val.r*1.057){
+         // A darker channel collects water against the kerb. The grains
+         // stay in world space so distant lanes do not break into stripes.
+         float fines=(hash(floor(wp.xz*11.85))-.5)*(1.-smoothstep(.012,.104,filterWidth));
+         float dye=.906-.17*shoulder+detail*(.113*fines+.017*(hash(floor(wp.xz*2.3))-.5));
+         pavement=mix(c,vec3(.502,.504,.498),.268)*vec3(.978,.994,1.014)*dye;
+         pavement=mix(pavement,vec3(.226,.243,.254),.31*shoulder*wet);
+       }
+       c=mix(c,pavement,(1.-ice)*smoothstep(.045,.713,roadBlend));
+     }
+   }
    woodSurface(c,st,!court,water);
    if(wet>0.){
      float rem=hash(floor(wp.xz*vec2(.46,1.14)));
@@ -817,6 +867,19 @@ void main(){
  }
  #endif
 
+else if(k==107.){
+   // Sawn granite with actual chamfered edges. High frequencies vanish
+   // when the entire paving stone occupies a few pixels on the map.
+   float w=max(fwidth(wp.x),fwidth(wp.z));
+   float dust=hash(floor(wp.xz*17.9))-.5;
+   float mixin=hash(floor(wp.xz*5.26)+v)-.5;
+   float pore=1.-smoothstep(.017,.09,w);
+   c*=1.+dust*.136*pore+mixin*.044*(1.-smoothstep(.16,.492,w));
+   c*=1.-.181*wet;
+   vec2 uv=vec2(.5)+(wp.xz-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+   woodSurface(c,uv,true,0.);
+   sn=top*.91*ice;
+ }
  else if(k==10.){
    if(quarter>2.5)c*=vec3(1.115,.952,1.045);
    if(ice>0.)c=mix(c,vec3(.82,.91,.955),ice);
@@ -1715,6 +1778,49 @@ void main(){
      tileColor*=1.-min(.703,shadow);
    }
    base=mix(base,tileColor,.832);
+ }
+// Real curb stones, footway slabs, channels, grass blades and exposed earth.
+ // The short chamfers have their own normals. Grain and joints fade as soon
+ // as they become narrower than a pixel.
+ if(k>=100.&&k<=106.){
+   float fw=max(fwidth(wp.x),fwidth(wp.z));
+   float fade=1.-smoothstep(.033,.223,fw);
+   float speck=(hash(floor(wp.xz*13.1))-.5)*(1.-smoothstep(.015,.109,fw));
+   if(k<=103.){
+     float run=st.x+v;
+     float pitch=k==102.?.763:k==103.?2.632:1.479;
+     float cut=abs(fract(run/pitch+.5)-.5)*pitch;
+     float joint=1.-smoothstep(.009,.028+min(fw*.45,.074),cut);
+     float variation=hash(vec2(floor(run/pitch),k))-.5;
+     float shade=.982+.087*variation*fade+.083*speck;
+     if(k==103.)shade*=.84+.18*clamp(st.y*4.,0.,1.);
+     if(k==101.)shade*=.74+.251*smoothstep(.0,.213,wp.y);
+     if(k==102.)shade*=.88+.12*smoothstep(.0,.163,min(st.y,.78-st.y));
+     base*=shade-joint*fade*(k==103.?.088:.218);
+     if(wet>.0)base*=1.-wet*(k==103.?.371:.116);
+   }else if(k==104.||k==106.){
+     if(quarter<.5)base*=vec3(1.032,1.086,.927);
+     else if(quarter<1.5)base*=vec3(.897,1.02,.969);
+     else if(quarter<2.5)base*=vec3(1.15,.941,.796);
+     else base*=vec3(1.229,.965,.829);
+   }else{
+     float speckle=hash(floor(wp.xz*6.8));
+     base*=.955+.13*(speckle-.5)*fade+.10*speck;
+     base*=1.-.237*wet;
+   }
+   if(ice>.0)base=mix(base,vec3(.897,.937,.988)*light,ice*smoothstep(.36,.87,n.y)*.953);
+ }
+if(k==108.){
+   float r=length(st);
+   float pixel=max(fwidth(st.x),fwidth(st.y));
+   float seam=1.-smoothstep(.021,.04+pixel,abs(r-.85));
+   vec2 lattice=vec2(st.x+st.y,st.x-st.y)*5.;
+   vec2 edges=abs(fract(lattice)-.5);
+   float hatch=1.-smoothstep(.051,.147+pixel,min(edges.x,edges.y));
+   float dimples=1.-smoothstep(.044,.061+pixel,length(vec2(abs(st.x)-.558,st.y)));
+   float relief=(.18*hatch-.45*dimples-.113)*(1.-smoothstep(.713,.775,r));
+   base*=1.+(relief-.37*seam)*(1.-smoothstep(.024,.146,pixel))-.269*wet;
+   if(ice>.0)base=mix(base,vec3(.86,.91,.94)*light,ice*.809);
  }
  if(id.x>.5&&preview<.5){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);

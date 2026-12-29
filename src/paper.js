@@ -68,7 +68,9 @@ function island(poly,top=0){
  current.border=poly
  // clockwise contour in map space
  if(poly.reduce((s,[x,z],i)=>{let a=poly[(i+1)%poly.length];return s+x*a[1]-z*a[0]},0)<0)poly=[...poly].reverse()
- face(poly.map(([x,z])=>[x,top,z]),[0,1,0],0xffffff,20)
+ // Keep the underside and the exposed strata. The upper surface is tessellated
+ // once roads, courts, shorelines and foundations have been placed.
+ current.topRing=poly
  for(let i=0;i<poly.length;i++){
   let [x,z]=poly[i],[u,v]=poly[(i+1)%poly.length],d=hypot(x-u,z-v),n=[(v-z)/d,0,(x-u)/d]
   for(let [a,b,c] of [[0,1.45,0xa6c86e],[1.45,3,0xeac391],[3,7.8,0xb87550],[7.8,10,0x895335],[10,12.6,0x734437]]){
@@ -77,12 +79,11 @@ function island(poly,top=0){
  }
 }
 function finishTerrain(){
- let g=new T.BufferGeometry(),f=facets
- for(let [tag,att,num] of [['position',f.p,3],['normal',f.n,3],['tone',f.c,4],['code',f.code,2],['uv',f.uv,2]])g.setAttribute(tag,new T.Float32BufferAttribute(att,num))
- g.setIndex(f.i)
+ const g=terrainBuffers(facets)
+ placeMargins()
  let o=new T.Mesh(g,terrainMat)
- // The level island receives shadows. Exclude its own face from the light's
- // depth pass so neighbouring shadow taps cannot stripe a flat surface.
+ // The continuous ground receives the shadows of the models. Keeping it
+ // out of the depth pass avoids self-shadow streaks at grazing angles.
  o.layers.set(1);world.add(o)
  let tex=new T.CanvasTexture(ground);tex.anisotropy=4
  uni.tLand.value=tex
@@ -183,6 +184,8 @@ function paved(){
  }
 }
 function cross(x,z,w=12,a=0,n=9){
+ if(!current.aprons)current.aprons=[]
+ current.aprons.push([x,z,cos(a),sin(a),w*.5])
  pen.save();pen.translate(x,z);pen.rotate(-a)
  for(let i=0;i<n;i++)rect(0,w*(i-(n-1)/2)/n,5.2,w*.53/n,'#fef4dc')
  pen.restore()
@@ -212,6 +215,7 @@ function buildScene(index){
  ;[tcz,dsh,ych,future][index]()
  current.roads=roads;current.spots=spots;current.by=by;current.hot=hot
  if(typeof garden==='function')garden()
+ if(!flat)buildLandforms()
  cast()
  if(!flat){
   finishTerrain()

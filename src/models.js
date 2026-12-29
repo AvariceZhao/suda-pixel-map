@@ -202,6 +202,7 @@ function stadium(x,z,w,d,a=0,stand=1,trackStyle=''){
  pen.restore()
  at(x,z,a,()=>{
   for(let s of duo)at(0,s*d*.249,0,()=>{
+   if(east)return eastMatchGoal(s)
    for(let u of duo)B(u*w*.057,0,0,.48,.53,3.1,milk)
    B(0,0,3,w*.12,.6,.5,milk);B(0,s*1.41,.07,w*.12,2.8,.26,ivory)
   })
@@ -600,4 +601,32 @@ function wenxingHoop(){
   overheadBar(sin(a)*.236,rimZ+cos(a)*.236,3.170,sin(a+.48)*.132,rimZ+cos(a+.48)*.132,2.710,.019,netCol)
   overheadBar(sin(a)*.226,rimZ+cos(a)*.226,3.170,sin(a-.48)*.122,rimZ+cos(a-.48)*.122,2.710,.019,netCol)
  }
+}
+// The goal on the east field sits on the grass, immediately in front
+// of the blue landing mats. Its open lower frame has no solid floor.
+function eastMatchGoal(sign){
+ const width=6.246,height=2.14,back=1.644,half=width*.5,cream=0xeaece7
+ at(0,0,sign<0?0:PI,()=>{
+  for(let s of duo){
+   B(s*half,0,.012,.137,.144,height,cream,6)
+   B(s*half,-back*.5,.034,.107,back+.094,.095,0xd2d6cf,6)
+   B(s*half,-.438,height-.087,.076,.925,.087,cream,6)
+   overheadBar(s*half,-.887,height-.058,s*half,-back,.089,.072,0xd9dad1)
+   for(let j=0;j<5;j++){
+    let d=(j+.5)*.2,h=height*(1-d),a=.91+d*(back-.91)
+    B(s*half,-a*.5,h-.212,a,.022,.42,0xdcded0,35,-.304,H)
+   }
+   B(s*half,-back,.012,.218,.223,.134,0x909d9a,6)
+  }
+  B(0,0,height-.019,width+.137,.148,.137,cream,6)
+  B(0,-.891,height-.078,width,.074,.062,0xc4c9c1,6)
+  B(0,-back,.044,width,.106,.083,0xc6cac3,6)
+  for(let j=0;j<4;j++){
+   const z=-.91-(j+.5)*(back-.91)/4,y=height*(.75-.25*j)
+   B(0,z,y+.024,width,.025,height*.25,0xd8ded6,35,-.31)
+   if(j!==3)B(0,z-.091,y+.012,width,.019,.02,0xb9c8bf,6)
+  }
+  for(let j=-10;j<=10;j++)B(j*.297,-.45,height-.05,.016,.895,.017,0xcad5c7,6)
+  for(let j=1;j<=2;j++)B(0,-.296*j,height-.058,width,.017,.015,0xc4cec2,6)
+ })
 }

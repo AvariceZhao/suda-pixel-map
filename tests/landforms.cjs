@@ -1,0 +1,141 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { compileFunction } = require('node:vm')
+const three = require('three')
+
+// The app bundles plain scripts in one scope. Supply only the data and maths
+// used by the terrain pass, with a fresh scope and vertex buffer for each test.
+const source = readFileSync(require.resolve('../src/landforms.js'), 'utf8')
+const load = compileFunction(`
+  const {abs,ceil,cos,floor,hypot,max,min,round,sin,sqrt}=Math
+  const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t), DEBUG=false
+  const duo=[-1,1], clamp=(x,lo,hi)=>min(hi,max(lo,x))
+  const boxes=[], facets={p:[],i:[],uv:[],code:[],c:[],n:[]}
+  const ground={width:current.texSize}, pen={getImageData:()=>({data})}
+  ${source}
+  return {facets, gradeField, terrainSkin, groundKeep, landLevel, registerLand, landHeight, formRoadEdges}
+`, ['T', 'site', 'mobile', 'current', 'roads', 'data'])
+
+function near(actual, expected) {
+  assert.ok(Math.abs(actual - expected) < 1e-6, `expected ${expected}, got ${actual}`)
+}
+
+test('walk heights follow both cell diagonals on a scaled grid', () => {
+  const { landLevel } = load(three, 1, false, {})
+  const g = {N:2, p:3, s:2, ox:-3, oz:5, h:[0,0,0, 0,1,0, 0,0,0]}
+  near(landLevel(g, -2.5, 6), .25)
+  near(landLevel(g, -2, 5.5), .25)
+  near(landLevel(g, -.5, 6), .5)
+  near(landLevel(g, .5, 6), .25)
+  near(landLevel(g, -1, 7), 1)
+  near(landLevel(g, -4, 7), 0)
+  near(landLevel(g, -1, 10), 0)
+})
+
+test('only walkable triangles contribute, including across spatial bins', () => {
+  const land = {N:2, p:3, s:5, ox:-4, oz:8, h:Array(9).fill(.1), top:new Map()}
+  const { facets, registerLand, landHeight } = load(three, 1, false, {land})
+  function patch(a, b, c, upsideDown=false) {
+    const first = facets.p.length / 3
+    facets.p.push(-3,a,10, -3,b,18, 5,c,10)
+    facets.i.push(first, first+(upsideDown ? 2 : 1), first+(upsideDown ? 1 : 2))
+  }
+  patch(1.4, 1.4, 1.4) // building emitted before the terrain pass
+  patch(.3, .7, 1.1)
+  patch(.6, .6, .6)
+  patch(1.5, 1.5, 1.5, true)
+  patch(3, 3, 3) // overhead
+  registerLand(3, land)
+  near(landHeight(-2, 11), .6)
+  near(landHeight(1, 12), .8)
+  near(landHeight(1, 14), .9) // on the diagonal edge
+  near(landHeight(2, 14), .1) // in the bounding box, outside the triangle
+})
+
+// A concave island with a diagonal coast and an integral edge exercises both
+// the adaptive interior and clipped rim, including cuts through grid points.
+const topRing = [[-29.25,64.375], [26.5,62.5], [26.5,96.25],
+                 [15.25,96.25], [15.25,116.125], [-28,116.125], [-28,80]]
+const area = topRing.reduce((sum, [x,z], i) => {
+  const [a,b] = topRing[(i+1)%topRing.length]
+  return sum + (x*b-z*a)/2
+}, 0)
+
+function island(site, mobile, roadWidth=8) {
+  const size = site === 0 ? 1024 : 512
+  const current = {cx:0, cz:90, texSize:size, topRing, keptLand:[],
+    courts:[[-14,74,0,3,2]], footings:[[9,107,4,4]], aprons:[[0,90,1,0,roadWidth/2]]}
+  const data = new Uint8ClampedArray(size*size*4)
+  for (let z=60; z<=120; z++) for (let x=-32; x<=32; x++) {
+    const asphalt = Math.abs(z-90)<=roadWidth/2
+    const water = Math.abs(x-14)<=3 && Math.abs(z-74)<=3
+    const color = asphalt ? [122,122,122] : water ? [45,143,185] : [98,152,62]
+    data.set(color, 4*(x+size/2+(z-90+size/2)*size))
+  }
+  const roads = [{type:1, w:roadWidth, ps:[[-23,90],[23,90]]}]
+  const api = load(three, site, mobile, current, roads, data)
+  api.groundKeep(-14, 106, 12, 3, Math.PI/4)
+  const g = api.gradeField({})
+  api.terrainSkin(g)
+  g.top = new Map()
+  current.land = g
+  return {...api, g}
+}
+
+test('kerbs meet the grade at both ends of a zebra crossing', () => {
+  const {g, facets, formRoadEdges, registerLand, landHeight} = island(1, false, 4)
+  const first = facets.i.length
+  formRoadEdges(g)
+  registerLand(first, g)
+  for (const z of [90-2.2, 90+2.2]) {
+    assert.ok(landHeight(-10,z) > .12 && landHeight(10,z) > .12, 'raised kerbs')
+    assert.ok(landHeight(0,z) < .04, 'flush crossing')
+  }
+})
+
+const campuses = ['tcz','dsh','ych','wl']
+for (const [site, campus] of campuses.entries()) for (const mobile of [false, true]) {
+  test(`${campus} — preserve grade, locked heights and clipped mesh (${mobile ? 'mobile' : 'desktop'})`, () => {
+    const {g, facets, landLevel} = island(site, mobile)
+    const at = (x,z) => landLevel(g,x,z)
+    // Court, foundation, water and a rotated hand-modelled reserve.
+    for (const [x,z] of [[-14,74],[9,107],[14,74],[-11,103]]) {
+      assert.ok(g.lock[g.cell(x,z)], `missing height lock at ${x},${z}`)
+      near(at(x,z), 0)
+    }
+    near(at(21,105), 0) // outside the concave shore
+    assert.ok(at(-11,109) > 0, 'grass outside the rotated reserve should rise')
+    assert.ok(at(0,74) > .1, 'the lawn should have relief')
+    assert.ok(at(0,90) > Math.max(at(0,87), at(0,93)) + .02, 'road should drain to both sides')
+    g.lock.forEach((locked, i) => { if (locked) near(g.h[i],0) })
+
+    const {p,i,n} = facets
+    assert.ok(g.stats.rim > 0 && g.stats.rim*3 < i.length)
+    assert.equal(n.length, p.length)
+    assert.ok(n.some((v,k) => k%3 !== 1 && Math.abs(v) > .01), 'slope normals should tilt')
+    for (let k=0; k<n.length; k+=3) {
+      assert.ok(n[k+1] > 0)
+      near(Math.hypot(n[k], n[k+1], n[k+2]), 1)
+    }
+    let projected = 0
+    const edges = new Map()
+    for (let k=0; k<i.length; k+=3) {
+      const a=3*i[k], b=3*i[k+1], c=3*i[k+2]
+      const twice = (p[b+2]-p[a+2])*(p[c]-p[a]) - (p[b]-p[a])*(p[c+2]-p[a+2])
+      assert.ok(twice > 0, `degenerate or reversed face ${k/3}`)
+      projected += twice/2
+      const centroid = axis => (p[a+axis]+p[b+axis]+p[c+axis])/3
+      near(at(centroid(0),centroid(2)), centroid(1))
+      // Every edge away from the flat, clipped shoreline is shared by two
+      // faces. A T-junction can preserve total area while opening a crack.
+      for (const [u,v] of [[a,b],[b,c],[c,a]]) {
+        if (!p[u+1] && !p[v+1]) continue
+        const key = Math.min(u,v)*p.length + Math.max(u,v)
+        edges.set(key, (edges.get(key)||0)+1)
+      }
+    }
+    for (const count of edges.values()) assert.equal(count, 2, 'unpaired interior edge')
+    near(projected, area)
+  })
+}

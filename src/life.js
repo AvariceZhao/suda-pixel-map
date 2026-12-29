@@ -112,22 +112,143 @@ function pixelCar(isBus){
   if(isBus)for(let i=-3;i<=3;i++)B(s*(w*.5-.1),i*1.71,1.87,.31,.24,1.87,ivory)
  }
 }
-function passenger(mode){
- let skin=pick([0xffcea0,0xdfab7c,0xf3ba88]),coat=pick([0xffb222,0xd35449,0x478bb4,0x24686b,0xe6f1d5,0x8d76ac,0xef8d62])
- B(0,0,.83,1.14,.86,1.13,coat)
- B(0,0,1.96,1.02,.93,.91,skin)
- B(0,-.06,2.63,1.16,1.14,.52,0x453531)
- B(0,-.48,2.12,1.12,.29,.67,0x463438)
- B(0,-.55,1.06,.81,.42,.84,pick([0xb76a43,0x404163,0xc77157]))
+// 东吴桥的上扶手高 1.726。按桥上行人的照片把它放在腰与胸口之间。
+// 各部件以脚底为原点，面朝局部 +Z，转身时连同背包、雨伞一起旋转。
+function passenger(){
+ const skin=pick([0xffcea0,0xefbb91,0xf3ba88]),coat=pick([0xffb222,0xd35449,0x478bb4,0x24686b,0xe6f1d5,0x8d76ac,0xef8d62])
+ const pack=pick([0xb76a43,0x404163,0xc77157]),i=actors.length
+ const dark=tint(coat,.71),hair=[0x332826,0x523936,0x2f292d,0x302c2a,0x463331][i%5]
+ const pants=[0x38485b,0x344f61,0x45403f,0x2d414e][i%4],shoe=i%3?0xf0e9d7:0x424b51
+ const size=[1.012,.973,.997,1.029,.953,1.004,.989][i%7]
+ const joints=[]
+ // 保存关节控制的实例范围，衣着细节可以独立增减。雨伞整组随天气开合。
+ function group(part,side,draw){
+  const start=boxes.length
+  draw()
+  joints.push({part,side,start,end:boxes.length})
+ }
+ group('body',0,()=>{
+  B(0,0,.894,.515,.376,.788,coat)
+  B(0,0,.922,.529,.387,.086,dark)
+  B(0,-.008,1.589,.557,.372,.149,coat)
+  B(0,.013,1.729,.243,.257,.132,skin)
+  B(0,.013,1.682,.345,.337,.094,dark)
+  // 侧缝、书包背带与翻盖。
+  for(let s of duo){
+   B(.185*s,.196,1.217,.064,.032,.509,tint(pack,.73))
+   B(.185*s,-.003,1.687,.068,.426,.062,tint(pack,.73))
+  }
+  B(0,-.253,1.012,.479,.217,.624,pack)
+  B(0,-.314,1.416,.495,.148,.19,tint(pack,1.17))
+  B(0,-.391,1.373,.073,.046,.107,0xf3c376)
+  B(0,-.365,1.079,.357,.072,.175,tint(pack,.88))
+  B(0,.205,1.124,.027,.023,.521,ivory)
+  // 留出面部和额发的进深，便于在桥上分辨迎面和背向的人。
+  B(0,.032,1.837,.547,.48,.488,skin)
+  B(0,-.006,2.229,.611,.578,.202,hair)
+  B(-.021,-.031,2.421,.489,.485,.08,hair)
+  B(.073,-.111,2.492,.251,.212,.042,tint(hair,1.128))
+  B(0,-.213,i%3?1.929:1.791,.589,.198,i%3?.351:.53,hair)
+  B(i%2?.126:-.126,.269,2.142,.318,.066,.147,hair)
+  B(i%2?-.171:.171,.271,2.194,.207,.079,.085,hair)
+  if(i%3===0){
+   B(.055,-.328,2.064,.21,.183,.208,dark)
+   B(.054,-.378,1.642,.228,.18,.472,hair)
+  }
+  for(let s of duo){
+   B(.279*s,.021,2.079,.057,.386,.237,hair)
+   B(.279*s,.011,1.991,.045,.133,.117,skin)
+   B(.129*s,.277,1.997,.063,.027,.102,0x302722)
+  }
+ })
  for(let s of duo){
-  B(s*.65,.07,1,.34,.44,.79,coat)
-  B(s*.65,.12,.85,.32,.42,.34,skin)
+  group('arm',s,()=>{
+   B(s*.344,0,1.279,.177,.279,.429,coat)
+   B(s*.344,0,1.139,.162,.224,.164,dark)
+   B(s*.341,.027,1.011,.142,.174,.17,skin)
+  })
+  group('leg',s,()=>{
+   B(s*.133,0,.115,.216,.25,.852,pants)
+   B(s*.133,0,.148,.226,.254,.086,tint(pants,1.21))
+  })
+  group('shoe',s,()=>{
+   B(s*.133,.038,0,.233,.342,.054,0x493934)
+   B(s*.133,.045,.048,.229,.316,.111,shoe)
+   B(s*.133,.179,.055,.207,.099,.077,ivory)
+  })
  }
- B(-.285,0,0,.42,.49,.91,0x32495e);B(.285,0,0,.42,.49,.91,0x32495e)
- if(mode==='walk'){
-  B(.71,.36,1.23,.14,.16,2.68,ink);B(0,0,3.64,3.52,3.6,.35,coat)
-  B(0,0,3.98,2.63,2.51,.32,coat);B(0,0,4.28,1.81,1.73,.21,ivory)
+ group('umbrella',1,()=>{
+  const canopy=i%3?coat:0x448b94
+  B(.344,.463,1.134,.043,.046,1.953,0x625655)
+  B(.344,.464,1.109,.069,.07,.215,0x8a5b43)
+  // 伞面从握把向内偏，覆盖两肩，正前方留出视野。
+  B(.127,.138,2.736,2.092,1.391,.107,canopy)
+  B(.127,.138,2.737,1.451,2.091,.108,canopy)
+  B(.127,.138,2.841,1.603,1.592,.139,tint(canopy,1.11))
+  B(.127,.138,2.973,1.055,1.048,.104,tint(canopy,1.19))
+  B(.13,.154,3.065,.171,.177,.108,dark)
+ })
+ return {joints,size}
+}
+
+// One stance foot and one swinging foot. Swing arms counter to the legs.
+// The sole stays level as the trouser leg pivots about the hip.
+function walkPassenger(o,t,u,w,h,c,b){
+ const {joints,size}=o.rig,arr=dynamicBoxes,rain=skyType===2
+ const phase=(t*o.speed+o.offset*2*o.length)*3.54/size
+ const swing=sin(phase),lift=cos(phase),bob=-.092*swing*swing
+ for(const {part,side,start,end} of joints){
+  const step=side*.391*swing,rise=.127*max(0,side*lift)**2
+  let y0=0,y1=bob,z1=0,C=1,S=0,stretch=1
+  if(part==='arm'){
+   y0=1.64
+   S=rain&&side===1?-.843:.39*swing*side-.07
+   C=sqrt(1-S*S)
+  }else if(part==='shoe'){
+   y1=rise;z1=step
+  }else if(part==='leg'){
+   y0=.942
+   const dy=.827+bob-rise,len=sqrt(dy*dy+step*step)
+   C=dy/len;S=-step/len;stretch=len/.827
+  }else if(part==='umbrella'&&!rain)y1=-24
+  for(let j=start;j<end;j+=11){
+   const x=size*arr[j],z=arr[j+1],y=stretch*(arr[j+2]-y0)
+   const sx=size*arr[j+3],sz=size*arr[j+4],sy=size*arr[j+5]*stretch
+   const p=size*(C*z+S*y+z1),q=size*(C*y-S*z+y0+y1)
+   mat4.set(sx*c,sy*b*S,sz*b*C,u+c*x+b*p,
+            0,sy*C,-sz*S,h+q,
+            -sx*b,sy*c*S,sz*c*C,w-b*x+c*p,0,0,0,1)
+   moving.setMatrixAt(j/11,mat4)
+  }
  }
+}
+
+
+// A separate translucent batch follows the local plane of the deck or pavement.
+function makeFootprints(){
+ const count=actors.filter(o=>o.type==='walk').length
+ if(!count)return
+ const mat=new T.MeshBasicMaterial({color:0x20201e,opacity:.256,transparent:true,depthWrite:false})
+ const shade=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-H),mat,count)
+ shade.layers.set(1);shade.frustumCulled=false
+ world.add(shade);current.footprints=shade
+}
+function footprint(o,x,z,y,c,s){
+ const stamp=current.footprints
+ if(!stamp||y<0||o.st/11>=moving.count)return
+ // Skip subpixel forms at the far end of the campus.
+ if(walkState&&(x-walkState.x)**2+(z-walkState.z)**2>12544)return
+ const dx=landHeight(x+.34,z)-landHeight(x-.34,z)
+ const dz=landHeight(x,z+.34)-landHeight(x,z-.34)
+ let along=(dx*s+dz*c)/.68,side=(dx*c-dz*s)/.68
+ if(o.path.length>2){
+  // On the sloping bridge use the span's incline, not the lawn below.
+  const left=bridgeLevel(x-.34*s,z-.34*c,y),right=bridgeLevel(x+.34*s,z+.34*c,y)
+  if(min(left,right)>=0){along=(right-left)/.68;side=0}
+ }
+ const a=o.rig.size*.309,b=o.rig.size*.441
+ mat4.set(c*a,0,s*b,x, a*side,1,b*along,y+.043, -s*a,0,c*b,z, 0,0,0,1)
+ stamp.setMatrixAt(stamp.count++,mat4)
 }
 function punt(){
  B(0,0,.12,5.6,17.6,1.11,wood)
@@ -150,12 +271,12 @@ function swan(duck=false){
 }
 function actor(type,path,speed,fn,offset=ran(),lane=0){
  let length=0,st=boxes.length,segments=[]
- fn()
+ const rig=fn()
  for(let i=1;i<path.length;i++){
   let [x,z,y=0]=path[i-1],[u,v,h=0]=path[i],d=hypot(x-u,z-v)
   segments.push({x,z,y,u,v,h,d,a:atan2(u-x,v-z),start:length});length+=d
  }
- actors.push({type,path,st,end:boxes.length,length,segments,speed,offset,lane})
+ actors.push({type,path,rig,st,end:boxes.length,length,segments,speed,offset,lane})
 }
 function setupLife(){
  if(!site)fangtaGuests()
@@ -174,23 +295,36 @@ function setupLife(){
  })
  let buses=[
   [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,165]],[...moatRoad,[271.6,-63.416],[270.957,-46.917],[269.19,-8.541],[268.548,9.257],[267.649,26.189],[266.542,32.907],[263.214,40.88],[258.221,49.973],[256.386,56.735],[255.439,64.961],[253.432,98],[251.919,125],[250.475,151],[249.094,175.9]]],
-  [[[-362,106],[376,-25.3]],[[-353,-307],[330,-307]],[[348,-280],[348,-35]]],
-  [[[-252,-5],[-117,-5]],[[219,223],[290,218],[299,166],[299,-45]],[[180,228],[66,241],[-240,245]]],
+  [[[-362,106.798],[376,-25.304]],[[-353,-307],[83,-307],[129,-318.25],[212,-318.25],[253,-307],[330,-307]],[[347.6,-280],[347.6,-35]]],
+  [[[-252,-6],[-149,-6]],[[219,226.582],[294,218],[299,161],[298.046,-45]],[[180,231.345],[93,241.3],[14,244.304],[-65,244.431],[-165,244.847]]],
   [[[289,-215],[289,296]],[[-254,-152],[-109,-152],[24,-148]],[[126,-102],[126,142]]]
  ][site]
- for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,1.97)
+ for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,site===1&&ps===buses[0]?3.65:1.97)
  if(!site)actor('boat',[[181.4,-538],[183.6,-462],[186.6,-332],[184.3,-212],[178.8,-96],[175.2,-13],[170.5,58],[168,132],[164,172]],6.15,punt,.329)
  if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
  let swans=[[[108,6],[110,55]],[[166,-172],[173,-118]],[[115,-44],[131,20]],[[-93,-323.349],[-43,-325.651]]][site]
  for(let j=0;j<4;j++)actor('duck',swans,1.32,()=>swan(j>0),.31-j*.039,j%2===1?-1.38:1.43)
  let good=roads.filter(o=>!o.deck&&o.type<2&&o.ps.length===2&&hypot(o.ps[0][0]-o.ps[1][0],o.ps[0][1]-o.ps[1][1])>53)
  for(let i=0;i<min(good.length*2,54);i++){
-  let r=good[i%good.length]
-  actor('walk',r.ps,vary(1.74,3.52),()=>passenger('walk'),ran(),max(1,r.w/2-1))
+  const r=good[i%good.length],[[x,z]]=r.ps
+  // New tree wells, bicycle bays and verges narrow some of the old painted shoulders.
+  let lane=max(1,r.w/2-1)
+  if(site===0){
+   if(z===-110||x===108)lane=1.35
+   if(x===45||z===156)lane=.8
+  }else if(site===1){
+   if(x===0&&z===-329)continue
+   lane=x< -300?.8:min(lane,1.35)
+  }else if(site===2){
+   if(z===200||z===229.42)continue
+   if(x===-329)lane=.8
+   if(x===-185||x===-54)lane=1.35
+  }else if(x===273)continue
+  actor('walk',r.ps,vary(1.74,3.52),passenger,ran(),lane)
  }
  if(!site){
   let fly=roads.filter(r=>r.deck&&!r.stairs).map(r=>r.ps.map(([x,z],i)=>[x,z,r.deck[i]]))
-  for(let k=0;k<5;k++)actor('walk',[[92,102,.04],...fly[0],...fly[1].slice(1),[394.6,45.454,.04]],2.76,()=>passenger('walk'),k*.196,.92)
+  for(let k=0;k<5;k++)actor('walk',[[92,102,.04],...fly[0],...fly[1].slice(1),[394.6,45.454,.04]],2.76,passenger,k*.196,.92)
  }
  dynamicBoxes=boxes
  moving=blocksMesh(boxes);moving.layers.set(1);world.add(moving);boxes=original
@@ -207,36 +341,42 @@ function setupLife(){
   dialBatch=blocksMesh(arr);dialBatch.layers.set(1);world.add(dialBatch)
  }
  if(current.practicePoint)setupPractice()
+ makeFootprints()
  lamplights();life(0)
 }
 function life(t){
  if(!moving||flat)return
  if(current.meals)diningHours()
  if(current.practice)practiceUpdate(t)
- const arr=dynamicBoxes
+ const arr=dynamicBoxes,marks=current.footprints
+ if(marks)marks.count=0
  for(let o of actors){
   let phase=o.offset+t*o.speed/(o.length*2);phase%=1
   let s=phase<.5?1:-1,d=(s>0?phase:1-phase)*o.length*2
   let seg=o.segments.find(v=>d<=v.start+v.d)||o.segments[o.segments.length-1],f=clamp((d-seg.start)/seg.d,0,1)
   let a=seg.a+(s<0?PI:0),c=cos(a),b=sin(a),u=lerp(seg.x,seg.u,f)-c*o.lane,w=lerp(seg.z,seg.v,f)+b*o.lane,h=lerp(seg.y,seg.h,f)
   let walk=o.type==='walk',flag=o.type==='flag'
+  if((walk||o.type==='car')&&h<.42)h=max(h,landHeight(u,w))
   if(!site&&o.type==='boat'){
    if(moving.count>o.st/11)uni.moatSkiff.value.set(u,w,b,c)
    else uni.moatSkiff.value.set(-999,-999,0,1)
   }
-  if(walk)h+=abs(sin(t*o.speed*2.78+d*.002))*.138
   if(flag){a=-.472+.172*sin(t*.519+u*.004);c=cos(a);b=sin(a)}
   if(walkState&&!flag&&hypot(u-walkState.x,w-walkState.z)<(walk?1.55:7.14)&&abs(h-walkState.y)<3)h-=25
+  if(walk){
+   walkPassenger(o,t,u,w,h,c,b)
+   footprint(o,u,w,h,c,b)
+   continue
+  }
   for(let j=o.st;j<o.end;j+=11){
-   let i=(j-o.st)/11,x=arr[j],z=arr[j+1],y=arr[j+2],sx=arr[j+3],sz=arr[j+4],sy=arr[j+5]
-   if(walk&&i>=12&&skyType!==2){sx=sz=sy=.0001;y=-1}
-   if(walk&&(i===10||i===11))z+=(i===10?.35:-.35)*sin(t*o.speed*3.44)
+   let x=arr[j],z=arr[j+1],y=arr[j+2],sx=arr[j+3],sz=arr[j+4],sy=arr[j+5]
    if(flag){let amp=min(1,-x*.227);z+=.26*sin(t*3.4+x*1.484)*amp;y+=.114*sin(t*3.12+x*1.221)*amp}
    let r=arr[j+9]+a,cs=cos(r),sn=sin(r)
    mat4.set(sx*cs,0,sz*sn,u+c*x+b*z, 0,sy,0,h+y, -sx*sn,0,sz*cs,w-b*x+c*z, 0,0,0,1)
    moving.setMatrixAt(j/11,mat4)
   }
  }
+ if(marks)marks.instanceMatrix.needsUpdate=true
  moving.instanceMatrix.needsUpdate=true
 }
 

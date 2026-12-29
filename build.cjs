@@ -65,7 +65,7 @@ for(const item of gallery){
 const atlasPage=read('src/atlas.html').replace('{{atlas.json}}',()=>JSON.stringify(atlas).replaceAll('<','\\u003c'))
 const comparisonPage=read('src/compare.html').replace('{{comparisons.json}}',()=>JSON.stringify(gallery).replaceAll('<','\\u003c'))
 const modules = [
-  'engine','paper','models','heritage','forest','campus','facade','old-town','tcz-services','tcz-north','lakeside','yangcheng','wujiang',
+  'engine','paper','landforms','tcz-ground','dsh-ground','ych-ground','future-ground','models','heritage','forest','campus','facade','old-town','tcz-services','tcz-north','lakeside','yangcheng','wujiang',
   'tcz','dsh','ych','future','climate','life',
   'itinerary','view','icons','interface','panels','walk-world','walk','fallback','startup'
 ]
@@ -90,9 +90,11 @@ function asset(url){
   }
   return url+'?v='+fingerprints.get(url)
 }
-const highlights=recent.map(({key,sub,tip,views})=>{
+const highlights=recent.map(({key,sub,tip,views,lead=1,earlierTip})=>{
   const r=topics.get(key)
   if(!r||shown.has(key)||!sub||!tip||!views?.length)throw Error('Invalid update: '+key)
+  // Earlier comparisons keep their one-based URL. A new visit can start at a later pair.
+  if(!Number.isInteger(lead)||!views[lead-1]||lead>1&&!earlierTip)throw Error('Missing featured viewpoint for '+key)
   shown.add(key)
   const file=mode=>asset('./atlas/'+key+'_'+mode+'.webp')
   const [area,id]=r.path.split('/')
@@ -112,7 +114,7 @@ const highlights=recent.map(({key,sub,tip,views})=>{
     if(!pair || pair[0]!==title)throw Error('Stale street view: '+key+' '+title)
     return {title,anchor:'/street'+(street===1?'':'/'+street),b:file(pair[1]),a:file(pair[2])}
   })
-  return {key,id,area,t:file('t'),name:r.name,note:r.note,sub,tip,views:frames}
+  return {key,id,area,t:file('t'),name:r.name,note:r.note,sub,tip,lead:lead-1,earlierTip,views:frames}
 })
 const updatesPage=read('src/updates.html')
   .replace('{{updates.json}}',()=>JSON.stringify(highlights).replaceAll('<','\\u003c'))

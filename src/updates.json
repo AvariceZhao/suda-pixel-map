@@ -1,5 +1,1013 @@
 [
   {
+    "key": "bridge",
+    "sub": "东吴桥上的行人",
+    "tip": "留意上扶手与行人肩膀的高度差。雨天撑伞的是同一位学生，书包、四肢和投在桥面上的影子会随步子一起动。",
+    "views": [
+      {
+        "title": "迎面走来",
+        "image": "bridge-r36-sun"
+      },
+      {
+        "title": "第三人称过桥",
+        "image": "bridge-r36-pair"
+      },
+      {
+        "title": "雨中撑伞",
+        "image": "bridge-r36-shower"
+      },
+      {
+        "title": "背影与步幅",
+        "image": "bridge-r36-back"
+      },
+      {
+        "title": "桥灯亮起",
+        "image": "bridge-r36-lamps"
+      }
+    ]
+  },
+  {
+    "key": "green",
+    "sub": "树池旁抬起的路缘",
+    "tip": "顺着石沿看长椅脚下的小平台。到了横穿草坪的路口，路缘在两侧逐步降低，草面略高于石板。",
+    "views": [
+      {
+        "title": "夏日树荫",
+        "image": "green-r36-see"
+      },
+      {
+        "title": "草坪入口",
+        "image": "green-r36-door"
+      },
+      {
+        "title": "冬日树根",
+        "image": "green-r36-checks2"
+      },
+      {
+        "title": "从上方看路缘",
+        "image": "green-r36-print"
+      }
+    ]
+  },
+  {
+    "key": "arch",
+    "sub": "梧桐下的路面",
+    "tip": "沿中线看两边的树池。落叶停在路面，雨天能看清靠边的排水口、井盖和石沿。",
+    "views": [
+      {
+        "title": "梧桐与落叶",
+        "image": "arch-r36-avenue"
+      },
+      {
+        "title": "雨后路面",
+        "image": "arch-r36-wet"
+      }
+    ]
+  },
+  {
+    "key": "clock",
+    "sub": "钟楼前的铺石",
+    "tip": "深色收边将石板分成几列。沿边走到拐角，能看到石阶、树池和路面的高度差。",
+    "views": [
+      {
+        "title": "广场转角",
+        "image": "clock-r36-corner"
+      },
+      {
+        "title": "石板与台阶",
+        "image": "clock-r36-tiles"
+      }
+    ]
+  },
+  {
+    "key": "field",
+    "sub": "跑道内沿和球门",
+    "tip": "沿弯道看排水槽，再走到球门后面看立柱、横梁与斜拉的球网。南端轮廓按较早的航拍估绘。",
+    "views": [
+      {
+        "title": "球门和看台",
+        "image": "field-r36-goal"
+      },
+      {
+        "title": "弯道排水槽",
+        "image": "field-r36-slots"
+      },
+      {
+        "title": "田径场全景",
+        "image": "field-r36-b"
+      }
+    ]
+  },
+  {
+    "key": "moat",
+    "sub": "沿水岸转折的石板",
+    "tip": "沿栏杆向前看，步道在转弯处分成几块斜边石板，两道窄压边顺着河湾延伸。",
+    "lead": 13,
+    "earlierTip": "点「从这里步行」在晚上八点到河边。面向窗灯沿岸走，倒影会随角度收拢或散开。往南能走到慎明亭，往北可以穿过东吴廊。",
+    "views": [
+      {
+        "title": "临水窗灯",
+        "street": 1
+      },
+      {
+        "title": "柳树与围栏",
+        "street": 2
+      },
+      {
+        "title": "东吴桥上",
+        "street": 3
+      },
+      {
+        "title": "雨中看灯",
+        "street": 4
+      },
+      {
+        "title": "白天的水面",
+        "street": 5
+      },
+      {
+        "title": "两岸夜色",
+        "image": "moat-r31m-quays_b"
+      },
+      {
+        "title": "四处水榭",
+        "image": "moat-r31m-shops_air"
+      },
+      {
+        "title": "东吴廊",
+        "image": "moat-r31m-gallery_b"
+      },
+      {
+        "title": "穿过连廊",
+        "street": 6
+      },
+      {
+        "title": "慎明亭",
+        "image": "moat-r31m-gazebo_b"
+      },
+      {
+        "title": "亭内木雕与匾联",
+        "street": 7
+      },
+      {
+        "title": "东岸民居",
+        "image": "moat-r31m-home_b"
+      },
+      {
+        "title": "河边步道",
+        "image": "moat-r36-rail"
+      }
+    ]
+  },
+  {
+    "key": "moatLot",
+    "sub": "停车位和河岸之间",
+    "tip": "停车场靠河一侧有窄长的绿篱。走到树下，可以看到停车位与沿河小路之间的高差。",
+    "lead": 8,
+    "earlierTip": "从入口顺着车位往南走，围墙外是临水步道。靠校内小河的小路通往一扇白墙花瓶门。夜里从这里进入步行，起点在停车场南段的柳树下。",
+    "views": [
+      {
+        "title": "车道与步道",
+        "image": "moatLot-r31m-parking_b"
+      },
+      {
+        "title": "北口车位",
+        "street": 1
+      },
+      {
+        "title": "校内沿河路",
+        "street": 2
+      },
+      {
+        "title": "两排停车位",
+        "street": 3
+      },
+      {
+        "title": "白墙花瓶门",
+        "street": 4
+      },
+      {
+        "title": "石板小路",
+        "street": 5
+      },
+      {
+        "title": "停车场南端",
+        "image": "moatLot-r31m-parking_air"
+      },
+      {
+        "title": "柳荫下的路肩",
+        "image": "moatLot-r36-side"
+      }
+    ]
+  },
+  {
+    "key": "fangta",
+    "sub": "食堂门口的坡道和排水口",
+    "tip": "主入口前压低一段路沿。侧门外的石板过渡到窄水槽，靠墙的地坪比路面高一些。",
+    "views": [
+      {
+        "title": "正门前的路沿",
+        "image": "fangta-r36-stairs"
+      },
+      {
+        "title": "侧门平台",
+        "image": "fangta-r36-south"
+      }
+    ]
+  },
+  {
+    "key": "pagoda",
+    "sub": "白墙下的小路",
+    "tip": "从墙根的窄路向里看，草坡、树下的泥地和石脚线逐渐收拢，转角处露出另一侧球场。",
+    "views": [
+      {
+        "title": "沿墙的小路",
+        "image": "pagoda-r36-wall"
+      },
+      {
+        "title": "转角的绿篱",
+        "image": "pagoda-r36-grass"
+      }
+    ]
+  },
+  {
+    "key": "north",
+    "sub": "北门的树池和花坛",
+    "tip": "走到两列花坛中间看石边，再绕到树下，从侧面看红叶灌木和草坡的高低。",
+    "views": [
+      {
+        "title": "门前花坛",
+        "image": "north-r36-court"
+      },
+      {
+        "title": "侧面草坡",
+        "image": "north-r36-planting"
+      }
+    ]
+  },
+  {
+    "key": "lotus",
+    "sub": "荷花塘边的石径",
+    "tip": "岸边的窄道逐块铺到水边，两侧草地向低处缓落，树干周围露出一圈土。",
+    "views": [
+      {
+        "title": "临水石径",
+        "image": "lotus-r36-pier"
+      },
+      {
+        "title": "树下草坡",
+        "image": "lotus-r36-sward"
+      }
+    ]
+  },
+  {
+    "key": "lingPlaza",
+    "sub": "广场的两侧",
+    "tip": "从中轴看两侧种植带和花池坐凳，再到水景旁看石材压边和路侧的细沟。",
+    "views": [
+      {
+        "title": "中轴花池",
+        "image": "lingPlaza-r36-pair"
+      },
+      {
+        "title": "水景与排水沟",
+        "image": "lingPlaza-r36-drain"
+      }
+    ]
+  },
+  {
+    "key": "gong",
+    "sub": "工科楼外的绿篱",
+    "tip": "红砖楼外，树池沿人行道排开。绿篱跟着路边的小高差分节。",
+    "views": [
+      {
+        "title": "行道树和草坡",
+        "image": "gong-r36-edge"
+      }
+    ]
+  },
+  {
+    "key": "zhix",
+    "sub": "知行楼外的人行道",
+    "tip": "从秋天的树荫里看路沿，树池边的窄铺地一直延伸到前方的门廊。",
+    "views": [
+      {
+        "title": "树池与落叶",
+        "image": "zhix-r36-lane"
+      }
+    ]
+  },
+  {
+    "key": "yiwen",
+    "sub": "水边露出的泥岸",
+    "tip": "水面上方是向池边倾斜的土坡。转过身可以看见石座周围的矮篱和铺地。",
+    "views": [
+      {
+        "title": "水岸草坡",
+        "image": "yiwen-r36-water"
+      },
+      {
+        "title": "石座四周",
+        "image": "yiwen-r36-statue"
+      }
+    ]
+  },
+  {
+    "key": "dGreen",
+    "sub": "草坪把小径夹在中间",
+    "tip": "沿旗杆前的直路看过去，草坡从两边抬起。走到转角能看到石板边的窄沟。",
+    "lead": 6,
+    "earlierTip": "沿东西向的小路走到草坪中央的双圈铺地。朝北是旗台，隔着枫香路能看见炳麟图书馆。往南走过半圆坪，就是恩玲艺术中心。",
+    "views": [
+      {
+        "title": "旗台与枫香路",
+        "street": 2
+      },
+      {
+        "title": "中央双圈拼石",
+        "street": 3
+      },
+      {
+        "title": "南端半圆坪",
+        "street": 4
+      },
+      {
+        "title": "春日步道",
+        "street": 5
+      },
+      {
+        "title": "共青广场全景",
+        "image": "dGreen-r32-b"
+      },
+      {
+        "title": "旗杆前的直路",
+        "image": "dGreen-r36-verge"
+      },
+      {
+        "title": "草坡转角",
+        "image": "dGreen-r36-hill"
+      },
+      {
+        "title": "旗台与草边",
+        "image": "dGreen-r36-flag"
+      }
+    ]
+  },
+  {
+    "key": "dGate",
+    "sub": "北门道路与树阵",
+    "tip": "石路在门前放宽，花台和树池的石边从直线转向内侧。俯看可以辨认几排铺地的分缝。",
+    "lead": 5,
+    "earlierTip": "站在仁爱路上，能看见校名石正后方的炳麟图书馆。绕到石碑任意一侧，从伸缩门和花坛之间进校。入夜后再回头看石碑前的四盏射灯。",
+    "views": [
+      {
+        "title": "校名石与图书馆",
+        "street": 1
+      },
+      {
+        "title": "东侧门房和车道",
+        "street": 2
+      },
+      {
+        "title": "夜间金字",
+        "street": 3
+      },
+      {
+        "title": "北门双车道",
+        "image": "dGate-r33-b"
+      },
+      {
+        "title": "门内花台",
+        "image": "dGate-r36-front"
+      },
+      {
+        "title": "从上方看铺地",
+        "image": "dGate-r36-b"
+      }
+    ]
+  },
+  {
+    "key": "water",
+    "sub": "水公园的岸脚",
+    "tip": "木桩沿湖岸高低排列，草坡下方露出一段土色的岸脚。绕到树下看土面和台阶的交接处。",
+    "lead": 6,
+    "earlierTip": "顺西岸木栈道往南，遇到三道横栏的木桥就向左转。走到桥中间的小岛，再右转踏上石板汀步，穿过水杉就到两座方亭。",
+    "views": [
+      {
+        "title": "夏日木桥与荷花",
+        "street": 6
+      },
+      {
+        "title": "汀步和双亭",
+        "street": 7
+      },
+      {
+        "title": "亭内梁架与长凳",
+        "street": 8
+      },
+      {
+        "title": "冬日浅滩",
+        "street": 9
+      },
+      {
+        "title": "环湖跑道与双岛",
+        "image": "water-r33-b"
+      },
+      {
+        "title": "岸脚木桩",
+        "image": "water-r36-toe"
+      },
+      {
+        "title": "临湖缓坡",
+        "image": "water-r36-w"
+      }
+    ]
+  },
+  {
+    "key": "med403",
+    "sub": "楼间的种植池",
+    "tip": "顺着连廊下的地砖向前看，树池的石边和泥土从两侧玻璃墙的倒角之间露出来。",
+    "lead": 4,
+    "earlierTip": "绕过西端楼梯间，沿着短廊下的通道走向北院。",
+    "views": [
+      {
+        "title": "短廊下方",
+        "street": 1
+      },
+      {
+        "title": "西端转角",
+        "street": 2
+      },
+      {
+        "title": "北院连廊",
+        "image": "med403-r29-b"
+      },
+      {
+        "title": "楼间小庭院",
+        "image": "med403-r36-w"
+      }
+    ]
+  },
+  {
+    "key": "med",
+    "sub": "楼角的树池",
+    "tip": "楼角保留过人的通道，树池和矮篱从两边收住铺地的边缘。",
+    "lead": 4,
+    "earlierTip": "沿球场边走到橙砖圆厅，看看两层弧窗。从旁边的架空连廊下穿过去，可以走进院子。",
+    "views": [
+      {
+        "title": "圆厅和连廊",
+        "street": 1
+      },
+      {
+        "title": "弧窗下的门",
+        "street": 2
+      },
+      {
+        "title": "两院之间",
+        "image": "med-r29-b"
+      },
+      {
+        "title": "转角石边",
+        "image": "med-r36-w"
+      }
+    ]
+  },
+  {
+    "key": "goldBiz",
+    "sub": "红砖楼旁的草坡",
+    "tip": "楼外小径沿台阶转弯，草面从路边向树根隆起。",
+    "views": [
+      {
+        "title": "门旁小径",
+        "image": "goldBiz-r36-w"
+      },
+      {
+        "title": "树下土面",
+        "image": "goldBiz-r36-oak"
+      }
+    ]
+  },
+  {
+    "key": "art",
+    "sub": "艺术学院外的停车位",
+    "tip": "从路旁看车轮与路缘的高差。再到树下，矮篱之间露出带有石沿的树池。",
+    "views": [
+      {
+        "title": "路边车位",
+        "image": "art-r36-park"
+      },
+      {
+        "title": "树阵下的草地",
+        "image": "art-r36-grove"
+      }
+    ]
+  },
+  {
+    "key": "arts601",
+    "sub": "弧形门厅前的铺地",
+    "tip": "从入口前往上看，浅色石带沿门厅的圆弧逐段转向，两端与石阶收齐。",
+    "views": [
+      {
+        "title": "弧形铺石",
+        "image": "arts601-r36-inlay"
+      }
+    ]
+  },
+  {
+    "key": "arts604",
+    "sub": "楼侧的廊架小路",
+    "tip": "从树下沿路前行，石板、草面和廊架柱脚之间留出了高差。",
+    "views": [
+      {
+        "title": "廊架与树根",
+        "image": "arts604-r36-w"
+      }
+    ]
+  },
+  {
+    "key": "lecture502",
+    "sub": "弧墙脚下的花带",
+    "tip": "灰白墙脚外有一段顺弧面铺开的石板，矮灌木分成几丛沿着草坡排列。",
+    "lead": 4,
+    "earlierTip": "从行道树间走到门前，沿西侧弧墙慢慢转过去，北端的两扇窄窗朝着小广场。",
+    "views": [
+      {
+        "title": "报告厅入口",
+        "street": 1
+      },
+      {
+        "title": "沿街一侧",
+        "street": 2
+      },
+      {
+        "title": "西南翼",
+        "image": "lecture502-r29-b"
+      },
+      {
+        "title": "曲面墙边",
+        "image": "lecture502-r36-path"
+      },
+      {
+        "title": "路旁树池",
+        "image": "lecture502-r36-grove"
+      }
+    ]
+  },
+  {
+    "key": "avenue",
+    "sub": "树下的路拱与石沿",
+    "tip": "先看斑马线两头压低的路缘，再看树下露出的泥土。沿树阵向前是略向两侧倾斜的路面。",
+    "lead": 4,
+    "earlierTip": "顺着花坛之间的路走，尽头能看见图书馆西门。",
+    "views": [
+      {
+        "title": "六块椭圆花坛",
+        "image": "avenue-Garden"
+      },
+      {
+        "title": "沿中线望向馆前",
+        "street": 1
+      },
+      {
+        "title": "路口景石",
+        "street": 2
+      },
+      {
+        "title": "过街处",
+        "image": "avenue-r36-road"
+      },
+      {
+        "title": "落叶和树池",
+        "image": "avenue-r36-trees"
+      },
+      {
+        "title": "绿篱间的草坡",
+        "image": "avenue-r36-slope"
+      }
+    ]
+  },
+  {
+    "key": "yLake",
+    "sub": "林间留下的两道土辙",
+    "tip": "石径在水边转弯，林下两道土辙之间留着草脊。换个角度能看清树根周围一排排低矮的土垄。",
+    "lead": 6,
+    "earlierTip": "从图书馆南门走上石桥，右手边的小塘里，夏天能看见粉白的荷花。过桥左转，石板路沿着水岸绕进树林。转身从柳枝下回望，能看见三个桥孔。灌木的株距和铺石纹路按航拍估绘。",
+    "views": [
+      {
+        "title": "柳枝下的三孔桥",
+        "street": 4
+      },
+      {
+        "title": "桥西的荷叶",
+        "street": 5
+      },
+      {
+        "title": "苗木边的弯路",
+        "street": 6
+      },
+      {
+        "title": "从南岸望向图书馆",
+        "street": 7
+      },
+      {
+        "title": "荷塘、石桥和苗圃",
+        "aerial": true
+      },
+      {
+        "title": "秋天的土辙",
+        "image": "yLake-r36-ruts"
+      },
+      {
+        "title": "夏日林下",
+        "image": "yLake-r36-beds"
+      },
+      {
+        "title": "树根和落叶",
+        "image": "yLake-r36-earth"
+      },
+      {
+        "title": "湖边石径",
+        "image": "yLake-r36-curve"
+      }
+    ]
+  },
+  {
+    "key": "ylib",
+    "sub": "图书馆的弧形水岸",
+    "tip": "岸边的一段墙体压住石路外沿。隔着水看，垂柳脚下的台地顺着弧形外墙转过去。",
+    "lead": 5,
+    "earlierTip": "走上西侧石阶，经过中间平台再到门前。沿墙往南还有一扇小门。",
+    "views": [
+      {
+        "title": "西侧全貌",
+        "image": "ylib-Hall"
+      },
+      {
+        "title": "双柱门厅",
+        "street": 3
+      },
+      {
+        "title": "分段石阶",
+        "street": 4
+      },
+      {
+        "title": "西侧小门",
+        "street": 5
+      },
+      {
+        "title": "柳树下的步道",
+        "image": "ylib-r36-willow"
+      },
+      {
+        "title": "隔水看岸墙",
+        "image": "ylib-r36-stone"
+      }
+    ]
+  },
+  {
+    "key": "metal",
+    "sub": "院内门槛和排水沟",
+    "tip": "沿十字路口看两边的沟盖，草坡在门前收低，门槛接着一条短石径。",
+    "lead": 4,
+    "earlierTip": "从玻璃廊下朝东望，两排树池之间是一条窄院。沿路走到南楼西头，抬头看三层阳台。",
+    "views": [
+      {
+        "title": "院内树池",
+        "street": 1
+      },
+      {
+        "title": "西端阳台",
+        "street": 2
+      },
+      {
+        "title": "两翼与天井",
+        "image": "metal-r29-b"
+      },
+      {
+        "title": "院内交叉口",
+        "image": "metal-r36-v"
+      },
+      {
+        "title": "树池和矮篱",
+        "image": "metal-r36-root"
+      },
+      {
+        "title": "入口的门槛",
+        "image": "metal-r36-threshold"
+      }
+    ]
+  },
+  {
+    "key": "train",
+    "sub": "实训楼沿墙的小路",
+    "tip": "楼间留出通道，墙根下的排水槽穿插着铁箅。树池、灌丛和室外机分别落在两侧。",
+    "lead": 4,
+    "earlierTip": "穿过钢棚，抬头看两排梁之间的天光。走到西墙外，能看到一整排窄窗。",
+    "views": [
+      {
+        "title": "棚下天光",
+        "street": 2
+      },
+      {
+        "title": "西侧窄窗",
+        "street": 3
+      },
+      {
+        "title": "厂房屋脊",
+        "image": "train-r29-b"
+      },
+      {
+        "title": "两楼之间",
+        "image": "train-r36-v"
+      },
+      {
+        "title": "排水铁箅",
+        "image": "train-r36-grate"
+      },
+      {
+        "title": "空调外机旁",
+        "image": "train-r36-bush"
+      },
+      {
+        "title": "秋天的树池",
+        "image": "train-r36-tree"
+      }
+    ]
+  },
+  {
+    "key": "fArch",
+    "sub": "拱门前的台阶",
+    "tip": "从两列树架中间看门前的铺地。近处能辨认石台边缘和方砖之间的接缝。",
+    "lead": 4,
+    "earlierTip": "从东门往里走，横额从右往左读作「東吳大學」。穿过中间的大拱门，在草坪边回头看，两根门柱上写着「養天地正氣，法古今完人」。",
+    "views": [
+      {
+        "title": "东面横额",
+        "street": 3
+      },
+      {
+        "title": "草坪一侧的楹联",
+        "street": 4
+      },
+      {
+        "title": "三道拱门和灰砖广场",
+        "image": "fArch-r32-b"
+      },
+      {
+        "title": "树架下的路",
+        "image": "fArch-r36-axis"
+      },
+      {
+        "title": "门洞下的石台",
+        "image": "fArch-r36-steps"
+      }
+    ]
+  },
+  {
+    "key": "meeting",
+    "sub": "圆厅前的斜切石板",
+    "tip": "正中一列石板逐渐放宽，到了台阶分向两边，顺着圆厅轮廓收口。",
+    "lead": 4,
+    "earlierTip": "走上圆厅北侧的台阶，沿着柱子内侧可以绕一圈。回来后退到草坪上，能看到上下两圈圆檐。",
+    "views": [
+      {
+        "title": "圆厅北面",
+        "street": 8
+      },
+      {
+        "title": "环廊入口",
+        "street": 9
+      },
+      {
+        "title": "草坪与圆顶",
+        "image": "meeting-r30-b"
+      },
+      {
+        "title": "正面铺地",
+        "image": "meeting-r36-walk"
+      },
+      {
+        "title": "台阶转角",
+        "image": "meeting-r36-corner"
+      }
+    ]
+  },
+  {
+    "key": "hallway",
+    "sub": "回廊围合的方院",
+    "tip": "沿中间的铺地看向对面回廊，转角处是略高出路边的花带和草面。",
+    "lead": 4,
+    "earlierTip": "面对草坪，沿深色拱廊向前走。到东边的架空层，能看见挑檐下的条形格栅。",
+    "views": [
+      {
+        "title": "转角连拱",
+        "street": 4
+      },
+      {
+        "title": "架空层",
+        "street": 5
+      },
+      {
+        "title": "整座方院",
+        "image": "hallway-r30-b"
+      },
+      {
+        "title": "方院中轴",
+        "image": "hallway-r36-axis"
+      },
+      {
+        "title": "花带与草地",
+        "image": "hallway-r36-garden"
+      }
+    ]
+  },
+  {
+    "key": "arcade",
+    "sub": "拱廊外的路肩",
+    "tip": "从墙根沿直路看过去，路边窄窄的石沿将草坡与路面分开。",
+    "lead": 6,
+    "earlierTip": "从长水池任意一侧穿过中央大拱，走到两座高楼之间。回头望，能看见东吴门。",
+    "views": [
+      {
+        "title": "穿过主拱",
+        "street": 1
+      },
+      {
+        "title": "柱后窄池",
+        "street": 2
+      },
+      {
+        "title": "回望东吴门",
+        "street": 3
+      },
+      {
+        "title": "暮色水院",
+        "street": 4
+      },
+      {
+        "title": "水院与树阵",
+        "image": "arcade-r29-b"
+      },
+      {
+        "title": "长廊外侧",
+        "image": "arcade-r36-path"
+      }
+    ]
+  },
+  {
+    "key": "fField",
+    "sub": "跑道旁的水沟和树架",
+    "tip": "树架立在草带里，一列排水铁箅沿跑道方向铺开。走到弯道旁能看清石沿的折角。",
+    "lead": 4,
+    "earlierTip": "面向旗杆，右边是电子屏。转身沿西侧直道往南走，过了球门就能看到三组双杠，旁边是单杠和跳远沙坑。",
+    "views": [
+      {
+        "title": "旗台和电子屏",
+        "street": 2
+      },
+      {
+        "title": "南弯单双杠",
+        "street": 3
+      },
+      {
+        "title": "西侧直道和两端弯道",
+        "image": "fField-r32-b"
+      },
+      {
+        "title": "场边沟盖",
+        "image": "fField-r36-gutter"
+      },
+      {
+        "title": "树架与落叶",
+        "image": "fField-r36-tree"
+      }
+    ]
+  },
+  {
+    "key": "fGate",
+    "sub": "东门外的临水草堤",
+    "tip": "从车道边看草坡向河岸抬起。从树下绕到另一侧，是贴着矮篱的临水步道。",
+    "lead": 4,
+    "earlierTip": "面对校名石，往右走到白栏旁的红篷下，经过蓝色岗亭就能进校。回头看，弧形草坪从石头两边绕到三组造型松前。",
+    "views": [
+      {
+        "title": "校名石和造型松",
+        "street": 2
+      },
+      {
+        "title": "白栏旁的人行通道",
+        "street": 3
+      },
+      {
+        "title": "双岗亭和弧形花带",
+        "image": "fGate-r32-b"
+      },
+      {
+        "title": "临水路肩",
+        "image": "fGate-r36-berm"
+      },
+      {
+        "title": "岸边步道",
+        "image": "fGate-r36-quay"
+      }
+    ]
+  },
+  {
+    "key": "fStudent",
+    "sub": "草地浅沟和踩出来的土径",
+    "tip": "地势最低处有一小段裸土，沿着浅沟从开阔草地间穿过。",
+    "lead": 5,
+    "earlierTip": "从南路往北走，右边外梯分两段。到顶后向左折回，沿玻璃窗就到露台。位置沿用手绘图，外梯按方案估画。",
+    "views": [
+      {
+        "title": "书院东南角的退台",
+        "street": 3
+      },
+      {
+        "title": "两段外梯",
+        "street": 4
+      },
+      {
+        "title": "门前的公告栏",
+        "street": 5
+      },
+      {
+        "title": "露台与书院南翼",
+        "aerial": true
+      },
+      {
+        "title": "草地浅沟",
+        "image": "fStudent-r36-swale"
+      },
+      {
+        "title": "黄昏草地",
+        "image": "fStudent-r36-meadow"
+      }
+    ]
+  },
+  {
+    "key": "electric",
+    "sub": "变电站外的河边",
+    "tip": "行道树与河岸之间保留着一条土路。低处的石岸顺着河面一直延伸。",
+    "views": [
+      {
+        "title": "临水窄路",
+        "image": "electric-r36-shore"
+      }
+    ]
+  },
+  {
+    "key": "fLib",
+    "sub": "门前的沟盖",
+    "tip": "两处排水槽靠着入口外沿，中间留出进门的铺石平台。",
+    "lead": 4,
+    "earlierTip": "从草坪一侧走向门廊，绕过白柱就能进入挑高的大厅。书架和咨询台用来示意室内空间。",
+    "views": [
+      {
+        "title": "白柱门廊",
+        "street": 2
+      },
+      {
+        "title": "走进大厅",
+        "street": 3
+      },
+      {
+        "title": "长檐转角",
+        "image": "fLib-r30-b"
+      },
+      {
+        "title": "入口排水槽",
+        "image": "fLib-r36-door"
+      }
+    ]
+  },
+  {
+    "key": "fStudy",
+    "sub": "连廊柱脚的横道",
+    "tip": "柱脚落在连续的铺地上，行道树之间留出通往草坪的横道。",
+    "lead": 4,
+    "earlierTip": "朝红砖墙靠近，站在格栅顶下向上看。二楼的白栏一直折到另一侧。",
+    "views": [
+      {
+        "title": "教学区入口",
+        "street": 1
+      },
+      {
+        "title": "格顶和挑台",
+        "street": 2
+      },
+      {
+        "title": "东北折角",
+        "image": "fStudy-r30-b"
+      },
+      {
+        "title": "连廊下",
+        "image": "fStudy-r36-colonnade"
+      }
+    ]
+  },
+  {
     "key": "cun",
     "sub": "五道白拱里的观众厅",
     "tip": "从挑台能看到两侧木饰面的灯带和台口的监听音箱。转到舞台一侧，可以看清分区的红座、白椅套和二楼栏板。",
@@ -276,33 +1284,6 @@
     ]
   },
   {
-    "key": "yLake",
-    "sub": "从垂柳下看三孔石桥",
-    "tip": "从图书馆南门走上石桥，右手边的小塘里，夏天能看见粉白的荷花。过桥左转，石板路沿着水岸绕进树林。转身从柳枝下回望，能看见三个桥孔。灌木的株距和铺石纹路按航拍估绘。",
-    "views": [
-      {
-        "title": "柳枝下的三孔桥",
-        "street": 4
-      },
-      {
-        "title": "桥西的荷叶",
-        "street": 5
-      },
-      {
-        "title": "苗木边的弯路",
-        "street": 6
-      },
-      {
-        "title": "从南岸望向图书馆",
-        "street": 7
-      },
-      {
-        "title": "荷塘、石桥和苗圃",
-        "aerial": true
-      }
-    ]
-  },
-  {
     "key": "fSouthGate",
     "sub": "弧形石带之间的南入口",
     "tip": "沿绿岛右边往北走，过红瓦门房后，左手的白色拱廊正对钟楼。这一带按校方方案估绘。",
@@ -321,29 +1302,6 @@
       },
       {
         "title": "南门和钟楼前的树列",
-        "aerial": true
-      }
-    ]
-  },
-  {
-    "key": "fStudent",
-    "sub": "白色外梯和绿化退台",
-    "tip": "从南路往北走，右边外梯分两段。到顶后向左折回，沿玻璃窗就到露台。位置沿用手绘图，外梯按方案估画。",
-    "views": [
-      {
-        "title": "书院东南角的退台",
-        "street": 3
-      },
-      {
-        "title": "两段外梯",
-        "street": 4
-      },
-      {
-        "title": "门前的公告栏",
-        "street": 5
-      },
-      {
-        "title": "露台与书院南翼",
         "aerial": true
       }
     ]
@@ -418,96 +1376,6 @@
     ]
   },
   {
-    "key": "moat",
-    "sub": "临水店铺和波光",
-    "tip": "点「从这里步行」在晚上八点到河边。面向窗灯沿岸走，倒影会随角度收拢或散开。往南能走到慎明亭，往北可以穿过东吴廊。",
-    "views": [
-      {
-        "title": "临水窗灯",
-        "street": 1
-      },
-      {
-        "title": "柳树与围栏",
-        "street": 2
-      },
-      {
-        "title": "东吴桥上",
-        "street": 3
-      },
-      {
-        "title": "雨中看灯",
-        "street": 4
-      },
-      {
-        "title": "白天的水面",
-        "street": 5
-      },
-      {
-        "title": "两岸夜色",
-        "image": "moat-r31m-quays_b"
-      },
-      {
-        "title": "四处水榭",
-        "image": "moat-r31m-shops_air"
-      },
-      {
-        "title": "东吴廊",
-        "image": "moat-r31m-gallery_b"
-      },
-      {
-        "title": "穿过连廊",
-        "street": 6
-      },
-      {
-        "title": "慎明亭",
-        "image": "moat-r31m-gazebo_b"
-      },
-      {
-        "title": "亭内木雕与匾联",
-        "street": 7
-      },
-      {
-        "title": "东岸民居",
-        "image": "moat-r31m-home_b"
-      }
-    ]
-  },
-  {
-    "key": "moatLot",
-    "sub": "沿河路和两排车位",
-    "tip": "从入口顺着车位往南走，围墙外是临水步道。靠校内小河的小路通往一扇白墙花瓶门。夜里从这里进入步行，起点在停车场南段的柳树下。",
-    "views": [
-      {
-        "title": "车道与步道",
-        "image": "moatLot-r31m-parking_b"
-      },
-      {
-        "title": "北口车位",
-        "street": 1
-      },
-      {
-        "title": "校内沿河路",
-        "street": 2
-      },
-      {
-        "title": "两排停车位",
-        "street": 3
-      },
-      {
-        "title": "白墙花瓶门",
-        "street": 4
-      },
-      {
-        "title": "石板小路",
-        "street": 5
-      },
-      {
-        "title": "停车场南端",
-        "image": "moatLot-r31m-parking_air"
-      }
-    ]
-  },
-  {
     "key": "bing",
     "sub": "从四级绿篱旁登上北阶",
     "tip": "绕过馆名石，沿绿篱两侧的台阶上二楼。穿过敞开的玻璃门，绕到服务台左侧，沿白柱间的通道就能走到南门。",
@@ -577,56 +1445,6 @@
     ]
   },
   {
-    "key": "dGreen",
-    "sub": "从双圈铺地走向旗台",
-    "tip": "沿东西向的小路走到草坪中央的双圈铺地。朝北是旗台，隔着枫香路能看见炳麟图书馆。往南走过半圆坪，就是恩玲艺术中心。",
-    "views": [
-      {
-        "title": "旗台与枫香路",
-        "street": 2
-      },
-      {
-        "title": "中央双圈拼石",
-        "street": 3
-      },
-      {
-        "title": "南端半圆坪",
-        "street": 4
-      },
-      {
-        "title": "春日步道",
-        "street": 5
-      },
-      {
-        "title": "共青广场全景",
-        "image": "dGreen-r32-b"
-      }
-    ]
-  },
-  {
-    "key": "dGate",
-    "sub": "绕过校名石走进北门",
-    "tip": "站在仁爱路上，能看见校名石正后方的炳麟图书馆。绕到石碑任意一侧，从伸缩门和花坛之间进校。入夜后再回头看石碑前的四盏射灯。",
-    "views": [
-      {
-        "title": "校名石与图书馆",
-        "street": 1
-      },
-      {
-        "title": "东侧门房和车道",
-        "street": 2
-      },
-      {
-        "title": "夜间金字",
-        "street": 3
-      },
-      {
-        "title": "北门双车道",
-        "image": "dGate-r33-b"
-      }
-    ]
-  },
-  {
     "key": "dArch",
     "sub": "穿过樱树下的三拱门",
     "tip": "从公教楼沿枫香路往东走，正面是英文匾和两列校训。穿过中拱，从旗台南侧绕到跑道。回头看，门额从右向左读作「東吳大學」。",
@@ -646,33 +1464,6 @@
       {
         "title": "旗台和环湖跑道",
         "image": "dArch-r33-b"
-      }
-    ]
-  },
-  {
-    "key": "water",
-    "sub": "从铁链栈道走到双亭",
-    "tip": "顺西岸木栈道往南，遇到三道横栏的木桥就向左转。走到桥中间的小岛，再右转踏上石板汀步，穿过水杉就到两座方亭。",
-    "views": [
-      {
-        "title": "夏日木桥与荷花",
-        "street": 6
-      },
-      {
-        "title": "汀步和双亭",
-        "street": 7
-      },
-      {
-        "title": "亭内梁架与长凳",
-        "street": 8
-      },
-      {
-        "title": "冬日浅滩",
-        "street": 9
-      },
-      {
-        "title": "环湖跑道与双岛",
-        "image": "water-r33-b"
       }
     ]
   },
@@ -896,63 +1687,6 @@
       {
         "title": "六片水泥球场",
         "image": "yCourts-r33-b"
-      }
-    ]
-  },
-  {
-    "key": "fGate",
-    "sub": "校名石两侧的红篷",
-    "tip": "面对校名石，往右走到白栏旁的红篷下，经过蓝色岗亭就能进校。回头看，弧形草坪从石头两边绕到三组造型松前。",
-    "views": [
-      {
-        "title": "校名石和造型松",
-        "street": 2
-      },
-      {
-        "title": "白栏旁的人行通道",
-        "street": 3
-      },
-      {
-        "title": "双岗亭和弧形花带",
-        "image": "fGate-r32-b"
-      }
-    ]
-  },
-  {
-    "key": "fArch",
-    "sub": "门额和楹联分在两面",
-    "tip": "从东门往里走，横额从右往左读作「東吳大學」。穿过中间的大拱门，在草坪边回头看，两根门柱上写着「養天地正氣，法古今完人」。",
-    "views": [
-      {
-        "title": "东面横额",
-        "street": 3
-      },
-      {
-        "title": "草坪一侧的楹联",
-        "street": 4
-      },
-      {
-        "title": "三道拱门和灰砖广场",
-        "image": "fArch-r32-b"
-      }
-    ]
-  },
-  {
-    "key": "fField",
-    "sub": "从北弯旗台走到南弯沙坑",
-    "tip": "面向旗杆，右边是电子屏。转身沿西侧直道往南走，过了球门就能看到三组双杠，旁边是单杠和跳远沙坑。",
-    "views": [
-      {
-        "title": "旗台和电子屏",
-        "street": 2
-      },
-      {
-        "title": "南弯单双杠",
-        "street": 3
-      },
-      {
-        "title": "西侧直道和两端弯道",
-        "image": "fField-r32-b"
       }
     ]
   },
@@ -1743,63 +2477,6 @@
     ]
   },
   {
-    "key": "hallway",
-    "sub": "中庭东南角的连拱",
-    "tip": "面对草坪，沿深色拱廊向前走。到东边的架空层，能看见挑檐下的条形格栅。",
-    "views": [
-      {
-        "title": "转角连拱",
-        "street": 4
-      },
-      {
-        "title": "架空层",
-        "street": 5
-      },
-      {
-        "title": "整座方院",
-        "image": "hallway-r30-b"
-      }
-    ]
-  },
-  {
-    "key": "fLib",
-    "sub": "西北转角的图书馆",
-    "tip": "从草坪一侧走向门廊，绕过白柱就能进入挑高的大厅。书架和咨询台用来示意室内空间。",
-    "views": [
-      {
-        "title": "白柱门廊",
-        "street": 2
-      },
-      {
-        "title": "走进大厅",
-        "street": 3
-      },
-      {
-        "title": "长檐转角",
-        "image": "fLib-r30-b"
-      }
-    ]
-  },
-  {
-    "key": "fStudy",
-    "sub": "退入的双层门厅",
-    "tip": "朝红砖墙靠近，站在格栅顶下向上看。二楼的白栏一直折到另一侧。",
-    "views": [
-      {
-        "title": "教学区入口",
-        "street": 1
-      },
-      {
-        "title": "格顶和挑台",
-        "street": 2
-      },
-      {
-        "title": "东北折角",
-        "image": "fStudy-r30-b"
-      }
-    ]
-  },
-  {
     "key": "fLab",
     "sub": "通向草坪的穿堂",
     "tip": "从北面穿过底层柱廊就到了南路。沿东翼还有另一条穿堂通向院子。",
@@ -1815,25 +2492,6 @@
       {
         "title": "东南两翼",
         "image": "fLab-r30-b"
-      }
-    ]
-  },
-  {
-    "key": "meeting",
-    "sub": "圆厅环廊",
-    "tip": "走上圆厅北侧的台阶，沿着柱子内侧可以绕一圈。回来后退到草坪上，能看到上下两圈圆檐。",
-    "views": [
-      {
-        "title": "圆厅北面",
-        "street": 8
-      },
-      {
-        "title": "环廊入口",
-        "street": 9
-      },
-      {
-        "title": "草坪与圆顶",
-        "image": "meeting-r30-b"
       }
     ]
   },
@@ -1919,25 +2577,6 @@
     ]
   },
   {
-    "key": "med",
-    "sub": "圆厅与连廊",
-    "tip": "沿球场边走到橙砖圆厅，看看两层弧窗。从旁边的架空连廊下穿过去，可以走进院子。",
-    "views": [
-      {
-        "title": "圆厅和连廊",
-        "street": 1
-      },
-      {
-        "title": "弧窗下的门",
-        "street": 2
-      },
-      {
-        "title": "两院之间",
-        "image": "med-r29-b"
-      }
-    ]
-  },
-  {
     "key": "med401",
     "sub": "突出的玻璃梯间",
     "tip": "沿街走过玻璃梯间，绕到转角，能看到深色窗框一直延伸到侧墙。",
@@ -1949,25 +2588,6 @@
       {
         "title": "屋面与南墙",
         "image": "med401-r29-b"
-      }
-    ]
-  },
-  {
-    "key": "med403",
-    "sub": "北院短廊与转角",
-    "tip": "绕过西端楼梯间，沿着短廊下的通道走向北院。",
-    "views": [
-      {
-        "title": "短廊下方",
-        "street": 1
-      },
-      {
-        "title": "西端转角",
-        "street": 2
-      },
-      {
-        "title": "北院连廊",
-        "image": "med403-r29-b"
       }
     ]
   },
@@ -2010,25 +2630,6 @@
     ]
   },
   {
-    "key": "lecture502",
-    "sub": "报告厅入口与斜玻璃",
-    "tip": "从行道树间走到门前，沿西侧弧墙慢慢转过去，北端的两扇窄窗朝着小广场。",
-    "views": [
-      {
-        "title": "报告厅入口",
-        "street": 1
-      },
-      {
-        "title": "沿街一侧",
-        "street": 2
-      },
-      {
-        "title": "西南翼",
-        "image": "lecture502-r29-b"
-      }
-    ]
-  },
-  {
     "key": "yOne",
     "sub": "临池门廊与西端梯间",
     "tip": "从荷池旁看小楼的白色门廊，再往西走。西端梯间的玻璃偏在一边，旁边有菱形墙饰。",
@@ -2044,25 +2645,6 @@
       {
         "title": "荷池与内院",
         "image": "yOne-r29-b"
-      }
-    ]
-  },
-  {
-    "key": "metal",
-    "sub": "错层露台与院内树池",
-    "tip": "从玻璃廊下朝东望，两排树池之间是一条窄院。沿路走到南楼西头，抬头看三层阳台。",
-    "views": [
-      {
-        "title": "院内树池",
-        "street": 1
-      },
-      {
-        "title": "西端阳台",
-        "street": 2
-      },
-      {
-        "title": "两翼与天井",
-        "image": "metal-r29-b"
       }
     ]
   },
@@ -2101,52 +2683,6 @@
       {
         "title": "北翼与厂房",
         "image": "robot-r29-b"
-      }
-    ]
-  },
-  {
-    "key": "train",
-    "sub": "透光钢棚和窄窗",
-    "tip": "穿过钢棚，抬头看两排梁之间的天光。走到西墙外，能看到一整排窄窗。",
-    "views": [
-      {
-        "title": "棚下天光",
-        "street": 2
-      },
-      {
-        "title": "西侧窄窗",
-        "street": 3
-      },
-      {
-        "title": "厂房屋脊",
-        "image": "train-r29-b"
-      }
-    ]
-  },
-  {
-    "key": "arcade",
-    "sub": "主拱、浅水池与树阵",
-    "tip": "从长水池任意一侧穿过中央大拱，走到两座高楼之间。回头望，能看见东吴门。",
-    "views": [
-      {
-        "title": "穿过主拱",
-        "street": 1
-      },
-      {
-        "title": "柱后窄池",
-        "street": 2
-      },
-      {
-        "title": "回望东吴门",
-        "street": 3
-      },
-      {
-        "title": "暮色水院",
-        "street": 4
-      },
-      {
-        "title": "水院与树阵",
-        "image": "arcade-r29-b"
       }
     ]
   },
@@ -2548,48 +3084,6 @@
       {
         "title": "西翼与门厅",
         "street": 1
-      }
-    ]
-  },
-  {
-    "key": "ylib",
-    "sub": "西门、台阶与小门",
-    "tip": "走上西侧石阶，经过中间平台再到门前。沿墙往南还有一扇小门。",
-    "views": [
-      {
-        "title": "西侧全貌",
-        "image": "ylib-Hall"
-      },
-      {
-        "title": "双柱门厅",
-        "street": 3
-      },
-      {
-        "title": "分段石阶",
-        "street": 4
-      },
-      {
-        "title": "西侧小门",
-        "street": 5
-      }
-    ]
-  },
-  {
-    "key": "avenue",
-    "sub": "景石与椭圆花坛",
-    "tip": "顺着花坛之间的路走，尽头能看见图书馆西门。",
-    "views": [
-      {
-        "title": "六块椭圆花坛",
-        "image": "avenue-Garden"
-      },
-      {
-        "title": "沿中线望向馆前",
-        "street": 1
-      },
-      {
-        "title": "路口景石",
-        "street": 2
       }
     ]
   },
