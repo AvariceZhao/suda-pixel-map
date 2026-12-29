@@ -6,6 +6,16 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 存菊堂和图书馆的窗里
+
+从[存菊堂二楼](https://avaricezhao.github.io/suda-pixel-map/updates.html#cun/1)看过去，红椅之间的过道通向舞台两侧。换到[台口](https://avaricezhao.github.io/suda-pixel-map/updates.html#cun/2)，可以看到挑台下的门厅和两侧木墙里的灯带。隔着一片樱林，情人坡西侧有几级[嵌进草坡的土阶](https://avaricezhao.github.io/suda-pixel-map/updates.html#hill/1)。
+
+| [本部图书馆 · 中厅](https://avaricezhao.github.io/suda-pixel-map/updates.html#lib/6) | [独墅湖文体中心 · 主馆](https://avaricezhao.github.io/suda-pixel-map/updates.html#arena/1) |
+| --- | --- |
+| ![棕榈和浅色题墙](docs/atlas/lib_w.webp) | ![白色钢网架、活动看台与球场](docs/atlas/arena_w.webp) |
+
+[图书馆的题墙](https://avaricezhao.github.io/suda-pixel-map/updates.html#lib/7)参照读书节现场绘制。二楼南翼有圆书架和[天赐讲坛](https://avaricezhao.github.io/suda-pixel-map/updates.html#lib/9)。另外几个校区可以看[五、六食堂](https://avaricezhao.github.io/suda-pixel-map/updates.html#dCanteen/2)、[阳澄湖桥下的水面](https://avaricezhao.github.io/suda-pixel-map/updates.html#yLake/1)和[未来校区南门拱廊](https://avaricezhao.github.io/suda-pixel-map/updates.html#fSouthGate/3)。拍摄角度没有覆盖的房间和施工方案中的构件，依据与估绘范围写在各自的图册页里。
+
 ## 从柳树下看外城河
 
 [看 16 秒实机预览](https://avaricezhao.github.io/suda-pixel-map/moat-night.mp4) · [停车场边的柳树下](https://avaricezhao.github.io/suda-pixel-map/?time=20:00#tcz/moatLot/walk) · [围栏外的滨河步道](https://avaricezhao.github.io/suda-pixel-map/?time=20:00#tcz/moat/walk) · [从东吴桥向北看](https://avaricezhao.github.io/suda-pixel-map/?time=20:00#tcz/bridge/walk)

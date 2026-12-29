@@ -568,6 +568,13 @@ void eastRaceMark(inout vec3 base){
 void main(){
  vec3 c=vc.xyz,n=normalize(vn);
  float k=vc.w,v=id.y;
+ // 西向与南向窗外仍有窗格和玻璃。从室内向外看，窗洞里直接画校园构件。
+ if(k==90.){
+   bool south=v>=2.;
+   if(south?cameraPosition.z<wp.z:cameraPosition.x>wp.x)discard;
+   k=south?14.:15.;
+   if(south)v-=2.;
+ }
  // 东区两季运动会的临时陈设。负值为普通表面，其余复用现有字贴。
  if(k==62.){
   if((quarter>.5&&quarter<1.5)||quarter>2.5)discard;
@@ -769,6 +776,47 @@ void main(){
    c*=.88+.25*f;
    lumin=.04+.23*f;
  }else if(k==8.){lumin=.18;}
+ #ifdef LANDING
+ else if(k==93.){
+   // 情人坡。磨浅的草皮、脚印和花瓣都取地表坐标，远处退成连续色块。
+   vec2 p=wp.xz-vec2(64.,-290.);
+   vec2 size=fwidth(p);
+   float px=max(size.x,size.y);
+   float tip=1.-smoothstep(.086,.32,px);
+   float pixel=hash(floor(p*8.375));
+   float tuft=hash(floor(p*1.746));
+   float patchwork=hash(floor((p+vec2(.18,1.33))* .541));
+   float fleck=(tuft-.5)*.475*(1.-smoothstep(.31,1.14,px))+(pixel-.5)*tip;
+   float t=clamp((p.x+34.95)/15.40,0.,1.);
+   float stair=abs(p.y-(4.895-6.414*t+.123*sin(t*10.)));
+   float track=1.-smoothstep(.571,1.244,stair+fleck*.513);
+   track*=1.-smoothstep(-19.37,-13.57,p.x);
+   float trail=abs(p.x-13.8+(p.y+13.)*.647);
+   float line=(1.-smoothstep(.095,.73,trail+fleck*.34))*(1.-smoothstep(-13.,-10.107,p.y));
+   float shoulder=1.-smoothstep(0.,4.6,abs(p.x-18.-sin(p.y*.35)*2.03));
+   float scuff=1.-smoothstep(.33,3.6,abs(p.y+8.76+sin(p.x*.658)*1.21));
+   float wear=smoothstep(5.21,5.80,wp.y)*(.092+.325*shoulder+.174*scuff+.118*patchwork);
+   float soil=smoothstep(.289,.847,wear+fleck*.604)*.823+wear*.446;
+   float shade=smoothstep(21.,28.,p.x);
+   c=quarter<.5?vec3(.514,.699,.323):quarter<1.5?vec3(.437,.658,.247):
+     quarter<2.5?vec3(.618,.691,.328):vec3(.717,.673,.469);
+   c*=.972+patchwork*.066+fleck*.162;
+   vec2 uv=vec2(.5)+(wp.xz-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+   vec3 turf=texture2D(tLand,uv).rgb;
+   turf*=quarter<.5?vec3(.962,1.09,1.16):quarter<1.5?vec3(.801,.99,1.12):
+     quarter>2.5?vec3(1.115,.952,1.045):vec3(1.);
+   c=mix(turf,c,smoothstep(.0,.982,wp.y));
+   c=mix(c,vec3(.385,.399,.229)+fleck*.141,shade*.754);
+   c=mix(c,vec3(.788,.711,.523)+fleck*.196,clamp(max(max(track*.973,line*.63),soil),0.,1.));
+   if(quarter<.5){
+    float petal=step(.921,pixel)*tip*shade*smoothstep(.18,.67,tuft);
+    c=mix(c,vec3(1.,.864,.853),petal*.914);
+   }
+   woodSurface(c,uv,true,0.);
+   sn=ice*.961;
+ }
+ #endif
+
  else if(k==10.){
    if(quarter>2.5)c*=vec3(1.115,.952,1.045);
    if(ice>0.)c=mix(c,vec3(.82,.91,.955),ice);
@@ -1504,6 +1552,169 @@ void main(){
    vec3 shop=vec3(1.,.47+.412*v,.12+.475*v)*lit*1.391;
    base=mix(base,shop,night);
    base=mix(base,vec3(.221,.144,.092)*(.984-.412*night),.826*frame);
+ }
+ // 存菊堂的待场画面。程序绘制校园钟楼与远山，随剧场灯光保留暗部。
+ if(k==81.){
+   vec2 uv=(floor(st*vec2(216.,108.))+.5)/vec2(216.,108.);
+   vec3 sky=mix(vec3(.48,.052,.076),vec3(.782,.171,.112),uv.y);
+   float gold=1.-smoothstep(.121,.125,length((uv-vec2(.741,.704))*vec2(2.,1.)));
+   sky=mix(sky,vec3(1.,.83,.519),.91*gold);
+   for(int i=0;i<3;i++){
+    float j=float(i),x=uv.x+j*.791;
+    float h=.304-.084*j+.071*sin(12.1*x)+.057*sin(x*20.4)+.008*hash(floor(vec2(x*43.,j)));
+    if(uv.y<h)sky=mix(sky,vec3(.982,.646,.379),.285+.063*j);
+   }
+   vec2 p=abs(uv-vec2(.739,0.))*vec2(2.,1.);
+   float h=p.x<.088?.637:p.x<.117?.44:p.x<.357?.309:p.x<.417?.348:.107;
+   h+=max(.0,.139-p.x*1.641)*step(p.x,.088);
+   if(p.y<h){
+    sky=vec3(.455,.106,.086);
+    if(length(vec2(p.x,p.y-.531))<.045)sky=vec3(.982,.824,.52);
+    if(p.x<.36&&p.y>.086&&p.y<.282&&fract(p.x*16.+.5)<.395&&fract(p.y*9.)>.385)sky=vec3(.993,.636,.354);
+   }
+   if(p.y<.059)sky=vec3(.664,.162,.108);
+   if(uv.y<.037||uv.y>.959)sky=mix(sky,vec3(.97,.757,.446),.618);
+   base=sky*vec3(1.01,.988,.95);
+ }
+ // 室内常亮的灯槽、织物包边和座下木板，独立于夜景路灯开关。
+ if(k==84.)base=mix(base,c*1.1,.92);
+ if(k>=85.&&k<=87.){
+   vec2 uv=st*panelSize;
+   float shape=.88+.134*n.y+.058*n.x+.037*n.z;
+   float fade=1.-smoothstep(4.,14.,distance(wp,cameraPosition));
+   vec3 local=c*shape*mix(vec3(1.09,1.018,1.01),vec3(1.055,.975,.902),night);
+   if(k==85.){
+     vec2 edge=min(st,1.-st);
+     local*=.877+.128*smoothstep(.0,.15,min(edge.x,edge.y));
+     local*=1.+.056*(hash(floor(uv*34.))-.5)*fade;
+     local*=.887+.134*st.y;
+   }else if(k==86.){
+     float hole=1.-smoothstep(.104,.183,length(fract(st*vec2(11.,8.))-.5));
+     local*=1.-.529*hole*fade*step(.08,min(st.x,1.-st.x))*step(.089,min(st.y,1.-st.y));
+   }else{
+     // 侧墙上半部有木纹；每跨的竖灯槽及错位的小壁灯在木面上洇开。
+     float interval=mod(floor((wp.x-49.73)/4.826),2.);
+     float strip=1.-smoothstep(.0,.246,min(st.x,1.-st.x));
+     float d=(wp.y-5.151-interval*1.231)/2.492;
+     vec2 lamp=vec2(max(.0,abs(st.x-.5)-.157)*4.9,abs(fract(d+.5)-.5)*2.492);
+     float falloff=1.-smoothstep(.0,1.736,length(lamp));
+     float grains=hash(floor(vec2(uv.x*36.,uv.y*.351)))-.5;
+     local*=.947+.05*grains+.041*st.y;
+     local+=vec3(.17,.115,.055)*(.67*strip+falloff*step(-.5,d)*step(d,2.5));
+   }
+   base=mix(base,local,.814);
+ }
+
+ // 连排书脊。按书架的实长分格，编目标签与窄书脊在远处一起淡出。
+ if(k==88.){
+   float count=max(3.,floor(panelSize.x*9.33));
+   float u=st.x*count,idx=floor(u);
+   float h=hash(vec2(idx,floor(v*371.)));
+   float t=hash(vec2(floor(idx*.32),floor(v*92.)));
+   float q=.69*t+.31*h;
+   vec3 spine=q<.158?vec3(.635,.238,.181):q<.28?vec3(.183,.298,.371):q<.394?vec3(.397,.522,.519):q<.496?vec3(.779,.629,.408):q<.792?vec3(.93,.86,.726):vec3(.653,.651,.627);
+   float sharp=1.-smoothstep(.22,1.,fwidth(u));
+   float y=st.y/(.774+.226*(.689*t+.311*h));
+   spine*=.795+.296*h;
+   spine=mix(spine,vec3(.965,.896,.721),.857*sharp*step(.182,y)*step(y,.276));
+   spine*=1.-sharp*(.257*joint(u,.076)+.447*step(.58,y)*step(y,.818)*step(.48,fract(y*24.))*step(.262,fract(u))*step(fract(u),.749));
+   spine=mix(spine,c*.472,smoothstep(.948,1.,y));
+   base=spine*(.863+.083*n.y+.057*n.x+.061*n.z)*(1.-night*.115);
+ }
+ if(k==89.){
+   // 米色地砖与深色大理石共用缝线。反光按观察方向变化，远处压掉高频格纹。
+   vec2 p=(wp.xz-vec2(62.,-182.))/1.341;
+   float fade=1.-smoothstep(.012,.157,max(fwidth(p.x),fwidth(p.y)));
+   vec3 reflectDir=reflect(normalize(wp-cameraPosition),n);
+   vec2 ceiling=p+reflectDir.xz*(2.41/max(.08,reflectDir.y));
+   vec2 grid=abs(fract(ceiling/vec2(3.033,2.925))-.5);
+   float glint=1.-smoothstep(.041,.217,length(grid*vec2(.935,1.516)));
+   float grazing=.053+.163*pow(1.-clamp(abs(dot(normalize(wp-cameraPosition),n)),0.,1.),3.);
+   float lines=max(joint(p.x,.006),joint(p.y,.006));
+   vec3 tile=c*(.937+.024*hash(floor(p))-.188*lines*fade);
+   tile=mix(tile,vec3(1.,.978,.917),grazing+.114*glint*fade);
+   if(c.r<.33&&n.y>.8&&wp.y<1.){
+     // 中厅深色面石映出上层横梁、窗格和棕榈。反射射线在横梁所在的竖面取样，
+     // 靠近盆座时用短距离遮蔽压暗高光。
+     vec2 origin=vec2(wp.z+182.,62.-wp.x);
+     vec2 ray=vec2(reflectDir.z,-reflectDir.x);
+     float d=(origin.y-4.44)/max(.014,-ray.y);
+     vec2 screen=vec2(origin.x+ray.x*d,wp.y+reflectDir.y*d);
+     float lit=1.-smoothstep(2.02,2.79,abs(screen.x));
+     float bay=1.-smoothstep(.26,.469,abs(fract(screen.x*.421+.47)-.5));
+     float trim=smoothstep(3.58,4.25,screen.y)*(1.-smoothstep(4.22,4.65,screen.y));
+     float below=1.-smoothstep(3.63,4.37,screen.y);
+     float reflection=mix(mix(.13+.18*bay,.489,lit),.583,below)+.18*trim;
+     reflection*=smoothstep(.124,.8,d)*(1.-smoothstep(7.3,8.55,screen.y))*(1.-smoothstep(5.92,7.154,abs(screen.x)));
+     vec2 palm=vec2(abs(origin.x)-3.974,origin.y-6.493);
+     float pot=1.-smoothstep(.64,1.37,max(abs(palm.x),abs(palm.y)));
+     float treeD=(origin.y-6.493)/max(.013,abs(ray.y))*sign(-ray.y);
+     float trunk=1.-smoothstep(.09,.363,abs(abs(origin.x+treeD*ray.x)-3.974));
+     trunk*=smoothstep(.0,.351,treeD)*(1.-smoothstep(5.21,6.116,wp.y+reflectDir.y*treeD));
+     tile=mix(tile,vec3(.872,.843,.729),.498*reflection);
+     tile*=(1.-.33*trunk)*(1.-.42*pot);
+   }
+   base=mix(base,tile*(1.-.105*night),.844);
+ }
+ if(k==92.){
+   // 木台面上可以看见高窗与顶灯的柔光。近处才显出纹理，背光一侧保留暗部。
+   vec2 p=abs(n.y)>.5?wp.xz:vec2(wp.y,wp.x*.669+wp.z*.725);
+   float grain=hash(floor(p*vec2(2.04,39.)));
+   float fine=1.-smoothstep(.007,.063,max(fwidth(p.x),fwidth(p.y)));
+   float tone=.884+.057*n.x+.043*n.z+.093*n.y;
+   vec3 wood=c*(tone+.095*(grain-.51)*fine)*vec3(1.043,1.021,.941);
+   if(n.y>.81){
+     vec3 r=reflect(normalize(wp-cameraPosition),n);
+     vec2 ceiling=wp.xz+r.xz*(7.746-wp.y)/max(.02,r.y);
+     vec2 light=abs(fract(ceiling/vec2(3.742,5.284))-.5);
+     float halo=1.-smoothstep(.054,.228,length(light*vec2(.72,1.83)));
+     float shine=.038+.143*pow(1.-min(1.,abs(r.y)),3.)+.102*halo*fine;
+     wood=mix(wood,vec3(1.,.957,.839),shine);
+   }
+   base=mix(base,wood*(1.-.129*night),.871);
+ }
+
+ if(k==91.){
+   // 两层食堂共用的浅色砖。桌椅脚的位置和灯具间距与 dushuSouthCanteens 一致。
+   vec3 roomLight=mix(vec3(1.028,1.013,.989),vec3(1.008,.961,.881),night);
+   vec3 tileColor=c*roomLight*(.857+.127*n.y);
+   if(n.y>.8){
+     bool upper=v>.5;
+     vec2 q=wp.xz-vec2(336.,110.);
+     vec2 p=(q+.531)/1.271;
+     float seams=max(joint(p.x,.006),joint(p.y,.006));
+     float tinting=hash(floor(p))-.5;
+     tileColor*=1.+.024*tinting-.181*seams;
+     float belt=joint((q.y+3.516)/9.693,.0054);
+     tileColor*=1.-.603*belt;
+     vec2 grid=upper?vec2(6.192,-6.491):vec2(2.742,-9.12);
+     vec2 stepSize=vec2(4.96,4.24);
+     vec2 index=clamp(floor((q-grid)/stepSize+.5),upper?vec2(0.):vec2(-1.,-1.),upper?vec2(1.,0.):vec2(1.,0.));
+     vec2 d=abs(q-grid-index*stepSize);
+     vec2 frame=max(d-vec2(1.542,.672),vec2(0.));
+     vec2 leg=d-vec2(1.373,.535);
+     vec2 seat=abs(d-vec2(.824,.954));
+     vec2 foot=max(vec2(abs(seat.x-.323),seat.y-.276),vec2(0.));
+     float shadow=.252*(1.-smoothstep(.01,.967,length(frame)));
+     shadow+=.152*(1.-smoothstep(.089,.559,length(seat)))+.251*(1.-smoothstep(.039,.174,min(length(leg),length(foot))));
+     float edge=min(min(q.x+9.51,15.04-q.x),q.y+15.918);
+     if(upper)edge=min(edge,min(q.y+14.16,length(max(abs(q-vec2(-5.52,-4.47))-vec2(3.891,.809),vec2(0.)))));
+     else edge=min(edge,min(q.x+8.04,13.369-q.x));
+     edge=min(edge,length(max(vec2(abs(abs(q.x-2.75)-4.684),abs(q.y+11.393))-vec2(.332,.339),vec2(0.))));
+     shadow+=.358*(1.-smoothstep(.029,.831,edge));
+     // 镜面方向与天花相交，再取最近的一盏灯。靠墙或看向门外时不外推灯阵。
+     vec3 ray=reflect(normalize(wp-cameraPosition),n);
+     vec2 hit=q+ray.xz*((upper?4.079:3.989)/max(.037,ray.y));
+     vec2 lightPitch=vec2(4.75,2.891);
+     vec2 cell=(hit-vec2(2.75,-5.291))/lightPitch;
+     vec2 delta=abs(cell-clamp(floor(cell+.5),vec2(-2.,-3.),vec2(2.,0.)))*lightPitch;
+     vec2 radius=upper?vec2(.479,.395):vec2(1.968,.059);
+     float dist=length(max(delta-radius,vec2(0.)));
+     float gloss=.206*(1.-smoothstep(.026,.424,dist))+.118*(1.-smoothstep(.04,1.43,dist));
+     tileColor=mix(tileColor,vec3(1.21,1.182,1.106),gloss);
+     tileColor*=1.-min(.703,shadow);
+   }
+   base=mix(base,tileColor,.832);
  }
  if(id.x>.5&&preview<.5){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);

@@ -225,7 +225,7 @@ function fWest(){
  reserve(-50.537,231.471,35.806,49.147)
  rect(-52.335,231.471,18.47,49.321,'#9bb968',0,1.732)
  rect(-65.878,231.471,13.739,7.356,'#d0c1ae',0,.418)
- S('fgate','南门',-65.51,285.94,5.05,'校门','从入口广场沿树荫往北走，右侧是红瓦门房和钟楼。过桥到达二期中庭。',{rank:1,size:108,angle:.354,entry:[-65,291],alias:'未来校区南门 门卫室'})
+ S('fgate','南门',-65.51,285.94,5.05,'校门','南门按校方方案估画。沿弧形石带之间的铺路往北走，树列尽头是红瓦门房。前方左手有拱廊，右手能看到钟楼。',{rank:1,size:108,angle:.354,entry:[-65,291],alias:'未来校区南门 门卫室'})
  own('fgate',futureSouthCourt)
  // 钟楼西面，石板路在台阶前分向两翼。穿过南北两处砖廊就是楼后的步道。
  reserve(-48.839,231.56,40.77,49.416)
@@ -245,11 +245,11 @@ function fWest(){
  }
  rect(-34.612,231.475,3.79,47.768,'#d6d0c3',0,.481)
  const Z=makeZone('未来 · 西侧')
- Z('fStudent','学生活动中心',-157.2,-182.741,22,'生活','手绘图把活动中心标在书院东南角。这里按方案画出面向南路的入口和退台，实际楼栋仍待核对。',{rank:2,size:64,angle:.692,elev:.489,entry:[-158.2,-167.25]},wuStudentStudio)
+ Z('fStudent','学生活动中心',-157.2,-182.741,17.824,'生活','手绘图在书院东南角标有活动中心。沿南侧檐廊往东转，可以顺外梯走上朝南的露台。楼体、露台和楼梯参考校区方案估绘，实景待核。',{rank:2,size:55,angle:.722,elev:.557,entry:[-158.2,-167.25]},wuStudentStudio)
  Z('academy','书院组团',-205.4,-221.8,36,'生活','两片白山墙之间，八层方窗与内凹阳台排成一面棋盘格。穿过西侧架空廊能走进树院，向北过马路就到食堂。',{rank:1,size:165,angle:-1.203,elev:.572,entry:[-280.08,-221.8],alias:'书院 学生公寓 学生宿舍 二期宿舍'},westAcademy)
  Z('westMeal','西侧食堂',-230.367,-284.812,20.78,'生活','沿北岸走到书院西北角，银色挑檐下有两根高柱。外梯在中间平台折向一侧，接着爬到楼上的门廊。校方手绘图把食堂标在书院南面，这里依竣工航拍放在北面。',{rank:2,size:120,angle:2.688,elev:.42,a:PI,entry:[-212.929,-310.23],alias:'学生食堂 西区食堂 二期食堂 餐厅'},futureDining)
  Z('electric','变电站',-86,-292,12,'生活','北桥东面有一座横向条纹的小楼，顶上并排留了两处凹口。图上的楼名沿用手绘导览。',{rank:5,size:78,entry:[-116,-292],alias:'配电站'},()=>futureTechnicalRoom(false))
- Z('fAdmin','行政办公区',-139,97,26,'教学','行政办公区从中庭南边转向西侧。楼前能看见学术会议中心的圆形屋面。',{size:141,rank:2,angle:2.73,entry:[-139,76],alias:'行政楼 行政办公楼'})
+ Z('fAdmin','行政办公区',-139,97,20.938,'教学','分区图把行政办公区标在中庭西南角。穿过回廊下的灰砖门厅，可以沿连桥下的石路走到南实验楼。门厅和西翼细部为估绘。',{size:109,rank:2,angle:.732,elev:.66,entry:[-139,76],alias:'行政楼 行政办公楼'})
  own('fAdmin',administrativeCourt)
  const perimeter=[
   ['fTechOffice','新工科组团办公楼',-211,-134,56,20,6,-211,-114,'新工科办公楼','新工科组团'],
@@ -274,15 +274,16 @@ function fWest(){
   fBusinessLab:'位于公共实验区以南。两道空中连桥一条向北，另一条朝东接入办公楼。',
   fBusinessOffice:'沿河转角处，办公楼的长边面向西。北面连向创新中心，西面是国际商学院实验楼。',
   fDesign:'公共教学区北侧的长楼。白色窗带在西端转弯，接上夹着窄窗的两片深色竖框。楼名沿用手绘图，门廊和屋顶参照远景、沙盘估画。',
-  fInnovationN:'北楼面向公共教学区，西边有一道空中连桥。背后的河道绕过学生活动区向北流去。',
-  fInnovationS:'临河的南楼。两侧分别是朝西的公共实验区与南面的商学院办公楼。'
+  fInnovationN:'北楼西面的连桥通向公共教学区。沿南端柱廊转到东侧，连续的横窗在浅色墙板旁收住。按施工航拍与分区图定位，立面参考同组教学楼。',
+  fInnovationS:'南楼在中轴步道南边。东北转角退进两层，白柱从草坪旁一直托到上层窗带下。立面参照二期教学楼近照，楼名和朝向为推定。'
  }
  for(let [id,n,x,z,w,d,f,u,v,short,zone] of perimeter){
-  const side=w<d,angle=side?x<0?1.17:-1.05:z<0?.56:2.49
-  Z(id,n,x,z,f*4.42+4,'教学',descriptions[id],{rank:id==='fDesign'||id==='fTechOffice'||id==='fBusinessOffice'||id==='fInnovationN'?2:4,size:115,angle,short,zone:'未来 · '+zone,entry:[u,v],alias:zone+' '+short},()=>{
+  const side=w<d,waterfront=id==='fInnovationN'||id==='fInnovationS'
+  const angle=waterfront?(z<0?1.143:2.117):side?x<0?1.17:-1.05:z<0?.56:2.49
+  Z(id,n,x,z,f*4.42+4,'教学',descriptions[id],{rank:id==='fDesign'||id==='fTechOffice'||id==='fBusinessOffice'||id==='fInnovationN'?2:4,size:waterfront?93:115,angle,short,zone:'未来 · '+zone,entry:[u,v],alias:zone+' '+short},()=>{
    if(id==='fTechWest'||id==='fMaterialWest')at(0,0,H,()=>futureLabWing(d,w,f,id==='fMaterialWest',id==='fTechWest'?'west':'material'))
    else if(id==='fTechNorth'||id==='fMaterialLab')at(0,0,z<0?0:PI,()=>futureLabWing(w,d,f,id==='fMaterialLab',id==='fTechNorth'?'north':'south'))
-   else if(id==='fInnovationN'||id==='fInnovationS')at(0,0,-H,()=>riverFaculty(id==='fInnovationS',d,w,f))
+   else if(waterfront)at(0,0,-H,()=>riverFaculty(id==='fInnovationS',d,w,f))
    else if(id==='fDesign')wuDesignNorth()
    else if(id==='fBusinessOffice')at(0,0,-H,()=>westOffices(d,w,f,'business'))
    else if(id==='fMaterialOffice')at(0,0,PI,()=>westOffices(w,d,f,'materials'))

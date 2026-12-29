@@ -34,6 +34,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,372px);ga
 #retry{display:none}#photo.failed #retry{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;background:white;padding:12px 16px;border-radius:10px;text-wrap:nowrap}
 #photo.failed img,#photo.failed .divider,#photo.loading img,#photo.loading .divider{visibility:hidden}
 #photo.loading::after{content:'载入画面中…';position:absolute;inset:0;display:grid;place-items:center;color:var(--gray)}
+/* 原模型在这个机位没有室内空间，只展示新增内景。 */
+#photo.interior #past,#photo.interior #slider,#photo.interior .divider,#photo.interior .badge,.foot .flip[hidden]{display:none}
+#photo.interior #newSide{clip-path:none}
 </style>
 </head>
 <body>
@@ -149,6 +152,11 @@ function draw(r,j=0){
  }
  scene=j
  const entry=r.views[j]
+ const interior=!entry.b
+ $('photo').classList.toggle('interior',interior)
+ $('slider').disabled=interior
+ document.querySelector('.flip').hidden=interior
+ $('hint').textContent=interior?'新增内景，可放大看细节。':'左右拖动白线，比较同一处的变化。'
  $('source').href='./atlas.html#'+r.key+entry.anchor
  const rev=++viewId
  $('photo').classList.add('loading')
@@ -157,7 +165,9 @@ function draw(r,j=0){
   el.onload=resolve;el.onerror=reject
   el.src=src
  })
- Promise.all([fill($('past'),entry.b),fill($('now'),entry.a)]).then(()=>{
+ const ready=[fill($('now'),entry.a)]
+ if(!interior)ready.push(fill($('past'),entry.b))
+ Promise.all(ready).then(()=>{
   if(rev===viewId)$('photo').classList.remove('loading')
  },()=>{
   if(rev===viewId){
@@ -165,7 +175,8 @@ function draw(r,j=0){
    $('photo').classList.add('failed')
   }
  })
- $('past').alt=r.name+' · '+entry.title+' · 改造前';$('now').alt=r.name+' · '+entry.title+' · 改造后'
+ $('past').alt=interior?'':r.name+' · '+entry.title+' · 改造前'
+ $('now').alt=r.name+' · '+entry.title+(interior?' · 新增内景':' · 改造后')
  for(const [k,el] of [...$('angles').children].entries())el.setAttribute('aria-pressed',String(k===j))
  if(expanded)$('wide').setAttribute('aria-label',$('now').alt)
  document.title=r.name+' · 四校区改造对照 · 苏大像素地图'
@@ -182,7 +193,7 @@ function zoom(){
  $('wide').append($('photo'));$('wide').showModal()
  $('expand').setAttribute('aria-label','退出放大')
  $('expand').innerHTML=icon('close')
- $('slider').focus({preventScroll:true})
+ $('slider').disabled?$('expand').focus({preventScroll:true}):$('slider').focus({preventScroll:true})
 }
 $('wide').onclose=()=>{
  expanded=false;$('slot').append($('photo'));$('expand').innerHTML=icon('zoom')

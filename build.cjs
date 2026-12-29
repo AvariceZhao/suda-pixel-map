@@ -96,8 +96,13 @@ const highlights=recent.map(({key,sub,tip,views})=>{
   shown.add(key)
   const file=mode=>asset('./atlas/'+key+'_'+mode+'.webp')
   const [area,id]=r.path.split('/')
-  const frames=views.map(({title,image,street})=>{
+  const frames=views.map(({title,image,street,interior,aerial})=>{
     if(!title)throw Error('Missing viewpoint for '+key)
+    if(aerial)return {title,anchor:'/compare',a:file('b'),b:file('a')}
+    if(interior!==undefined){
+      if(!/^[A-Za-z0-9_-]+$/.test(interior))throw Error('Invalid interior preview: '+interior)
+      return {title,anchor:'',a:asset('./changes/'+interior+'_a.webp')}
+    }
     if(image!==undefined){
       if(!/^[A-Za-z0-9_-]+$/.test(image))throw Error('Invalid image: '+image)
       const prefix='./changes/'+image
