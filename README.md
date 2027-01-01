@@ -6,6 +6,18 @@
 
 [![天赐庄校区全景](docs/preview.jpg)](https://avaricezhao.github.io/suda-pixel-map/)
 
+## 沿球场走到莘园
+
+从[纵横楼前的树池](https://avaricezhao.github.io/suda-pixel-map/updates.html#zongheng)沿消防通道走到[莘园食堂](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining)。白柱右边是洗手槽和电梯。再往南，转过[教育超市和浴室的街角](https://avaricezhao.github.io/suda-pixel-map/updates.html#mainBath)，就能看到长台阶。
+
+| [天赐庄 · 消防通道](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining) | [独墅湖 · 文体中心](https://avaricezhao.github.io/suda-pixel-map/updates.html#arena) |
+| --- | --- |
+| [![莘园正门前的消防通道](docs/changes/dining-r40-plate_a.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#dining) | [![文体中心的坡地与石径](docs/changes/arena-r40-front_a.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#arena) |
+| [阳澄湖 · 中区夹院](https://avaricezhao.github.io/suda-pixel-map/updates.html#yDorm3) | [未来 · 二期钟楼](https://avaricezhao.github.io/suda-pixel-map/updates.html#newClock) |
+| [![树下长凳和楼前铺砖](docs/changes/yDorm3-r40-bench_a.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#yDorm3) | [![二期钟楼西立面](docs/changes/newClock-r40-match_a.webp)](https://avaricezhao.github.io/suda-pixel-map/updates.html#newClock) |
+
+同机位对照展示本轮调整前后的像素模型。资料跨越多个年份，路宽、植栽间距和设备数量按画面估绘。
+
 ## 沿内河走到东吴桥
 
 | [内河石岸和鸭群](https://avaricezhao.github.io/suda-pixel-map/updates.html#bridge/23) | [东区操场和凌云楼之间的路](https://avaricezhao.github.io/suda-pixel-map/updates.html#field/4) |

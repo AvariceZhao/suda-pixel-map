@@ -79,8 +79,9 @@ function tree(x,z,h=12,t=-1,o={}){
  busy.push([u,v,r*.79]);treeCount++
  if(!flat&&abs(Y)<.14&&(!o.shape||n))(current.rootstock??=[]).push([u,v,s,h,a,n])
  soft(x,z,s*2,s*2,0,1.09)
+ const lime=o.lime?o.lime+Y:-1
  if(n){
-  B(x,z,0,s,s,h*.61,a)
+  B(x,z,0,s,s,h*.61,a,113,lime)
   soft(x,z,r*1.89,r*1.79,0,1.31)
   let c=pick([0x287951,0x3c8651,0x2b7860,0x4e9147,0x397d57])
   for(let i=0;i<4;i++){
@@ -120,8 +121,15 @@ function tree(x,z,h=12,t=-1,o={}){
   }
   crownTips(g,t,v,small)
  }
- B(x,z,0,base,base,crotch+.047,a)
- B(x,z,.008,s,s,h*.068,dark)
+ B(x,z,0,base,base,crotch+.047,a,113,lime)
+ if(o.lime){
+  const foot=base*1.169
+  B(x,z,.008,foot,foot,h*.023,dark,113,lime)
+  for(let j=0;j<4;j++){
+   let t=j*H+.18,side=base*.475
+   B(x+cos(t)*side,z+sin(t)*side,.028,base*.178,base*.312,h*(.027+.015*sin(turn+j*1.77)),dark,113,lime,-t)
+  }
+ }else B(x,z,.008,s,s,h*.068,dark,113,lime)
  limb(joint,lead,.675,dark)
  limb(lead,cap,.415)
  if(!green){
@@ -279,7 +287,7 @@ function woodlandMap(){
  leafPrint()
  uni.groveUV.value.set(current.cx,current.cz,1/current.texSize)
  const n=1024,scale=n/current.texSize,buf=new Uint8Array(n*n*4)
- // R: dispersed litter, G: local red-leaf proportion, B: diffuse shade.
+ // R: dispersed litter, G: local red-leaf proportion, B/A: deciduous/evergreen cover.
  // Write in terrain UV order. Geometry beyond the island is clipped by the land.
  function brush(x,z,r,level,red,shade){
   const u=(x-current.cx)*scale+n*.5-.5,v=(current.cz-z)*scale+n*.5-.5
@@ -295,7 +303,8 @@ function woodlandMap(){
      buf[b]=min(255,buf[b]+a)
      buf[b+1]=min(255,buf[b+1]+a*red)
     }
-    buf[b+2]=min(255,buf[b+2]+w*shade)
+    if(shade>0)buf[b+2]=min(255,buf[b+2]+w*shade)
+    else if(shade<0)buf[b+3]=min(255,buf[b+3]-w*shade)
    }
   }
  }
@@ -303,7 +312,7 @@ function woodlandMap(){
  for(let {u,v,r,hue,key,green} of current.wood){
   seed=key
   const red=clamp((hue-.57)*2.7,.05,1),l=max(2.15,r)
-  brush(u,v,r*1.7,0,0,green?0:201)
+  brush(u,v,r*1.87,0,0,green?-178:196)
   if(green)continue
   brush(u+.64*l,v-.28*l,l*2.42,145,red,0)
   // Occasional drifts reach out over the closest pavement.

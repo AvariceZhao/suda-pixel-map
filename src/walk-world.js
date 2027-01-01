@@ -170,19 +170,25 @@ function slopeOffset(o,x,z){
 }
 function stepLevel(x,z,y,r=.63){
  if(!onCampus(x,z))return null
+ // Only a portal or an already submerged walker can change levels.
+ // A road over the tunnel and an ordinary position keep their own grade.
+ if(current.underpasses)for(const passage of current.underpasses){
+  const level=passage.height(x,z,y,r)
+  if(level!==undefined)return level
+ }
  let deck=bridgeLevel(x,z,y)
  if(deck<0&&inWater(x,z))return null
  let list=current.walkCells.get(walkKey(x,z)),top=max(landHeight(x,z),deck)
  if(list){
   for(let o of list){
-   if(o.top<=top||o.top-y>.64&&o.kind!==10||o.kind===10&&o.top-y>1.14||o.deck||o.kind===1||o.kind===2||o.kind===56||o.kind===59)continue
+   if(o.top<=top||o.top-y>.64&&o.kind!==10||o.kind===10&&o.top-y>1.14||o.deck||o.kind===1||o.kind===2||o.kind===56||o.kind===59||o.kind===65)continue
    if(inTile(o,x,z,r))top=o.top
   }
   for(let o of list){
    let rise=slopeOffset(o,x,z)
    if(o.base+rise>top+3.11||o.top+rise<=top+.034)continue
    if(o.deck&&deck>=0&&o.top+rise<top+.8)continue
-   if((o.kind===1||o.kind===56||o.kind===59)&&o.base>top+2.88)continue
+   if((o.kind===1||o.kind===56||o.kind===59||o.kind===65)&&o.base>top+2.88)continue
    if(inTile(o,x,z,r))return null
   }
  }
@@ -190,6 +196,7 @@ function stepLevel(x,z,y,r=.63){
  return top
 }
 function cameraBlock(x,z,y,r=.24,skip=0){
+ if(current.underpasses?.some(u=>u.blocks?.(x,z,y,r)))return true
  let list=current.walkCells.get(walkKey(x,z))
  if(!list)return false
  for(let o of list){
@@ -259,8 +266,8 @@ const campusArrivals={
  grad0:[51.221,-505.421,1.476,0.203],
  grad1:[52.147,-486.221,1.044,0.238],
  jingwen:[56.35,-506.119,1.571,0.076],
- main7:[-58.606,-537.928,2.8208,0.2133],
- zongheng:[-33.52,-440.57,-0.387,0.297],
+ main7:[-54.606,-537.928,2.7688,0.2133],
+ zongheng:[-39.417,-439.732,-0.052,0.246],
  fangta:[-78.51,-461.614,-1.967,.123],
  new5:[-158.37,-484.11,3.065,0.255],
  b15:[-137.784,-411.72,-0.867,0.382],
@@ -269,7 +276,7 @@ const campusArrivals={
  kindergarten:[-101.771,-369.829,0,0.207],
  pagoda:[-46,-365.518,0,0.242],
  dining:[52.482,-449.642,1.572,0.241],
- mainBath:[51.44,-418.94,2.241,0.17],
+ mainBath:[55.513,-411.472,1.889,0.084],
  mainBall:[13.823,-400.787,-1.449,0.146],
  gradCourt:[33.184,-456.131,1.544,0.232],
  yiyuan:[-35.993,-322.227,-0.769,0.25],
@@ -312,7 +319,7 @@ const campusArrivals={
  wensi:[621.354,105.539,3.132,0.311],
  finance:[675.374,36.985,-2.463,0.196],
  eastgate:[770.472,37.842,-1.61,0.047],
- eastStudy:[718.155,107,3.126,.276],
+ eastStudy:[749.325,103.227,3.126,.187],
  clinic:[330.778,-130.221,2.271,0.31],
  energy:[315.425,-19.963,0.019,0.288],
  eastWorks:[325.321,8.486,-0.547,0.16],
@@ -322,7 +329,7 @@ const campusArrivals={
  eastInfo:[381.814,10.932,-0.076,0.229],
  bank:[380.091,47.042,0.028,0.112],
  market:[423.815,24.983,-1.573,0.195],
- eastBath:[415,-104.532,-1.546,0.167],
+ eastBath:[414.905,-98.897,-1.048,-.062],
  e7:[408.942,-84.968,-1.921,0.268],
  e5:[409.002,-65.791,-1.033,0.314],
  e4:[414.72,-37.154,-2.099,0.234],

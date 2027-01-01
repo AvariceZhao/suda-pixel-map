@@ -1,7 +1,69 @@
 // 天赐庄 · 林堂、精正楼与维正楼之间。航拍里的前坪宽于通道，
 // 两端有横向深色嵌条，草坪四角的树留在方形石框中。
 // 铺石尺寸、路面横坡与树池高度按画面比例估绘。
+// Evergreen litter in the teaching lane, looking west from 东教楼 at
+// 02:18–02:35, and the narrow earth strip in front of the parking wall.
+function oldTreeVerge(a,b,edge,side,width,turn=false){
+ const L=b-a,steps=ceil(L/1.413),dx=L/steps
+ const pt=(t,v,h)=>turn?[edge+v*side,h,t]:[t,h,edge+v*side]
+ const flipped=(side>0)!==turn
+ const [cx,,cz]=pt((a+b)/2,width*.5,0)
+ groundKeep(cx,cz,turn?width:L,turn?L:width)
+ function vertex(j,k){
+  const t=a+dx*j
+  const depth=[0,.207,.466,width*.487,width*.839,width][k]
+  const roll=.032*cos(t*1.781)+.073*landNoise(j,53,side)
+  const y=k===0?.115:k===1?.169:k===2?.129+roll:k===3?.166+roll:k===4?.105+roll:-.046
+  const factor=clamp(min(j,steps-j)*.747,0,1)
+  return pt(t,depth,y*factor-.024*(1-factor))
+ }
+ for(let i=0;i<steps;i++){
+  for(let k=1;k<5;k++){
+   let q=[vertex(i,k),vertex(i,k+1),vertex(i+1,k+1),vertex(i+1,k)]
+   if(!flipped)q=[q[3],q[2],q[1],q[0]]
+   const rise=(q[3][1]-q[0][1])/dx
+   const hue=landNoise(i,17+k,side)
+   landQuad(...q,turn?[0,.998,-rise]:[-rise,.998,0],tint(k>2?0x7d6349:0x736043,.953+.143*hue),116)
+  }
+  const [x,,z]=pt(a+(i+.5)*dx,.111,0),ht=(i===0||i===steps-1)?.103:.198
+  B(x,z,-.079,turn?.249:dx-.011,turn?dx-.011:.249,ht+.079,i%3===1?0x8d8c6e:0x979481,6)
+  for(let k=0;k<9;k++){
+   if(i<1||i>=steps-1)continue
+   const j=k+17*i,v=.237+landNoise(j,49,side)*(width*.771-.313)
+   const [x,,z]=pt(a+(i+landNoise(j,53,side))*dx,v,0)
+   const phi=j*2.408,len=.073+.066*landNoise(j,57),w=.052+landNoise(j,2)*.034
+   const y=.194+.028*sin(j*.76)
+   const leaf=(s,t,h)=>[x+cos(phi)*s+sin(phi)*t,y+h,z+sin(phi)*s-cos(phi)*t]
+   landQuad(leaf(-len,0,-.045),leaf(.011,-w,-.003),leaf(len,0,.019),leaf(.014,w,.012),[0,.968,.234],
+    [0x986133,0x825230,0xb78048,0xa97335,0x724326][j%5],6)
+  }
+ }
+}
+function studyLaneEdges(){
+ oldTreeVerge(675.327,707.776,103.316,-1,4.954)
+ oldTreeVerge(675.327,707.776,110.689,1,5.383)
+ oldTreeVerge(61.349,99.248,756.063,1,2.904,true)
+ roadStripe([[675.961,107],[696.482,107],[699.527,107]],.137,0xe6e4d8,null,false)
+ // Drains lie on the carriageway side of the curb. Low chain toward the steps.
+ for(let [x,s] of [[678.812,-1],[692.916,1],[705.713,-1]]){
+  const z=107+s*3.342
+  B(x,z,-.012,1.118,.458,.079,0x494941,6)
+  for(let j=-6;j<=6;j++)B(x+j*.082,z,.066,.028,.427,.017,0x787871,6)
+ }
+ for(let i=0;i<=8;i++){
+  const x=676.482+i*3.72,z=116.946
+  B(x,z,.018,.091,.091,1.031,0x71776d)
+  B(x,z,.999,.133,.133,.09,0x9c9b80,6)
+  if(!i)continue
+  for(let j=0;j<6;j++){
+   const point=t=>[x-3.72+t*.62,z,.921-.233*sin(PI*t/6)]
+   overheadBar(...point(j),...point(j+1),.033,0x9e9b82)
+  }
+ }
+}
 function tianciLandform(){
+ studyLaneEdges()
+ culturePaving()
  // 情人坡本身已有完整的坡体、台阶与樱花坡面。
  groundKeep(65,-289.5,82.4,58.9)
  // 林堂北侧已有专门的弧角路沿和树下的麦冬，保留两条原有边线。
@@ -329,6 +391,71 @@ function courtyardTools(){
  const startPatch=()=>{first=g.i.length}
  return {g,earth,up,span,surface,height,tuft,collar,startPatch}
 }
+// Fill the narrow walk from the toe of the green mesh up to the curb.
+// Leave actual voids for the soil pits. All runs use the same world UV phase.
+function eastFieldPavers(){
+ const xmin=511.98,xmax=590.11,lo=3.946,hi=6.827
+ const pits=current.southWells||[]
+ groundKeep(551.05,5.312,78.42,3.35)
+ rect(551.05,5.457,78.16,3.057,'#afaba0')
+ function level(x,z){
+  const f=max(0,min(1,(abs(x-555)-2.023)/1.583,(x-xmin)*.637,(xmax-x)*.583))
+  const paved=.192-.051*(z-lo)/(hi-lo)+.009*cos(.583*x)
+  return .047+(paved-.047)*f
+ }
+ function run(a,b,p=lo,q=hi){
+  if(b-a<.014||q-p<.013)return
+  const steps=max(1,ceil((b-a)/.814))
+  for(let j=0;j<steps;j++){
+   const u=lerp(a,b,j/steps),v=lerp(a,b,(j+1)/steps)
+   const points=[[u,p],[u,q],[v,q],[v,p]]
+   const pos=points.map(([x,z])=>[x,level(x,z),z])
+   let normal=V(...pos[1]).sub(V(...pos[0])).cross(V(...pos[3]).sub(V(...pos[0]))).normalize()
+   const first=facets.uv.length
+   landQuad(...pos,normal.toArray(),0xb6afa5,112)
+   for(let n=0;n<4;n++){
+    facets.uv[first+n*2]=points[n][0]-xmin
+    facets.uv[first+n*2+1]=points[n][1]-lo
+   }
+   for(const [s,t] of [[0,1],[1,2],[2,3],[3,0]]){
+    if((j>0&&s===0)||(j+1!==steps&&s===2))continue
+    const A=pos[s],D=pos[t],h=hypot(A[0]-D[0],A[2]-D[2])
+    landQuad(D,A,[A[0],-.043,A[2]],[D[0],-.043,D[2]],[(A[2]-D[2])/h,0,(D[0]-A[0])/h],0x8c8274,6)
+   }
+  }
+ }
+ let end=xmin
+ for(const [x,z] of pits){
+  const a=x-.965,b=x+.965,c=z-.681,d=z+.681
+  run(end,a);run(a,b,lo,c);run(a,b,d,hi)
+  for(const side of duo){
+   B(x+.889*side,z,.017,.153,1.354,.165,0x918f83,stone)
+   B(x,z+.607*side,.014,1.639,.139,.167,0x9b998e,stone)
+  }
+  B(x,z,.003,1.636,1.151,.093,0x72563e,105)
+  for(let i=0;i<17;i++){
+   const u=x+.671*cos(i*1.77),v=z+.468*sin(i*1.768)
+   B(u,v,.088,.129+.093*sin(i),.128,.037+.062*landNoise(i,round(x)),i%3?0x8a7347:0x748338,105,.2,i*.181)
+  }
+  end=b
+ }
+ run(end,xmax)
+ const count=72
+ for(let i=0;i<count;i++){
+  const u=lerp(xmin,xmax,i/count),v=lerp(xmin,xmax,(i+1)/count)
+  const x=(u+v)*.5,h=level(x,hi)+.017
+  B(x,6.922,-.091,v-u-.009,.191,h+.091,i%3?0x999587:0x928c7d,100)
+  B(x,7.07,-.036,v-u-.01,.094,.072,0x726f62,103)
+ }
+ for(const x of [516.814,533.003,562.306,583.515]){
+  // Small rectangular cast iron drains with independent ribs.
+  B(x,7.195,-.022,.873,.337,.049,0x554f44,6)
+  for(let k=-4;k<=4;k++)B(x+.091*k,7.195,.027,.034,.274,.023,0x827866,6)
+ }
+ // Cross-fall transition at the open gate. Keep the threshold low.
+ const approach=[[552.781,.021,3.138],[552.781,.057,3.949],[557.218,.057,3.949],[557.218,.021,3.138]]
+ landQuad(...approach,[0,1,-.045],0xb3a997,107,74)
+}
 function eastLandform(){
  const {g,earth,up,span,surface,height,tuft,collar,startPatch}=courtyardTools()
  function trackField(){
@@ -372,10 +499,71 @@ function eastLandform(){
   for(let x of [-12.517,-9.464])line([[x,-34.637],[x,-53.146]],.124)
   line([[-12.52,-52.718],[-9.464,-52.718]],.104)
   const [mx,mz]=field(.859,-38.642)
-  B(mx,mz,.024,5.438,2.364,.169,0x325476,6)
-  B(mx,mz,.186,5.489,2.407,.257,0x488dbd,6)
-  for(let j=-1;j<=1;j++)B(mx+j*1.823,mz,.432,1.81,2.392,.084,j?0x569dc5:0x5198c1,6)
-  for(let x of [-2.554,-.88,.88,2.554])B(mx+x,mz,.153,.059,2.439,.289,0x8cc4d7,6)
+  // The mat behind the north goal has a yellow perimeter band, blue
+  // vinyl cover and projecting handles. Leave the outer run clear.
+  const cord=0xa2b6b9,alum=0xb7c0c1,navy=0x285181
+  B(mx,mz,.005,5.486,2.421,.227,0x343d4b,6)
+  B(mx,mz,.213,5.511,2.446,.121,navy,6)
+  B(mx,mz,.327,5.549,2.455,.304,0xeab852,6)
+  B(mx,mz,.628,5.549,2.479,.073,navy,6)
+  for(let j=-1;j<=1;j++){
+   B(mx+j*1.834,mz,.692,1.818,2.433,.086,j?0x4d79b9:0x5784c2,6)
+   B(mx+j*1.834,mz,.776,1.722,2.33,.024,j?0x5685bf:0x608ac3,6)
+   for(let s of duo)for(let r of duo){
+    const a=mx+j*1.843+s*.422
+    B(a,mz+r*1.234,.336,.101,.057,.323,0xc79842,6)
+    B(a,mz+r*1.263,.397,.078,.031,.157,navy,6)
+   }
+  }
+  for(let s of duo){
+   const x=mx+2.414*s,z=mz-1.513
+   B(x,z,.012,.691,.477,.083,0x4e5656,6)
+   B(x,z,.091,.124,.116,.419,0x6b736c,6)
+   B(x,z,.432,.074,.078,2.367,alum)
+   B(x,z,2.751,.094,.086,.078,navy,6)
+   B(x-s*.041,z,1.835,.174,.113,.102,0x4762a2,6)
+   for(let j=0;j<9;j++)
+    B(x,z-.043,1.368+j*.147,.053,.024,.029,j%2?0xe4dbba:0x934437,6)
+   // The horizontal crossbar and hurdles are brought out for the meets.
+   B(mx+1.162*s,z,1.936,2.335,.042,.046,0xf1de88,62,-1)
+   B(mx+2.369*s,z,1.932,.199,.049,.055,0x994638,62,-1)
+  }
+  // A pair of blue pull-up bays between the bleacher end and the fence.
+  // The chrome tubes hang between the red lugs and do not float in mid-air.
+  groundKeep(516.614,-7.403,6.553,7.454)
+  for(let [x,z,angle] of [[514.398,-6.378,H],[518.759,-10.123,0]]){
+   at(x,z,angle,()=>{
+    for(let j=-1;j<=1;j++){
+     const a=j*1.871,h=j<0?2.415:2.693
+     B(a,0,.005,.309,.304,.086,0x8b877d,stone)
+     B(a,0,.085,.173,.173,.112,0x1a466f)
+     B(a,0,.182,.127,.127,h-.173,0x2464af)
+     B(a,0,h-.115,.148,.148,.134,0xcd5534,6)
+     B(a,0,h+.015,.143,.143,.031,cord,6)
+    }
+    B(0,0,2.299,.148,.148,.125,0xc64d2c,6)
+    for(let s of duo){
+     const y=s<0?2.356:2.64
+     B(.936*s,0,y,1.846,.044,.048,alum,6)
+     for(let a of [.166,1.71])B(a*s,0,y-.006,.175,.055,.059,0xeaa44e,6)
+    }
+   })
+  }
+  for(let s of duo){
+   // Hurdles parked against both ends of the central raised platform.
+   for(let j=0;j<3;j++){
+    const x=521.046+.248*j,z=-60.75+s*4.013
+    for(let t of duo){
+     const a=z+t*.574
+     B(x+.283,a,.041,.619,.083,.083,0xefe9d9,62,-1)
+     B(x,a,.122,.061,.071,.499,0x62437a,62,-1)
+     B(x,a,.618,.049,.063,.403,0xe9e6d9,62,-1)
+    }
+    for(let i=-3;i<=3;i++)B(x,z+i*.183,.965,.074,.183,.123,i%2?0xece8e2:0x633e75,62,-1)
+   }
+  }
+
+
   // 先铺直段，再接两弯。归一化的长轴、短轴分别与八条原有跑道线相切。
   const arcs=[]
   for(let s of duo){
@@ -639,6 +827,7 @@ function eastLandform(){
  }
  gardenBeds()
  trackField()
+ eastFieldPavers()
  pondPark()
  avenue()
 }
@@ -671,8 +860,13 @@ function northLandform(){
    const q=V(...v).sub(V(...u)).cross(V(...b).sub(V(...a))).normalize()
    if(q.y<0)q.negate()
    facets.p.push(x,y,z);facets.n.push(q.x,q.y,q.z)
-   facets.c.push(1,1,1,20);facets.code.push(0,site)
-   facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)
+   if(brick){
+    facets.c.push(.681,.675,.643,111);facets.code.push(0,0)
+    facets.uv.push(z,.785*x)
+   }else{
+    facets.c.push(1,1,1,20);facets.code.push(0,site)
+    facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)
+   }
    if(!active(i-1,j-1))continue
    const t=s+j*n+i
    if(neg)facets.i.push(t-n-1,t-n,t,t-n-1,t,t-1)
@@ -1339,16 +1533,6 @@ function westLandform(){
      const q=j-3
      sedge(x-s*(abs(q)<2?.898:.571),z+q*1.101,.192,.217+.103*cos(q+s),j)
     }
-   }
-   // 画面里鼎座两边各有两个方框。此处同时是斜向汇车段，保留石边和深色中心，收成齐地花纹。
-   for(let [i,z] of [-632.351,-629.105].entries()){
-    const x=center+s*4.546,rows=[]
-    for(let [u,v] of [[-1.231,foot],[-1.153,.049],[-.969,.061],[-.924,.028],[.924,.03],[1.012,.061],[1.159,.049],[1.231,foot]]){
-     const p=(r,y)=>[x+r,z+u,y]
-     rows.push([p(-1.417,foot),p(-1.341,v),p(-1.182,v),p(-1.074,min(v,.026)),p(.023,v*.741),p(1.074,min(v,.026)),p(1.182,v),p(1.341,v),p(1.417,foot)])
-    }
-    loft(rows,[edge,cap,edge,grit,grit,edge,cap,edge])
-    for(let j of duo)B(x,z+j*1.076,foot,2.381,.15,.088,0xd3c9b8,12)
    }
   }
   // 中间石板脊线轻轻抬起，横缝做成两片相接的倒角。
@@ -3274,15 +3458,20 @@ function eastCourtyardGrades(){
  const span=(a,b,n)=>Array.from({length:n+1},(_,i)=>lerp(a,b,i/n))
  const warm=0xc7c2b5,ash=0xb2b4af,sand=0xd1c9b9
  // 断面自西向东、逐行向南。路面保留原有铺地与阴影，植土与季节着色使用同一套世界坐标。
- function grade(rows){
+ function grade(rows,brick=false){
   const n=rows[0].length,m=rows.length,k=facets.p.length/3,walls=[]
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){
    const [x,h,z]=rows[j][i],a=rows[j][max(0,i-1)],b=rows[j][min(n-1,i+1)]
    const c=rows[max(j-1,0)][i],d=rows[min(j+1,m-1)][i]
    const r=V(...d).sub(V(...c)).cross(V(...b).sub(V(...a))).normalize()
    facets.p.push(x,h,z);facets.n.push(r.x,r.y,r.z)
-   facets.c.push(1,1,1,20);facets.code.push(0,site)
-   facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)
+   if(brick){
+    facets.c.push(.681,.675,.643,111);facets.code.push(0,0)
+    facets.uv.push(z,.785*x)
+   }else{
+    facets.c.push(1,1,1,20);facets.code.push(0,site)
+    facets.uv.push((x-current.cx)/current.texSize+.5,.5-(z-current.cz)/current.texSize)
+   }
    const p=k+i+j*n
    if(i&&j)facets.i.push(p-n-1,p,p-n,p-n-1,p-1,p)
    function side(u,v){walls.push([u,v])}
@@ -3402,8 +3591,9 @@ function eastCourtyardGrades(){
   // 地面色带通过原通道延伸至多处树池的内侧。两排棕榈旁停放的车仍落在原坪面。
   for(let [z,v] of [[-95.113,-51.921],[-41.238,-15.53]]){
    const inner=409.679
-   slope([inner,411.871,412.574],span(z,v,ceil((v-z)/2.365)),(x,b)=>
-    .052+.058*clip((412.574-x)/2.779)*ease(min(b-z,v-b)/1.973))
+   const end=412.071,ts=span(z,v,ceil((v-z)/2.237))
+   grade(ts.map(b=>[inner,411.81,end].map(x=>[x,.064+.057*clip((end-x)/2.392)*ease(min(b-z,v-b)/1.973),b])),true)
+   border(412.018,z,412.018,v,.108,.193,0x999992,.92)
    const k=z< -50?5:3
    for(let n=0;n<k;n++){
     const t=lerp(z,v,n/k),w=lerp(z,v,(n+1)/k),mid=t+.633

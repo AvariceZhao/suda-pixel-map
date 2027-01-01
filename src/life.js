@@ -8,19 +8,8 @@ function lightMap(){
  g.fillStyle=b;g.fillRect(0,0,96,96);lightTexture=new T.CanvasTexture(c);return lightTexture
 }
 function lamplights(){
- let tex=lightMap(),lights=[...lamps]
- // 光源随模型上的灯具定位。地标的寻路坐标可能落在球场或马路中央。
+ const tex=lightMap(),lights=lamps.slice()
 
- if(!site){
-  for(let s of [-1,0,1])lights.push([s*9,3.94,14.5,18],[s*7,1,-102,11])
-  lights.push([0,39.95,2,16],[-51,7,48,15],[-46,26,-414,16])
- }else if(site===1){
-  for(let i=0;i<10;i++)lights.push([sin(i*TAU/10)*36,4,-200+cos(i*TAU/10)*36,17])
- }else if(site===2){
-  for(let i=-2;i<=2;i++)lights.push([6,3,i*10,15])
- }else{
-  for(let i=-7;i<=7;i++)lights.push([179,4.5,i*6.9,12])
- }
  // 天空由底层画布绘制。光晕只给已覆盖的场景加光，保留轮廓的原始覆盖率，
  // 避免后处理把透明背景上的微弱亮度除以极小的 alpha，放大成白色圆斑。
  let m=()=>new T.MeshBasicMaterial({
@@ -98,20 +87,132 @@ function lightUpdate(cam){
  })
  lamplight.instanceMatrix.needsUpdate=true
 }
-function pixelCar(isBus){
- let c=isBus?pick([0x148478,0x179799,0x246f91]):pick([milk,0xfdc43d,0xbc423a,0xfbedd2,0x487996])
- let d=isBus?13:6,w=isBus?3.93:3.44
- B(0,0,.56,w,d,1.41,c)
- B(0,0,1.95,w-.25,isBus?d-.15:d*.62,isBus?1.72:1.12,0x355671,8)
- B(0,0,isBus?3.61:2.97,w-.14,isBus?d-.11:d*.6,.47,isBus?milk:c,6)
- for(let s of duo){
-  for(let k of duo){
-   B(s*(w*.5-.25),d*.311*k,.02,.72,1.31,1.22,0x303d46)
-   B(s*(w*.5-.56),d*.51*k,1.12,.66,.22,.61,k===1?0xffefbf:0xef3f26,k>0?4:0,.95)
-  }
-  if(isBus)for(let i=-3;i<=3;i++)B(s*(w*.5-.1),i*1.71,1.87,.31,.24,1.87,ivory)
+// Vehicles face local +Z. The wheels touch y=0, the lower sill is
+// separate from the axle and the passenger glass is recessed into a dark frame.
+function laneWheel(x,z,r,s,detail){
+ const rubber=0x2c3033,chrome=0x929496
+ B(x,z,.014,.309,1.449*r,r*1.955,rubber)
+ B(x,z,r*.293,.314,1.974*r,r*1.393,rubber)
+ const u=x+s*.167
+ B(u,z,r*.417,.078,.911*r,r*1.142,chrome,6)
+ B(u,z,r*.552,.078,1.153*r,.88*r,chrome,6)
+ if(detail){
+  B(u+s*.036,z,r*.742,.067,.507*r,r*.515,0x595e61,6)
+  for(let j of duo)for(let k of duo)B(u+s*.041,z+j*r*.28,r*(.656+.558*(k>0)),.034,r*.118,r*.119,0xc6c9c5,6)
  }
 }
+function roadSedan(col,tall=false,detail=true){
+ const glass=0x293c48,rim=0x42464a,L=tall?6.241:5.884,b=L*.5,w=tall?2.667:2.526
+ const h=tall?2.212:1.931,axle=L*.308
+ B(0,0,.311,w-.472,L-.429,.208,rim)
+ B(0,0,.456,w,L-.23,.743,col)
+ B(0,-.129,1.192,w-.114,L*.704,.143,tint(col,1.018),6)
+ B(0,-.155,1.325,w-.266,L*.626,h-1.389,glass,115)
+ B(0,tall?-.386:-.176,h-.213,w-.351,L*(tall?.547:.439),.297,col,6)
+ B(0,-.254,h+.079,w-.571,L*(tall?.458:.371),.064,tint(col,1.083),6)
+ B(0,b-.087,.467,w-.139,.187,.476,col)
+ B(0,b-.036,.612,1.201,.158,.338,rim,6)
+ B(0,-b+.094,.483,w-.134,.147,.517,col)
+ B(0,-b+.054,1.008,w-.291,.157,.186,col)
+ for(let s of duo){
+  B(s*(w*.5-.293),b-.078,.869,.485,.178,.213,0xeee4c9,detail?6:4,.85)
+  B(s*(w*.5-.291),-b+.059,.831,.494,.175,.243,0xba3029,6)
+  B(0,(b+.037)*s,.595,.686,.083,.197,0x235587,6)
+  B(s*(w*.5-.133),-.121,1.301,.084,.127,h-1.43,rim)
+  B(s*(w*.5+.041),1.089,1.337,.314,.194,.139,col,6)
+  for(let k of duo)laneWheel(s*(w*.5-.131),k*axle,.457,s,detail)
+  if(!detail)continue
+  B(s*(w*.5-.061),-.059,.512,.152,L-.678,.099,tint(col,.761),6)
+  for(let k of duo){
+   B(s*w*.5,.217+k*.791,1.047,.031,.176,.038,0x919693,6)
+   B(s*w*.5,-.168+k*1.399,.648,.017,.023,.566,tint(col,.68),6)
+   B(s*(w*.5-.084),-.235+k*(L*.278),1.261,.094,.112,h-1.387,col,6)
+  }
+  if(tall)B(s*(w*.5-.341),-.21,h+.122,.095,L*.424,.059,0x4f5354,6)
+ }
+}
+// The long-distance white coach and the blue coaches by 东教楼 are
+// observed parked in the walkthrough. Their operator markings are not legible.
+function roadCoach(col,coach=false,livery=false){
+ const pane=0x283a3f,rim=0x3c474a,chrome=0x9a9d9a
+ const b=coach?6.603:6.128,w=coach?3.213:3.16,half=.5*w,high=coach?4.298:3.985
+ const skirt=coach?0xd3cfbe:col
+ B(0,0,.325,w-.481,2*b-.436,.456,0x3b4041)
+ B(0,0,.549,w,2*b-.129,1.408,col)
+ B(0,0,1.949,w-.094,b*2-.156,high-2.117,pane,115)
+ B(0,0,high-.171,w-.153,2*b-.207,.207,col,6)
+ B(0,-.817,high+.035,w-1.043,6.284,.172,tint(col,1.049),6)
+ B(0,-1.363,high+.206,w-1.414,2.858,.087,0xbfc2bb,6)
+ for(let j=-1;j<=1;j++)B(0,-1.356+j*.797,high+.29,.941,.368,.036,0x8c908a,6)
+ // Broad curved windscreen, front skirt and recessed rear louvres.
+ B(0,b-.089,1.64,w-.183,.227,high-1.87,0x243540,115,1)
+ B(0,b-.038,1.381,w-.322,.152,.289,rim)
+ B(0,b-.048,.561,w-.351,.201,.816,skirt,6)
+ B(0,b+.022,.681,1.492,.086,.243,0x505452)
+ B(0,b+.063,.691,.682,.074,.198,0xe1ad42,6)
+ B(0,-b+.059,1.973,w-.303,.119,high-2.357,pane,115)
+ B(0,-b+.038,1.009,w-.864,.131,.637,0x767b73,6)
+ B(0,-b-.012,.642,.721,.131,.207,0xebbc43,6)
+ for(let s of duo){
+  B(s*(half-.299),b+.016,.791,.449,.104,.219,0xf4ebc5,coach?6:4,.759)
+  B(s*(half-.211),-b+.017,.769,.171,.131,.889,0xb53925)
+  B(s*half,0,.596,.079,b*1.92,.172,skirt,6)
+  B(s*(half-.02),0,1.952,.072,b*1.959,.063,chrome,6)
+  B(s*(half-.021),0,high-.301,.082,b*1.949,.13,rim,6)
+  B(s*half,0,high-.152,.071,b*1.928,.119,col,6)
+  for(let k=-3;k<=3;k++){
+   const z=k*b*.262
+   B(s*(half-.039),z,1.983,.057,.095,high-2.162,rim)
+   if(coach){
+    const t=(s+k)%3?0x718990:0x8a9695
+    B(s*(half-.047),z-.149,2.019,.027,.193,high-2.318,t,6)
+    B(s*(half-.046),z+.087,2.06,.031,.086,high-2.476,0x5a6b72,6)
+   }
+  }
+  B(s*(half-.017),b-.184,1.482,.116,.129,high-1.673,col)
+  B(s*(half-.021),b-1.372,.631,.106,1.08,high-.864,rim)
+  const windowZ=b-1.406
+  B(s*half,windowZ,1.043,.078,.895,high-1.44,pane,115)
+  B(s*half,windowZ,.589,.079,1.201,.144,0x606863)
+  B(s*(half+.127),b-.224,high-.423,.583,.139,.101,rim)
+  B(s*(half+.383),b-.118,high-1.416,.173,.294,1.058,col,6)
+  B(s*(half+.474),b-.119,high-1.379,.034,.178,.908,rim,6)
+  for(let k of duo)laneWheel(s*(half-.126),b*(k>0?.57:-.532),.622,s,coach)
+  if(!coach)continue
+  for(let k=-1;k<=1;k++){
+   let z=.205+k*1.466
+   B(s*half,z,.837,.029,1.398,.997,tint(col,.927),6)
+   B(s*(half+.018),z,1.579,.034,.261,.079,0x787e7f,6)
+  }
+  for(let k=0;k<8;k++){
+   B(0,-b-.027,1.088+k*.068,w-1.066,.047,.029,chrome,6)
+   B(s*half,-b+1.021,.954+k*.091,.032,1.445,.046,0x737b7a,6)
+  }
+  if(livery){
+   // Gold wave motif on the broad side panels.
+   for(let k=0;k<28;k++){
+    const z=k*.311-4.417,y=1.363+.341*sin(z*1.016)
+    if(abs(z)<2.918||y>1.238)B(s*(half+.033),z,y,.038,.32,.257,0xe8b642,6)
+    if(abs(z)<2.805)B(s*(half+.034),z,y-.267,.04,.329,.112,0xeece73,6)
+   }
+  }
+ }
+ if(coach){
+  B(0,b+.038,1.528,.164,.069,.181,chrome,6)
+  B(.681,b+.04,1.823,.537,.076,.301,0xa34768,6)
+  for(let k of duo){
+   overheadBar(k*.796,b+.048,1.689,k*.296,b+.063,2.288,.047,rim)
+   B(k*1.05,b+.043,1.088,.55,.082,.054,chrome,6)
+   B(k*1.232,b+.036,.973,.221,.047,.073,0xefaa35,6)
+  }
+ }
+}
+function pixelCar(isBus){
+ if(isBus)roadCoach(pick([0x188074,0x1c8195,0x2f699a]))
+ else roadSedan(pick([milk,0xcaad61,0xb34742,0xe7e5d9,0x496781]),false,false)
+}
+
+
 // 东吴桥的上扶手高 1.726。按桥上行人的照片把它放在腰与胸口之间。
 // 各部件以脚底为原点，面朝局部 +Z，转身时连同背包、雨伞一起旋转。
 function passenger(){
@@ -332,14 +433,14 @@ function setupLife(){
   }
  })
  let buses=[
-  [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,165]],[...moatRoad,[271.6,-63.416],[270.957,-46.917],[269.19,-8.541],[268.548,9.257],[267.649,26.189],[266.542,32.907],[263.214,40.88],[258.221,49.973],[256.386,56.735],[255.439,64.961],[253.432,98],[251.919,125],[250.475,151],[249.094,175.9]]],
+  [[[-124,-673],[113,-673],[172,-662],[260,-661],[480,-661]],[[750,-148],[750,96.772],[750.634,101.576],[752.862,104.776],[756.916,106.647],[762.281,107],[766.343,107],[771.271,108.497],[775.181,111.355],[778.055,116.766],[779,122],[779,169.225]],[...moatRoad,[271.6,-63.416],[270.957,-46.917],[269.19,-8.541],[268.548,9.257],[267.649,26.189],[266.542,32.907],[263.214,40.88],[258.221,49.973],[256.386,56.735],[255.439,64.961],[253.432,98],[251.919,125],[250.475,151],[249.094,175.9]]],
   [[[-362,106.798],[376,-25.304]],[[-353,-307],[83,-307],[129,-318.25],[212,-318.25],[253,-307],[330,-307]],[[347.6,-280],[347.6,-35]]],
-  [[[-252,-6],[-149,-6]],[[219,226.582],[294,218],[299,161],[298.046,-45]],[[180,231.345],[93,241.3],[14,244.304],[-65,244.431],[-165,244.847]]],
-  [[[289,-215],[289,296]],[[-254,-152],[-109,-152],[24,-148]],[[126,-102],[126,142]]]
+  [[[-267.236,-6],[-223.398,-6],[-216.461,-5.893],[-213.291,-4.623],[-211.449,-1.673],[-211,2.789],[-211,91.231]],[[219,226.582],[294,218],[299,161],[298.046,-45]],[[180,231.345],[93,241.3],[14,244.304],[-65,244.431],[-165,244.847]]],
+  [[[290.754,-215],[290.754,296]],[[-254,-152],[-109,-152],[24,-148]],[[126,-102],[126,142]]]
  ][site]
- for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,site===1&&ps===buses[0]?3.65:1.97)
+ for(let ps of buses)for(let i=0;i<3;i++)actor('car',ps,i===1?14:18.6,()=>pixelCar(i===1),i*.28+.017,site===1&&ps===buses[0]?3.65:!site&&ps===buses[1]?1.622:site===3&&ps===buses[0]?(i===1?2.336:5.522):1.97)
  if(!site)actor('boat',[[181.4,-538],[183.6,-462],[186.6,-332],[184.3,-212],[178.8,-96],[175.2,-13],[170.5,58],[168,132],[164,172]],6.15,punt,.329)
- if(site===3)actor('boat',[[323,-164],[328,18],[338,239]],7.21,punt,.24)
+ if(site===3)wuCanalTraffic()
  addDucks()
  let good=roads.filter(o=>!o.deck&&o.type<2&&o.ps.length===2&&hypot(o.ps[0][0]-o.ps[1][0],o.ps[0][1]-o.ps[1][1])>53)
  for(let i=0;i<min(good.length*2,54);i++){
@@ -352,11 +453,13 @@ function setupLife(){
   }else if(site===1){
    if(x===0&&z===-329)continue
    lane=x< -300?.8:min(lane,1.35)
+   if(z===149)lane=.27 // A04 路侧停车后剩余的行人空间
   }else if(site===2){
    if(z===200||z===229.42)continue
    if(x===-329)lane=.8
    if(x===-185||x===-54)lane=1.35
   }else if(x===273)continue
+  if(r.walkLane!=null)lane=r.walkLane
   actor('walk',r.ps,vary(1.74,3.52),passenger,ran(),lane)
  }
  if(!site){
@@ -393,6 +496,17 @@ function life(t){
   let seg=o.segments.find(v=>d<=v.start+v.d)||o.segments[o.segments.length-1],f=clamp((d-seg.start)/seg.d,0,1)
   let a=seg.a+(s<0?PI:0),c=cos(a),b=sin(a),u=lerp(seg.x,seg.u,f)-c*o.lane,w=lerp(seg.z,seg.v,f)+b*o.lane,h=lerp(seg.y,seg.h,f)
   let walk=o.type==='walk',flag=o.type==='flag'
+  // Leave space beside the coach on the west kerb of the east campus.
+  // End the taper well beyond its mirrors, before the next crossing.
+  if(!site&&seg.x===750&&seg.u===750&&w>51&&w<109){
+   const f=clamp(min(w-51,109-w)/15,0,1)
+   if(walk)u=lerp(u,s>0?749.917:755.13,f)
+   if(o.type==='car'){
+    u+=f*f*(3-2*f)*(s>0?2.879:2.349)
+    a+=.198*f*(1-f)*Math.sign(80-w)*s*4
+    b=sin(a);c=cos(a)
+   }
+  }
   if((walk||o.type==='car')&&h<.42)h=max(h,landHeight(u,w))
   if(!site&&o.type==='boat'){
    if(moving.count>o.st/11)uni.moatSkiff.value.set(u,w,b,c)

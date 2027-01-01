@@ -18,8 +18,8 @@ const moods=[
 ]
 const SS=['春','夏','秋','冬'],DATES=['04.05','07.15','11.12','01.12'],weather=()=>wNames[skyType]
 let uni={
- creekView:{value:null},creekActive:{value:0},birds:{value:Array.from({length:4},()=>new T.Vector4(-2000,-2000,0,1))},shoreNight:{value:0},riverPoles:{value:[V(),V()]},railLights:{value:[V(),V(),V(),V()]},shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
- groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},rippleTile:{value:null},moatView:{value:null},moatBanksMap:{value:null},moatProj:{value:new T.Matrix4()},moatPixel:{value:new T.Vector2()},moatSkiff:{value:new T.Vector4(-999,-999,0,1)},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
+ courtView:{value:null},courtActive:{value:0},creekView:{value:null},creekActive:{value:0},birds:{value:Array.from({length:4},()=>new T.Vector4(-2000,-2000,0,1))},shoreNight:{value:0},riverPoles:{value:[V(),V()]},railLights:{value:[V(),V(),V(),V()]},shadowSlope:{value:0},practiceRoom:{value:V()},practiceMotion:{value:new T.Vector4()},
+ sciId:{value:-2},lingId:{value:-2},groveUV:{value:V()},tWood:{value:null},tLitter:{value:null},tShadow:{value:null},tLetters:{value:null},tLand:{value:null},tStreets:{value:null},tAggregate:{value:null},rippleTile:{value:null},moatView:{value:null},moatBanksMap:{value:null},moatProj:{value:new T.Matrix4()},moatPixel:{value:new T.Vector2()},moatSkiff:{value:new T.Vector4(-999,-999,0,1)},tCourt:{value:null},depthMatrix:{value:new T.Matrix4()},texel:{value:1/3072},sunDir:{value:V()},ambient:{value:V()},sunColor:{value:V()},night:{value:0},wet:{value:0},ice:{value:0},haze:{value:0},hazeCol:{value:V()},time:{value:0},quarter:{value:2},pickID:{value:-1},activeID:{value:-1},roaming:{value:0},preview:{value:0}
 }
 function initGPU(){
  try{
@@ -57,6 +57,8 @@ function relight(update=true){
  uni.night.value=night;uni.wet.value=rain?wxPower:0;uni.quarter.value=season
  uni.ice.value=snowDepth;uni.haze.value=skyType===4?.39*wxPower:skyType===2?.094*wxPower:skyType===3?.085*wxPower:0
  uni.hazeCol.value.set(...rgb(m.c[1]))
+ uni.sciId.value=!site&&by?.science?by.science.num:-2
+ uni.lingId.value=!site&&by?.ling?by.ling.num:-2
  uni.sunDir.value.copy(s);uni.ambient.value.copy(m.av);uni.sunColor.value.copy(m.dv)
  post.material.uniforms.bloom.value=night
  if(refreshCanopies())update=true
@@ -138,7 +140,11 @@ void main(){
   wp=q.xyz;vn=normalize(mat3(modelMatrix)*n);vc=tone;id=code;st=uv;
   gl_Position=projectionMatrix*viewMatrix*q;
 }`
-const foliageGLSL=`vec3 foliage(float t){
+const foliageGLSL=`vec3 shrubTint(vec3 base,vec3 season){
+ float pigment=(1.-smoothstep(.487,.801,base.g))*smoothstep(.013,.103,base.g-max(base.b,base.r));
+ return mix(base*season,base*(vec3(.794)+season*.37)+season*vec3(.092,.066,.073),pigment);
+}
+vec3 foliage(float t){
  if(quarter<.5) {
   if(t<.18)return vec3(.235,.633,.416);
   if(t<.365)return vec3(.54,.794,.365);
@@ -181,7 +187,7 @@ uniform float shoreNight,shadowSlope;
 uniform vec3 railLights[4];
 uniform vec3 practiceRoom;
 uniform vec4 practiceMotion;
-uniform sampler2D tLand;
+uniform sampler2D tLand,tAggregate;
 uniform vec2 moatPixel;
 uniform sampler2D tLetters;
 uniform mat4 depthMatrix;
@@ -192,6 +198,34 @@ float hash(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*.1031);
  p3+=dot(p3,p3.yzx+33.33);
  return fract((p3.x+p3.y)*p3.z);
+}
+// Saw cuts, pale aggregate and the parallel lines of a transverse broom.
+// Fade each line according to the footprint along its normal. This prevents
+// flashing when the camera almost grazes the surface or yaws along a seam.
+float broomMarks(float x,float width){
+ float live=1.-smoothstep(.009,.067,width);
+ if(live<.003)return 0.;
+ float row=floor(x/3.355);
+ float offset=hash(vec2(row,21.517))*.28;
+ float grooves=fract(x/.074+offset);
+ float ridge=sin(6.283*grooves);
+ float depth=.73+.27*hash(vec2(floor(x/.074),row));
+ return live*(ridge*.032+max(.0,ridge-.352)*.015)*depth;
+}
+// EPDM surface. Coarse screened grains and flecks of binder are stored
+// in the same prefiltered tile as the road, at a different physical scale.
+// Screen derivatives are passed in before testing the court boundaries.
+vec3 epdm(vec3 paint,vec2 p,vec2 dx,vec2 dy){
+ float footprint=max(length(dx),length(dy));
+ if(footprint>.52)return paint;
+ mat2 R=mat2(.915,.402,-.402,.915);
+ vec3 chip=textureGrad(tAggregate,p/8.377,dx/8.377,dy/8.377).rgb-.5;
+ vec3 coat=textureGrad(tAggregate,R*p/23.533,R*dx/23.533,R*dy/23.533).rgb-.5;
+ float near=1.-smoothstep(.017,.137,footprint);
+ float pores=chip.x*(.264+.097*near)+chip.y*.179+coat.z*.092;
+ float binder=(.073*coat.g+.038*chip.b)*(1.-smoothstep(.194,.477,footprint));
+ float bright=.079*smoothstep(.156,.281,chip.x+.263*coat.y)*near;
+ return paint*(1.+pores+binder)+bright*vec3(1.,.887,.797);
 }
 float shade(vec3 p){
  // Compare each filter tap against its own point on the receiver. Using
@@ -222,11 +256,37 @@ float joint(float x,float halfWidth){
 }
 uniform sampler2D tWood,tLitter;
 uniform vec3 groveUV;
+uniform float lingId,sciId;
+float crownCoverage=0.;
+float brokenLight(vec3 p){
+ vec2 px=p.xz;
+ vec2 dx=dFdx(px),dy=dFdy(px);
+ float size=max(length(dx),length(dy));
+ if(size>.28||sunDir.y<.071)return 0.;
+ // The point on a canopy above a receiver moves with solar elevation.
+ // The height band limits the approximation to near-ground receivers.
+ vec2 drift=sunDir.xz/max(.447,sunDir.y);
+ vec2 pos=px+drift*(7.61-p.y);
+ vec2 uv=.5+(pos-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+ vec2 trees=textureLod(tWood,uv,.25).ba;
+ float foliage=quarter<.5?.54:quarter<1.5?1.:quarter<2.5?.677:.051;
+ float cover=smoothstep(.009,.413,dot(trees,vec2(foliage,1.)));
+ if(cover<.002)return 0.;
+ mat2 rot=mat2(.704,.707,-.707,.704);
+ vec2 a=pos/9.597,b=rot*(px+drift*5.77)/15.634;
+ float leaves=textureGrad(tAggregate,a,dx/9.597,dy/9.597).a;
+ float gaps=textureGrad(tAggregate,b,rot*dx/15.634,rot*dy/15.634).a;
+ float small=textureGrad(tAggregate,rot*pos/4.773,rot*dx/4.773,rot*dy/4.773).a;
+ float shadow=smoothstep(.175,.864,leaves*.587+gaps*.38+small*.291);
+ float strength=smoothstep(.082,.38,sunDir.y)*(1.-smoothstep(.024,.254,size));
+ crownCoverage=cover*strength*(1.-.78*wet)*(.23+.77*max(foliage,trees.y));
+ return shadow;
+}
 void woodSurface(inout vec3 c,vec2 uv,bool allow,float water){
    // The leaf layer is part of the terrain: no decal plane, depth offset
    // or screen-space noise. Sample both mip chains before a surface test.
    vec3 woods=texture2D(tWood,uv).rgb;
-   float shadeAmount=quarter<.5?.128:quarter<1.5?.257:quarter<2.5?.174:.017;
+   float shadeAmount=quarter<.5?.117:quarter<1.5?.204:quarter<2.5?.162:.017;
    if(water<.5)c*=1.-shadeAmount*woods.b;
    if(quarter>1.5&&quarter<2.5){
      vec4 leafInk=texture2D(tLitter,wp.xz/18.5);
@@ -242,11 +302,17 @@ void woodSurface(inout vec3 c,vec2 uv,bool allow,float water){
      }
    }
 }
+float stoneSeam(float d,float width,float px){
+ float halfPixel=max(.001,px*.54);
+ return (1.-smoothstep(width-halfPixel,width+halfPixel,d))*min(1.,width*1.7/halfPixel);
+}
+uniform sampler2D courtView;
+uniform float courtActive;
+uniform mat4 moatProj;
 #ifdef LANDING
 uniform sampler2D moatView,moatBanksMap,rippleTile,creekView;
 uniform float creekActive;
 uniform vec3 riverPoles[2];
-uniform mat4 moatProj;
 uniform vec4 moatSkiff,birds[4];
 
 // 一条反射光线先与按当前视线选择的岸相交，再用交点的纵坐标修正河湾位置。
@@ -483,6 +549,105 @@ vec3 moatSurface(vec3 c){
 }
 
 
+// Distances are in scene units. Never magnify the painted campus map
+// to find a fine kerf, the face of a brick or a piece of road aggregate.
+uniform highp sampler2D tStreets;
+
+vec3 streetSurface(vec3 c,vec3 original,vec2 dx,vec2 dy,float scale,float detail){
+ // The compact atlas contains centre lines, not another road mesh.
+ // The four local candidates are resolved at the actual pixel position.
+ ivec2 sz=textureSize(tStreets,0);
+ vec2 map=vec2(st.x,1.-st.y);
+ ivec2 tile=ivec2(clamp(floor(map*float(sz.x)),vec2(0.),vec2(float(sz.x-1))));
+ ivec4 ids=ivec4(texelFetch(tStreets,tile,0));
+ float weight=-1.e4,kind=0.,width=1.,gap=-1.,across=0.;
+ vec2 axis=vec2(1.,0.),p=wp.xz;
+ for(int j=0;j<4;j++){
+  int i=ids[j];if(i==0)break;
+  ivec2 a=ivec2(i%sz.x,sz.x+i/sz.x);
+  vec4 line=texelFetch(tStreets,a,0);
+  vec4 param=texelFetch(tStreets,a+ivec2(0,(sz.y-sz.x)/2),0);
+  vec2 v=wp.xz-line.xy;
+  float u=dot(v,line.zw),t=dot(v,vec2(-line.w,line.z));
+  int flags=int(param.w);
+  if(((flags&8)!=0&&u<0.)||((flags&16)!=0&&u>param.x))continue;
+  param.w=float(flags&7);
+  float excess=max(0.,max(-u,u-param.x));
+  float edge=param.y-length(vec2(t,excess));
+  // One through surface spans the junction. Select the major road
+  // at its edge instead of mixing two triangular distance fields.
+  float mainWay=(param.w==3.||param.w==2.)?1.36:(param.w==4.?.132:0.);
+  float through=smoothstep(-.09,4.9,min(u,param.x-u));
+  float priority=mainWay+.297*through+.078*min(param.y,9.)+.015*min(8.,param.x*.043);
+  float score=min(-.04,edge)+step(-.018,edge)*(1.+priority)+.003*min(9.,edge);
+  if(score>weight){
+   gap=edge;axis=line.zw;width=param.y;kind=param.w;weight=score;
+   across=t;p=vec2(param.z+u,t);
+  }
+ }
+ // The map retains its original shadows, painted courts and building pads.
+ float pale=smoothstep(.06,.159,original.r-original.b);
+ bool square=gap<-.055;
+ if(square&&roadBlend<.062)return c;
+ if(square){
+  axis=vec2(1.,0.);p=wp.xz;
+  kind=original.r>.637||pale>.34?1.:2.;
+ }
+ float core=square?smoothstep(.066,.615,roadBlend)*.918:1.;
+ // A blue-grey service lane can share its colour with the edge of a
+ // pond. Inside a mapped lane the geometry disambiguates the two.
+ bool carriageway=!square&&(kind==2.||kind==3.)&&gap>-.018;
+ if(!carriageway&&(original.g>original.r*1.069||original.b>original.r*1.156||original.r<.224))return c;
+ vec2 grid=vec2(dot(abs(axis),abs(dx)+abs(dy)),dot(abs(axis.yx),abs(dx)+abs(dy)));
+ vec3 grain=textureGrad(tAggregate,wp.xz/11.71,dx/11.71,dy/11.71).rgb-.5;
+ float salt=grain.r*.73+grain.g*.36+grain.b*.127;
+ vec2 pos=wp.xz*.273;
+ vec2 row=floor(pos);
+ vec2 t=fract(pos);t=t*t*(3.-2.*t);
+ float wear=mix(mix(hash(row),hash(row+vec2(1.,0.)),t.x),
+                mix(hash(row+vec2(0.,1.)),hash(row+vec2(1.,1.)),t.x),t.y)-.5;
+ vec3 surface;
+ if(kind==2.){
+  // Warm grey binder, quartz flecks, worn wheel lines and a darker,
+  // fine grained verge as the crown meets the low drainage channel.
+  float edge=square?0.:1.-smoothstep(.07,.847,gap);
+  float lane=abs(across)/width;
+  float tyre=square?0.:max(1.-smoothstep(.016,.142,abs(lane-.244)),1.-smoothstep(.012,.122,abs(lane-.684)));
+  float band=1.-smoothstep(.009,.046+scale*.42,abs(gap-.297));
+  float coat=.932+.059*wear-.034*tyre-.121*edge-.094*band*(1.-smoothstep(.041,.21,scale));
+  vec3 tint=mix(c,vec3(dot(c,vec3(.29,.56,.15))),.55);
+  surface=mix(tint,vec3(.483,.489,.492),.468)*vec3(.948,.973,1.008)*coat;
+  surface+=vec3(1.,.973,.927)*salt*detail*.224;
+  surface*=1.-wet*(.14*edge+.029*tyre);
+ }else{
+  // Broom-finished concrete has long poured bays. Footways instead
+  // follow the kerb in offset courses, with a fine bevel and a dark bed.
+  bool concrete=kind==3.,brick=kind==4.;
+  vec2 pitch=concrete?vec2(6.73,width):brick?vec2(.486,.247):square?vec2(.918):vec2(.984,.562);
+  if(concrete&&width<2.51)pitch.y=width*2.;
+  vec2 q=p/pitch;
+  if(!concrete&&!square)q.x+=mod(floor(q.y),2.)*.5;
+  if(concrete&&width<2.51)q.y+=.5;
+  vec2 id=floor(q),f=fract(q),dist=min(f,1.-f)*pitch;
+  float v=hash(id+vec2(41.9,18.7))-.5;
+  float kerf=concrete?.012:brick?.006:.009;
+  float sx=stoneSeam(dist.x,kerf,grid.x),sy=stoneSeam(dist.y,kerf,grid.y);
+  float seam=max(sx,sy),border=1.-seam;
+  float bevel=stoneSeam(abs(f.x*pitch.x-kerf*1.76),kerf*.72,grid.x)
+            +stoneSeam(abs(f.y*pitch.y-kerf*1.76),kerf*.72,grid.y);
+  float fade=1.-smoothstep(.048,.238,scale);
+  vec3 slab=concrete?vec3(.671,.66,.628):brick?vec3(.706,.541,.431):vec3(.813,.772,.693);
+  surface=mix(c,slab,concrete?.631:brick?.668:square?.095:.377);
+  float tileShade=(concrete?.043:brick?.209:.109)*v;
+  float contrast=concrete?.48:brick?.362:.333;
+  surface*=1.+(.034*wear+tileShade*fade+bevel*.114*border-seam*contrast)*detail;
+  surface+=salt*(concrete?.131:.122)*detail;
+  if(concrete)surface*=1.+broomMarks(p.x,grid.x);
+  if(brick)surface+=vec3(.026,.009,-.017)*v*fade;
+ }
+ return mix(c,surface,core*(1.-ice)*(1.-smoothstep(.37,1.353,scale)));
+}
+
 uniform highp sampler2D tCourt;
 float sportStroke(float d,float r,float width){
  float aa=max(.0005,width);
@@ -608,33 +773,64 @@ bool courtSurface(inout vec3 base){
    }else if(type==3.){
     line=max(line,sportStroke(p.y-b.y*.312,r,px.y));
    }else{
-    // Normalise the arcs for the compressed footprints on the hand map.
-    vec2 ratio=vec2(7.5,14.)/b;
-    vec2 u=p*ratio,v=px*ratio;
-    float lane=2.45,ft=8.2;
-    float circle=length(u);
-    if(circle<1.8||(u.x<lane&&u.y>ft))result=keyCol;
-    line=max(line,sportStroke(circle-1.8,r*ratio.x,dot(u,v)/max(.1,circle)));
-    line=max(line,sportStroke(u.x-lane,r*ratio.x,v.x)*step(ft,u.y));
-    line=max(line,sportStroke(u.y-ft,r*ratio.y,v.y)*step(u.x,lane));
-    vec2 foul=vec2(u.x,u.y-ft);
-    float fdist=length(foul),fwidth0=dot(abs(foul),v)/max(.1,fdist);
+    // Keep the hoops aligned with their compressed court, but measure
+    // circular lines and paint width in world space. In particular the
+    // centre circle and the free-throw circles have the same diameter.
+    vec2 unit=b/vec2(7.5,14.);
+    float lane=2.45*unit.x,ft=8.2*unit.y;
+    float meter=min(sqrt(unit.x*unit.y),min(1.23*unit.x,1.31*unit.y));
+    float ring=1.8*meter,circle=length(p);
+    if(circle<ring||(p.x<lane&&p.y>ft))result=keyCol;
+    line=max(line,sportStroke(circle-ring,r,dot(p,px)/max(.02,circle)));
+    line=max(line,sportStroke(p.x-lane,r,px.x)*step(ft,p.y));
+    line=max(line,sportStroke(p.y-ft,r,px.y)*step(p.x,lane));
+    vec2 foul=p-vec2(0.,ft);
+    float fdist=length(foul),fwidth0=dot(abs(foul),px)/max(.02,fdist);
     if(foul.y<=0.||fract(atan(foul.y,max(.0001,foul.x))*4.46)<.523)
-     line=max(line,sportStroke(fdist-1.8,r*ratio.x,fwidth0));
-    if(u.y>ft&&u.y<12.94&&abs(u.x-2.516)<.09){
-     float gap=mod(12.96-u.y+.55,1.1)-.55;
-     line=max(line,sportStroke(gap,r*ratio.y,v.y));
+     line=max(line,sportStroke(fdist-ring,r,fwidth0));
+    if(p.y>ft&&p.y<12.94*unit.y&&abs(p.x-2.516*unit.x)<.09*unit.x){
+     float gap=mod(13.51*unit.y-p.y,1.1*unit.y)-.55*unit.y;
+     line=max(line,sportStroke(gap,r,px.y));
     }
-    vec2 arc=vec2(u.x,u.y-12.425);
-    float radius=length(arc),radial=dot(abs(arc),v)/max(.1,radius);
-    float range=arc.y> -1.415?sportStroke(u.x-6.6,r*ratio.x,v.x):sportStroke(radius-6.75,r*ratio.x,radial);
+    // Fit the arc to the two sideline joins and its apex, so it never
+    // crosses the centre ring even on the shortest court.
+    float sideline=6.6*unit.x,joinY=11.01*unit.y,top=5.675*unit.y;
+    float rise=min(joinY-top,sideline);
+    float radius=.5*(rise+sideline*sideline/rise);
+    vec2 arc=p-vec2(0.,joinY-rise+radius);
+    float d=length(arc);
+    float range=p.y>=joinY?sportStroke(p.x-sideline,r,px.x)
+      :sportStroke(d-radius,r,dot(abs(arc),px)/max(.02,d));
     line=max(line,range);
-    if(arc.y<0.)line=max(line,sportStroke(radius-1.25,r*ratio.x,radial));
-    if(arc.y>=0.&&arc.y<.39)line=max(line,sportStroke(u.x-1.25,r*ratio.x,v.x));
+    vec2 basket=p-vec2(0.,12.425*unit.y);
+    float hoop=length(basket),smallArc=1.25*meter;
+    if(basket.y<0.)line=max(line,sportStroke(hoop-smallArc,r,dot(abs(basket),px)/max(.02,hoop)));
+    else if(basket.y<.39*unit.y)line=max(line,sportStroke(p.x-smallArc,r,px.x));
+
    }
   }
   float fine=(1.-smoothstep(.024,.146,scale))*(hash(floor(wp.xz*21.))-.5);
-  result=mix(result,paint,line)*(.99+fine*.053);
+  if(type==4.){
+   // Older outdoor basketball courts have several generations of paint.
+   // Retain the clear boundary at map distance. Nearer the eye, both the
+   // cement and broken flecks of chalk sit in the same physical frame.
+   mat2 tilt=mat2(.8434,.5372,-.5372,.8434);
+   vec3 sand=textureGrad(tAggregate,wp.xz/10.344,dx/10.344,dy/10.344).rgb-.5;
+   vec3 bloom=textureGrad(tAggregate,tilt*wp.xz/31.568,tilt*dx/31.568,tilt*dy/31.568).rgb-.5;
+   vec3 patina=textureGrad(tAggregate,wp.xz/106.37,dx/106.37,dy/106.37).rgb-.5;
+   float grime=.68*patina.b+.53*bloom.b+.31*bloom.g+.18*sand.g;
+   float wear=smoothstep(.042,.304,grime+(.74*sand.r+.66*sand.g));
+   vec2 local=axis*(wp.xz-fr.xy);
+   vec2 stepSize=bounds.xy/vec2(2.,3.);
+   vec2 joint=abs(fract(local/stepSize+.5)-.5)*stepSize;
+   float edge=max(sportStroke(joint.x,.0097,px.x),sportStroke(joint.y,.0097,px.y));
+   result=mix(result,paint,line*(.987-.593*wear));
+   result*=1.+dot(sand,vec3(.206,.142,.059))+bloom.g*.051
+             +.118*grime-.079*smoothstep(.116,.273,grime)-edge*.206;
+   result+=vec3(.021,.014,.007)*bloom.b;
+  }else{
+   result=mix(result,paint,line)*(.99+fine*.053);
+  }
   base=mix(result,base,smoothstep(.114,.54,scale));
   return true;
  }
@@ -662,29 +858,60 @@ float eastDigit(int lane,vec2 q,vec2 footprint){
  float b=mix(eastDigitCell(bits,p+ivec2(0,1)),eastDigitCell(bits,p+ivec2(1)),t.x);
  return mix(a,b,t.y)*(1.-smoothstep(.8,2.1,max(footprint.x,footprint.y)));
 }
-void eastRaceMark(inout vec3 base){
+bool eastRaceMark(inout vec3 base){
  vec2 p=(wp.xz-vec2(555.,-60.75))*vec2(80./66.,136./125.);
  vec2 px=max(vec2(.0005),fwidth(p));
  vec2 d=abs(p);
- if(d.x>41.52||d.y>67.41)return;
+ if(d.x>41.52||d.y>67.41)return false;
  if(p.x< -39.183&&d.y<48.166){
   // The apron continues to the bleachers. Two narrow sand pits interrupt it.
-  vec2 edge=abs(vec2(wp.x-521.822,abs(wp.z+58.)-18.906))-vec2(.708,3.648);
+  vec2 edge=abs(vec2(wp.x-521.822,abs(wp.z+60.75)-18.906))-vec2(.708,3.648);
   float dist=max(edge.x,edge.y);
   float aa=min(.389,max(.001,.51*max(px.x,px.y)));
   vec3 sand=vec3(.766,.617,.407)+.055*(hash(floor(wp.xz*9.))-.5);
   vec3 apron=mix(sand,vec3(.641,.263,.244),smoothstep(-aa,aa,dist));
   base=mix(apron,base,smoothstep(.167,.588,px.x));
-  return;
+  return true;
  }
+ // The fake painted grass originally covered every football marking with
+ // a seasonal green tint. Resolve these strokes in local pitch coordinates.
+ if(d.x<28.54&&d.y<34.162){
+  float s=max(px.x,px.y);
+  vec2 bound=d-vec2(22.,34.);
+  float ink=eastInk(max(bound.x,bound.y),.069,s);
+  if(d.x<22.07){
+   ink=max(ink,eastInk(d.y,.069,px.y));
+   float centre=length(p);
+   ink=max(ink,eastInk(centre-6.65,.077,s));
+   ink=max(ink,eastInk(centre,.184,s));
+   float area=max(d.x-12.,23.-d.y);
+   ink=max(ink,eastInk(area,.069,s));
+   ink=max(ink,eastInk(max(d.x-5.6,30.-d.y),.068,s));
+   float arc=length(vec2(p.x,26.63-d.y));
+   if(d.y<=23.)ink=max(ink,eastInk(arc-5.428,.069,s));
+   ink=max(ink,eastInk(arc,.136,s));
+   ink=max(ink,eastInk(length(bound)-.765,.066,s));
+  }
+  vec2 turf=wp.xz*vec2(17.,19.);
+  float fleck=hash(floor(turf))-.5;
+  float blade=hash(floor(turf*vec2(2.,.5))+vec2(5.9,3.8))-.5;
+  float fibre=(fleck*.134+blade*.089)*(1.-smoothstep(.037,.124,s));
+  float strip=step(.5,fract((p.y+34.)/11.333));
+  float weave=hash(floor(turf*.194))-.5;
+  float tone=.978+.042*strip+fibre+.05*weave*(1.-smoothstep(.11,.37,s));
+  vec3 field=vec3(.426,.666,.276)*tone;
+  base=mix(field,vec3(.94,.924,.81),.964*ink);
+  return true;
+ }
+
  vec2 curve=vec2(d.x,max(0.,d.y-28.));
  float r=length(curve);
  bool bend=(r>=29.242&&r<=39.256);
  bool straight=p.x<0.&&d.x>=29.24&&d.y<48.167&&d.x<39.205;
- if(!bend&&!straight)return;
+ if(!bend&&!straight)return false;
  float radial=dot(px,curve)/max(.01,r);
  float width=straight?px.x:radial;
- if(width>.591)return;
+ if(width>.591)return false;
  float ink=0.;
  if(bend){
   float u=r-29.423;
@@ -703,9 +930,10 @@ void eastRaceMark(inout vec3 base){
    ink=max(ink,eastDigit(lane,q,px/pitch));
   }
  }
- float grit=(hash(floor(wp.xz*28.))-.5)*(1.-smoothstep(.029,.097,max(px.x,px.y)));
- vec3 surface=mix(vec3(.641,.263,.244),vec3(.978,.927,.846),ink)+.049*grit;
+ vec3 surface=mix(vec3(.641,.263,.244),vec3(.978,.927,.846),ink);
  base=mix(surface,base,smoothstep(.147,.591,width));
+ return true;
+
 }
 #endif
 void main(){
@@ -733,14 +961,16 @@ void main(){
  #ifdef LANDING
  if(k==20.){
    vec4 val=texture2D(tLand,st);
+   vec2 dpdx=dFdx(wp.xz),dpdy=dFdy(wp.xz);
    if(v< -5.&&wp.z>254.){
      float patchValue=hash(floor(wp.xz*.194));
      val.rgb=mix(val.rgb,vec3(.654,.784,.411)+.077*(patchValue-.5),smoothstep(254.,273.,wp.z));
    }
    c=val.rgb;
-   if(v==0.)eastRaceMark(c);
-   bool court=courtSurface(c);
+   bool trackEast=v==0.&&eastRaceMark(c);
+   bool court=trackEast||courtSurface(c);
    if(court){
+     if(c.r>c.g*1.274&&c.r>c.b*1.185)c=epdm(c,wp.xz,dpdx,dpdy);
      if(ice>0.)c=mix(c,vec3(.885,.944,.979)*(.976+.024*val.g),.916*ice);
    }else if(c.g>c.r*1.075&&c.g>c.b*1.1){
      if(quarter<.5)c*=vec3(.962,1.09,1.16);
@@ -794,14 +1024,14 @@ void main(){
      vec2 cell=floor(wp.xz*3.6);
      float pat=hash(cell)-.5;
      float fall=1.-smoothstep(12.,68.,distance(wp,cameraPosition));
-     c+=(pat*(.043+blade*.058)+.017*(hash(floor(wp.xz*1.55))-.5))*fall;
+     c+=(pat*(.013+blade*.043)+.009*(hash(floor(wp.xz*1.55))-.5))*fall;
    }
 // Grade information is interpolated over the land mesh. Move the joints
    // with the pavement, including the slanted streets on the lake campuses.
    if(!court&&water<.5&&ice<.999){
      float range=distance(wp,cameraPosition);
-     float detail=roaming*(1.-smoothstep(19.,74.,range));
-     float filterWidth=max(fwidth(wp.x),fwidth(wp.z));
+     float filterWidth=max(abs(dpdx.x)+abs(dpdy.x),abs(dpdx.y)+abs(dpdy.y));
+     float detail=max(roaming*(1.-smoothstep(20.,65.,range)),.93*(1.-smoothstep(.038,.29,filterWidth)));
      bool turf=val.g>val.r*1.067&&val.g>val.b*1.13;
      if(turf){
        // Broad changes in value describe the actual soil slopes. Fine flecks
@@ -818,34 +1048,13 @@ void main(){
        grass+=vec3(.029,.02,-.002)*(1.-cut);
        grass+=vec3(.682,.911,.482)*((.106*dapple-.053)*detail+clod*detail*(1.-smoothstep(.017,.106,filterWidth)));
        c=mix(c,grass,1.-ice);
-     }else if(roadBlend>.05){
-       float shoulder=smoothstep(.566,1.,roadBlend-1.);
-       vec3 pavement=c;
-       if((val.r>.648&&val.r-val.b>.052&&val.r-val.g>.016)||(val.r>.713&&abs(val.r-val.b)<.139&&roadBlend<.965)){
-         // The pale walkways are made of staggered, slightly worn slabs.
-         vec2 p=wp.xz/vec2(1.681,.883);
-         p.x+=mod(floor(p.y),2.)*.5;
-         vec2 seam=abs(fract(p+.5)-.5)*vec2(1.681,.883);
-         float width=.018+min(.045,filterWidth)*.417;
-         float joint=1.-smoothstep(.002,width,min(seam.x,seam.y));
-         float variation=hash(floor(p))-.5;
-         vec3 stone=c*(val.r-val.b>.134?vec3(.895,.939,1.018):vec3(.964,.969,.991));
-         stone*=.98+.068*variation*detail-.172*joint*detail*(1.-smoothstep(.02,.09,filterWidth));
-         pavement=stone;
-       }else if(val.r<.706&&abs(val.r-val.b)<.148&&val.g<val.r*1.057){
-         // A darker channel collects water against the kerb. The grains
-         // stay in world space so distant lanes do not break into stripes.
-         float fines=(hash(floor(wp.xz*11.85))-.5)*(1.-smoothstep(.012,.104,filterWidth));
-         float dye=.906-.17*shoulder+detail*(.113*fines+.017*(hash(floor(wp.xz*2.3))-.5));
-         pavement=mix(c,vec3(.502,.504,.498),.268)*vec3(.978,.994,1.014)*dye;
-         pavement=mix(pavement,vec3(.226,.243,.254),.31*shoulder*wet);
-       }
-       c=mix(c,pavement,(1.-ice)*smoothstep(.045,.713,roadBlend));
+     }else if(filterWidth<1.36&&v>=0.){
+       c=streetSurface(c,val.rgb,dpdx,dpdy,filterWidth,detail);
      }
    }
    woodSurface(c,st,!court,water);
    if(wet>0.){
-     float rem=hash(floor(wp.xz*vec2(.46,1.14)));
+     float rem=.28+.48*textureGrad(tAggregate,wp.xz*.028,dpdx*.028,dpdy*.028).b;
      c=mix(c,mix(c,c.bgr,.227)*(.80+rem*.135),wet);
      vec2 a=wp.xz*.276;
      float phase=fract(hash(floor(a))*162.+time*1.34);
@@ -854,8 +1063,53 @@ void main(){
    }
  }
  #endif
+ // Bark follows the grain on the trunk. Whitewash keeps the same relief
+ // and runs out along uneven brush strokes just above the first metre.
+ if(k==113.){
+   vec2 point=vec2(dot(wp.xz,vec2(1.,1.)),wp.y);
+   vec2 px=fwidth(point);
+   float fade=1.-smoothstep(.036,.175,max(px.x,px.y));
+   float soil=1.-smoothstep(.01,.31,wp.y);
+   if(fade>.01){
+    vec2 cell=point*vec2(22.1,3.98);
+    float ridge=hash(floor(cell+vec2(.2*sin(point.y*3.1),0.)));
+    float stain=hash(floor(cell*vec2(.286,.554)+vec2(1.5,2.17)));
+    float cut=hash(floor(cell*vec2(1.678,3.276)));
+    c*=1.+fade*(.267*(ridge-.5)+.203*(stain-.5)+.122*(cut-.5));
+    if(v>-.01){
+     float lip=v-wp.y+.097*(ridge-.5)+.063*(stain-.5)+.025*(cut-.5);
+     float paint=smoothstep(-.027-px.y,.017+px.y,lip);
+     vec3 lime=vec3(.839,.833,.788)*(.924+.161*ridge+.101*(stain-.5)+.103*(cut-.5));
+     float peel=step(.855,cut)*step(.607,ridge);
+     c=mix(c,lime,paint*(.968-.447*peel-.42*soil));
+    }
+   }
+   if(v>-.01)c=mix(c,vec3(.83,.818,.77),step(wp.y,v)*(1.-fade)*.946);
+   c*=1.-.237*soil-.063*wet;
+   sn=ice*(top*.79+.049);
+ }
  if(k==1.||k==2.){
-   if(k==1.)c=foliage(v)*c;
+   // Anchor the face pattern in metres, including the long unbroken sides
+   // of clipped hedges. Keep the silhouette opaque even in a low sun.
+   if(k==1.)c=shrubTint(c,foliage(v));
+   vec2 face=abs(n.y)>.5?wp.xz:vec2(abs(n.x)>abs(n.z)?wp.z:wp.x,wp.y);
+   vec2 sprays=face*vec2(2.81,3.09),leaf=face*vec2(10.39,14.837);
+   vec2 coverage=fwidth(leaf);
+   float atPixel=max(coverage.x,coverage.y);
+   float detail=1.-smoothstep(.167,.951,atPixel);
+   float mass=1.-smoothstep(1.015,3.442,atPixel);
+   float crown=abs(n.y)>.5?1.0:smoothstep(.08,.978,st.y);
+   float cluster=hash(floor(sprays)+vec2(.763,.117));
+   leaf.x+=mod(floor(leaf.y),2.)*.5;
+   vec2 cell=floor(leaf),tip=fract(leaf);
+   float bud=hash(cell+vec2(.177,.459));
+   float slope=step(.5,bud);
+   float wing=step(.481,tip.y+.47*(mix(tip.x,1.-tip.x,slope)-.5));
+   float sun=step(.74,bud)*(.16+.84*crown)*(.25+.75*wing);
+   float cut=(.907+.144*crown)+mass*.237*(cluster-.5)
+             +detail*((bud-.5)*.341+.078*(wing-.5));
+   c=c*cut+detail*sun*vec3(.112,.118,.047);
+   c+=mass*(cluster-.5)*vec3(.043,.021,.008);
    if(ice>0.)sn=(top>.7?.96:.115)*ice;
  }else if(k==56.||k==59.||k==64.||k==65.){
    // Broken-up leaf sprays sit on real forked twigs. Use a fixed grid in
@@ -948,7 +1202,24 @@ void main(){
    if(quarter>.5)c=foliage(.20+v*.36)*(.8+.21*v);
  }else if(k==38.||k==39.){
    if(quarter>2.5||k==39.&&(quarter<.5||quarter>1.5))discard;
-   if(k==38.&&v>=2.){
+   if(k==38.&&v==1.75&&quarter<.5)discard;
+   if(k==38.&&v<-.5){
+    // Small folded leaves, open along one radius. Group 1 overwinters
+    // as stalks, group 2 fills in behind it and group 3 peaks in July.
+    if(v< -1.5&&(quarter<.5||(v< -2.5&&quarter>1.5)))discard;
+    vec2 q=st*2.-1.;
+    float r=length(q);
+    float a=atan(q.y,q.x+.0001);
+    float detail=1.-smoothstep(.039,.23,max(fwidth(q.x),fwidth(q.y)));
+    float scallop=.954+detail*(.031*cos(a*11.+.617)+.012*sin(a*5.));
+    if(r>scallop||(q.x>.089&&abs(q.y-.033)<q.x*.127))discard;
+    float vein=abs(sin(8.*a+r*.317))*r;
+    float bright=1.-smoothstep(.009,.087,vein);
+    c*=.975+.09*dot(q,vec2(.713,-.684));
+    c+=vec3(.064,.081,.026)*detail*(bright+.82*smoothstep(.79,.96,r));
+    if(quarter<.5)c=mix(c,vec3(.503,.707,.263),.187);
+    if(quarter>1.5)c=mix(c,vec3(.62,.47,.215),v< -1.5?.227:.496);
+   }else if(k==38.&&v>=2.){
     // Irregular edges and light tips on the climbing ivy. At distance
     // the broken silhouette resolves to the colour of the whole clump.
     vec2 p=vec2(abs(n.x)>.7?wp.z:wp.x,abs(n.y)>.7?wp.z:wp.y)*vec2(7.5,9.25);
@@ -1323,7 +1594,8 @@ else if(k==107.){
    win=(1.-metal)*(.65+.15*part)*step(.5,v);
  }else if(k==16.||k==17.){
    float cell=floor(v+.5);
-   vec2 tx=(vec2(mod(cell,32.),31.-floor(cell/32.))+st)/vec2(32.);
+   float rows=float(textureSize(tLetters,0).y)/64.;
+   vec2 tx=(vec2(mod(cell,32.),rows-1.-floor(cell/32.))+st)/vec2(32.,rows);
    float glyph=texture2D(tLetters,tx).a;
    if(glyph<.36||panelSize.x<0.)discard;
    if(k==17.)lumin=.92;
@@ -1512,6 +1784,103 @@ else if(k==107.){
    c*=1.-.51*(1.-smoothstep(.026,.047,d))*fade;
    c*=.973+.037*hash(floor(st*vec2(22.,4.)))*fade;
    if(d<.021*fade)discard;
+ }else if(k==117.){
+   // The yield triangle and the back of the round mirror are cut from
+   // real sign boards. The same shapes on the rear hide the support.
+   if(panelSize.x<.15)discard;
+   vec2 p=st-.5;
+   float edge=v<.5?min(.498-p.y,(p.y+.5-1.963*abs(p.x))*.454):.498-length(p);
+   float px=min(.036,max(fwidth(st.x),fwidth(st.y)));
+   if(edge<.001)discard;
+   if(v<.5){
+    float inner=smoothstep(.077-px,.088+px,edge);
+    c=mix(c,vec3(.993,.985,.934),inner);
+    c=mix(c,vec3(.89,.837,.779),1.-smoothstep(.0,.019,edge));
+   }else if(v>2.5){
+    float aa=max(.002,px*.67);
+    vec3 milk=vec3(.971,.961,.899),ink=vec3(.137,.145,.143);
+    vec2 q=vec2(abs(p.x),p.y);
+    float pane=max(q.x-.127-.521*(.154-q.y),abs(q.y-.093)-.061);
+    float roof=max(q.x-.156-.462*(.173-q.y),abs(q.y-.113)-.086);
+    float hood=max(q.x-.231,abs(q.y+.024)-.081);
+    float tyre=max(abs(q.x-.166)-.039,abs(q.y+.117)-.047);
+    float lamp=length(q-vec2(.162,-.025))-.029;
+    float silhouette=min(tyre,min(hood,roof));
+    silhouette=max(silhouette,-min(pane,lamp));
+    float bar=abs(p.y+.812*p.x)-.045;
+    float rim=smoothstep(-aa,aa,min(edge-.065,bar));
+    c=mix(c,mix(ink,milk,smoothstep(-aa,aa,silhouette)),rim);
+   }else if(v>1.5){
+    vec3 reflected=reflect(normalize(wp-cameraPosition),normalize(n+vec3(p.y*.91,p.y*.76,p.x*-.91)));
+    float sky=smoothstep(-.15,.13,reflected.y);
+    c=mix(vec3(.408,.417,.373),vec3(.568,.717,.757),sky)+.151*sky*(1.-abs(p.y)*2.);
+   }else c*=.877+.19*smoothstep(.025,.083,edge);
+ }else if(k==118.){
+   vec2 p=st*panelSize;
+   float phase=(v>.5?p.y+.46:p.x-p.y*.571);
+   float pitch=v>.5?.967:.289;
+   float f=fract(phase/pitch),px=min(.243,fwidth(phase)*.521/pitch);
+   float yellow=1.-smoothstep(.263-px,.263+px,abs(f-.5));
+   float fade=smoothstep(.038,.198,fwidth(phase));
+   c=mix(vec3(.115,.126,.132),c,mix(yellow,.52,fade));
+ }else if(k==121.&&abs(n.y)<.63){
+   // Continuous shaded windows. As the viewer moves across a set of panes
+   // the sky stays continuous and the reflected grove slides past the mullions.
+   vec3 view=normalize(mix(-vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),wp-cameraPosition,roaming));
+   vec3 ray=reflect(view,n);
+   float mu=clamp(abs(dot(n,view)),.0,1.);
+   float gloss=.282+.544*pow(1.-mu,3.4);
+   vec2 ground=wp.xz+ray.xz*(13.82/max(.723,.975+ray.y*.457));
+   vec2 uv=vec2(.5)+(ground-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+   vec2 crown=texture2D(tWood,uv).ba;
+   float height=wp.y+ray.y*14.16;
+   float foliage=smoothstep(.055,.39,crown.x)*(1.-smoothstep(8.1,13.93,height));
+   float dapple=texture2D(tAggregate,ground/15.776).r-.5;
+   float above=smoothstep(-.085,.213,ray.y);
+   vec3 sky=mix(vec3(.441,.482,.494),vec3(.568,.731,.816),above);
+   vec3 tree=quarter>2.5?vec3(.239,.307,.282):quarter>1.5?vec3(.321,.343,.193):vec3(.141,.304,.242);
+   vec3 reflected=mix(sky,tree+.167*dapple,foliage*(.823+.26*dapple));
+   float sunspot=.314*pow(clamp(dot(sunDir,ray),0.,1.),55.)*(1.-foliage)*(1.-night);
+   float grain=hash(floor(vec2(dot(wp.xz,vec2(n.z,-n.x)),wp.y)/vec2(1.643,3.842)));
+   float rim=min(min(st.x,1.-st.x)*panelSize.x,min(st.y,1.-st.y)*panelSize.y);
+   c=mix(c,reflected,gloss*(1.-night*.592))+sunspot;
+   c*=.956+grain*.072;
+   c*=.819+.181*smoothstep(.0,.039,rim);
+   win=smoothstep(.359,.708,v)*(.537+.366*grain);
+   sn=0.;
+ }else if(k==115.&&abs(n.y)<.25){
+   // Local glazing and seat pattern stay with the vehicle. Only the reflected
+   // canopy moves across the glass as the vehicle or the viewer moves.
+   vec3 ray=normalize(mix(-vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),wp-cameraPosition,roaming));
+   vec3 r=reflect(ray,n);
+   float grazing=pow(1.-abs(dot(n,ray)),2.);
+   vec2 wood=wp.xz+r.xz*(8.9/max(.336,r.y+.49));
+   vec2 tex=vec2(.5)+(wood-groveUV.xy)*vec2(1.,-1.)*groveUV.z;
+   float d=texture2D(tWood,tex).b;
+   float cover=smoothstep(.082,.323,d);
+   float high=smoothstep(-.048,.328,r.y);
+   float fleck=texture2D(tAggregate,wood/12.7).r;
+   cover*=.636+.36*smoothstep(.292,.536,fleck);
+   vec3 day=mix(vec3(.302,.354,.389),vec3(.631,.731,.788),high);
+   day=mix(day,vec3(.128,.245,.233)+fleck*.143,cover);
+   float edge=min(min(st.y,1.-st.y)*panelSize.y,min(st.x,1.-st.x)*panelSize.x);
+   vec2 p=st*panelSize;
+   bool front=v>.5;
+   if(panelSize.x>2.1){
+    float spacing=front?1.479:.852;
+    vec2 seat=abs(vec2((fract((p.x+.037)/spacing)-.5)*spacing,p.y-.513));
+    float back=1.-smoothstep(.042,.098,length(max(vec2(.0),seat-vec2(.229,.199))));
+    float cloth=smoothstep(.532,.643,p.y)*(1.-smoothstep(.649,.704,p.y));
+    c=mix(c,vec3(.178,.217,.226)+.226*cloth,back*.832);
+    if(front){
+     c*=1.-.41*smoothstep(.761,.917,st.y);
+     c+=vec3(.053,.053,.043)*smoothstep(.011,.032,st.x)*(1.-smoothstep(.116,.149,st.x));
+    }
+   }
+   float reflectance=(.34+.128*high+.208*grazing)*(.96-night*.653);
+   float glint=.323*pow(max(0.,dot(sunDir,r)),43.)*(1.-cover)*(1.-night);
+   c=mix(c,day,reflectance)+glint;
+   c*=.633+.367*smoothstep(.011,.062,edge);
  }else if(k==77.){
    // 张弦连廊和弧廊的银色点支幕墙。通过枝叶分布图估计树荫，
    // 明暗随视点、天气和面板折角变化，扣件在远景平滑消隐。
@@ -1570,8 +1939,11 @@ else if(k==107.){
    win=.234+.025*nearGrid*inset;
    sn=top*.63*ice;
  }else if(k==26.){
-   // Faint pavement grain and light snow on the open deck.
-   c*=.977+.046*hash(floor(wp.xz*4.));
+   // The open bridge deck uses the same mineral aggregate, with a
+   // denser and slightly cooler binder than the approaches.
+   vec2 sx=dFdx(wp.xz),sy=dFdy(wp.xz);
+   vec3 stone=textureGrad(tAggregate,wp.xz/10.33,sx/10.33,sy/10.33).rgb-.5;
+   c=c*vec3(.936,.952,.966)+vec3(dot(stone,vec3(.117,.044,.015)));
    sn=ice*top*.43;
  }else if(k==19.){
    vec2 p=st-vec2(.392,.5);
@@ -1688,6 +2060,16 @@ else if(k==107.){
  float ns=dot(n,vec3(-.25,1.,.53));
  float grad=dot(n,vec3(.064,.108,.033));
  vec3 a=ambient*(.921+grad);
+ #ifdef LANDING
+ // Keep painted lines, cast concrete and paving stones under the same canopy.
+ if(n.y>.56&&wp.y<1.621&&water<.5&&night<.987){
+   float leafShadow=brokenLight(wp.xyz);
+   float glimpse=crownCoverage*pow(1.-leafShadow,2.);
+   sh=mix(sh,1.,glimpse*.392);
+   sh*=1.-crownCoverage*leafShadow*.376;
+   a*=1.-crownCoverage*leafShadow*.102;
+ }
+ #endif
  float lum=(l*.85+top*.09+.075)*sh;
  vec3 sun=lum*sunColor;
  vec3 light=a+sun;
@@ -1726,14 +2108,102 @@ else if(k==107.){
    if(k==14.&&wp.z> -98.&&wp.z<5.&&wp.x>199.&&wp.x<264.&&v>=.568)
      bulb=mix(bulb,vec3(.558,.846,.962),shoreNight);
    base=mix(base,bulb,clamp(e,0.,1.));
+   // Uplights on the two towers. Their beams stop at the roof, with a
+   // smaller band of light along the eaves. The inside of the void stays cool.
+   if(abs(id.x-sciId)<.25&&wp.y>.39&&k!=14.&&k!=3.&&k!=15.&&k!=4.){
+    float dx=abs(wp.x+46.),z=wp.z+595.,h=wp.y;
+    bool tower=dx>9.66&&dx<25.391;
+    float cap=tower?31.87:22.29;
+    float edge=exp(-.38*abs(cap-h));
+    float wash=.255+edge*.312;
+    if(tower){
+     float ds=min(abs(dx-12.013),abs(dx-23.11));
+     float width=2.441+.185*h;
+     float lobe=exp(-ds*ds/(width*width));
+     float podium=lobe*.628*exp(-.085*max(h-1.152,0.));
+     wash+=podium+.097;
+     if(h>31.7)wash+=.268*(1.-smoothstep(31.8,36.87,h));
+    }else if(dx>=25.391){
+     float band=fract((dx-22.15)/4.07);
+     wash+=.145*exp(-.057*h)+.098*cos(band*6.283);
+    }else if(h<16.1)wash=.012;
+    vec3 amber=mix(vec3(.917,.521,.161),vec3(.911,.423,.138),clamp((dx-31.)*.081,0.,1.));
+    float direct=1.-smoothstep(-6.,.5,z)*.41;
+    float wall=1.-.825*max(n.y,0.);
+    base+=night*direct*wall*wash*amber*(c*.931+.071)*(1.-.676*ice);
+   }
+   // Lingyun: amber grazers sit under the eaves, with a cooler uplight
+   // from the central podium. Confine the light to the tower itself.
+   if(abs(id.x-lingId)<.25&&wp.y>13.53){
+    vec2 offset=abs(wp.xz-vec2(539.527,38.));
+    float edge=max(offset.x,offset.y);
+    float lateral=min(offset.x,offset.y);
+    float elevation=wp.y;
+    if(edge<15.336){
+      float fascia=smoothstep(58.25,60.11,elevation)*(1.-smoothstep(64.5,66.4,elevation));
+      float rim=smoothstep(11.14,13.184,lateral)*(1.-smoothstep(59.44,61.2,elevation));
+      float warm=fascia*.658+rim*.361;
+      float spill=exp(-.198*max(0.,59.643-elevation))*(1.-smoothstep(65.11,77.032,elevation));
+      float basin=smoothstep(13.715,17.1,elevation)*(1.-smoothstep(18.82,49.3,elevation));
+      float apron=basin*(.693+.307*cos(lateral*.516))*smoothstep(.22,.96,n.x);
+      if(k==4.){
+        base=mix(base,elevation>64.9?vec3(1.,.654,.193):vec3(1.,.812,.367),night*.793);
+      }else if(k!=3.&&k!=14.&&k!=15.){
+        vec3 honey=vec3(1.,.663,.255);
+        vec3 front=vec3(.083,.383,.234)*apron;
+        vec3 uplight=front+honey*(warm+spill*.297);
+        if(elevation>64.88){
+          uplight+=vec3(.94,.442,.119)*(.53+.44*top)*(1.-smoothstep(70.65,75.82,elevation));
+        }
+        base+=night*uplight*(.24+.76*c)*(1.-.73*ice);
+      }
+    }
+   }
    // Uplighting of the white east arch falls off near the soffit.
    if(k==34.){
-     float facing=.66+.328*abs(n.x);
-     float cone=.72+.23*exp(-.44*max(wp.y,0.))+.13*smoothstep(6.4,9.,wp.y);
-     base=mix(base,c*vec3(1.,.942,.821)*facing*cone,night);
+     // Leave headroom for bloom on a white plaster arch. A row of
+     // uplights picks out the piers. The crown receives only reflected
+     // spill and the small ledges remain separately visible at night.
+     float y=max(.0,wp.y);
+     float facing=.608+.369*abs(n.x)+.114*max(.0,n.y);
+     float cone=.505+.154*exp(-.41*y)+.081*exp(-.541*abs(y-7.26));
+     float lightWell=.052*exp(-.71*abs(y-1.36))+.031*smoothstep(8.4,9.25,y);
+     vec3 warm=c*vec3(1.,.939,.813)*facing*(cone+lightWell);
+     base=mix(base,warm+.078*min(base,vec3(.523)),night);
    }
    if(water>.1)base+=vec3(.016,.067,.071)*(.7+.36*sin(floor(wp.z)*2.+time));
+ } if(k==122.&&n.y>.61){
+   // Quiet water over dark tiles. A mild ripple has much less optical
+   // displacement here than on a reach of the river. Rays at a shallow
+   // grazing angle pick up the whole arcade. A steep angle shows the bed.
+   vec3 eye=normalize(mix(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),cameraPosition-wp,roaming));
+   vec2 drift=vec2(.374*time,-.219*time);
+   vec2 p=wp.xz;
+   float px=max(fwidth(wp.x),fwidth(wp.z));
+   vec2 wave=texture2D(tAggregate,((p+drift)*vec2(.317,1.027))/8.67).rg-.5;
+   vec2 fine=texture2D(tAggregate,((p.yx+drift*.633)*vec2(.468,1.83))/8.67).gr-.5;
+   vec2 normalXY=wave*.041+fine*.026;
+   normalXY+=vec2(.011,.006)*sin(dot(p,vec2(14.63,2.71))+time*3.132+wave.x*3.84)*(1.-smoothstep(.039,.187,px));
+   normalXY*=.647+.662*wet;
+   vec3 normal=normalize(vec3(normalXY.x,1.,normalXY.y));
+   float grazing=1.-clamp(dot(eye,normal),.0,1.);
+   float fresnel=.055+.887*pow(grazing,3.71);
+   vec3 bed=mix(base,c*vec3(.719,.783,.748),.266*(1.-night))*(.918+.119*wave.x);
+   vec3 sky=mix(mix(vec3(.619,.811,.904),hazeCol,.312),vec3(.059,.114,.187),night);
+   vec3 reflected=sky;
+   if(courtActive>.5){
+    vec4 clip=moatProj*vec4(wp,1.);
+    vec2 uv=clip.xy/clip.w*vec2(.435,.354)+.5;
+    vec2 offset=normalXY*(.49+.612*grazing);
+    vec4 sample0=texture2D(courtView,uv+offset);
+    reflected=sky*(1.-sample0.a)+sample0.rgb;
+   }
+   vec3 sparkle=reflect(-eye,normal);
+   vec3 shine=pow(clamp(dot(sparkle,sunDir),0.,1.),134.)*sun*sh;
+   float factor=clamp(.194+fresnel*.818,.19,.883);
+   base=mix(bed,reflected,factor)+shine*vec3(.476,.418,.327);
  }
+
  if(k==78.){
    if(v<2.5)base=c*mix(vec3(1.005,1.032,1.06),vec3(.925,.931,.917),night);
    else base=mix(base,c*vec3(.887,.836,.731),.67);
@@ -1957,6 +2427,154 @@ else if(k==107.){
 // Real curb stones, footway slabs, channels, grass blades and exposed earth.
  // The short chamfers have their own normals. Grain and joints fade as soon
  // as they become narrower than a pixel.
+ // Moulded squares outside the east running track. The centre ring
+ // returns into a pair of grooves that join the next tile across its edge.
+ if(k==112.){
+   vec2 tile=st/.497;
+   vec2 cell=floor(tile),p=abs(fract(tile)-.5);
+   if(mod(cell.x+cell.y,2.)>.5)p=p.yx;
+   vec2 der=fwidth(tile);
+   float px=max(.003,max(der.x,der.y));
+   float cut=.5-max(p.x,p.y);
+   float ring=length(p);
+   float corner=length(.5-p);
+   float joint=stoneSeam(cut,.016,px);
+   float disk=abs(ring-.167);
+   float elbow=abs(corner-.333);
+   float stem=p.y>.162?abs(p.x-.123):abs(p.y-.32);
+   float art=min(min(elbow,disk),min(abs(ring-.321),stem));
+   float groove=stoneSeam(art,.008,px);
+   float chamfer=stoneSeam(abs(art-.021),.008,px);
+   float variation=hash(cell+vec2(33.8,11.3))-.5;
+   float grit=texture2D(tAggregate,wp.xz/8.51).r-.5;
+   float fade=1.-smoothstep(.163,.731,px);
+   base*=.984+fade*(.089*variation+.164*grit-.187*joint-.174*groove+.069*chamfer);
+   base*=1.-wet*(.168+.117*joint+.033*groove);
+   if(ice>.0)base=mix(base,vec3(.897,.937,.988)*light,ice*smoothstep(.36,.87,n.y)*.953);
+ }
+ if(k==111.||k==114.){
+   vec2 pitch=vec2(.486,.247),q=st/pitch,grid=fwidth(st);
+   vec2 brickId,f;
+   if(k==114.){
+    // Walk the diagonal bands in pairs. Adjacent cells use the same
+    // origin for both halves of each paver, including at negative UVs.
+    vec2 uv=v>.5?mat2(.7071068,.7071068,-.7071068,.7071068)*st:st;
+    vec2 cell=floor(uv/.147);
+    float band=mod(cell.x-cell.y,4.);
+    bool along=band<2.;
+    brickId=cell-(along?vec2(band,0.):vec2(0.,3.-band));
+    pitch=along?vec2(.294,.147):vec2(.147,.294);
+    f=(uv-.147*brickId)/pitch;
+    grid=fwidth(uv);
+   }else{
+    q.x+=.5*mod(floor(q.y),2.);
+    brickId=floor(q);
+    f=fract(q);
+   }
+   vec2 dist=min(f,1.-f)*pitch;
+   float px=max(grid.x,grid.y);
+   float fade=1.-smoothstep(.054,k==114.?.151:.229,px);
+   float joints=max(stoneSeam(dist.x,.006,grid.x),stoneSeam(dist.y,.006,grid.y));
+   float edge=stoneSeam(abs(f.x*pitch.x-.013),.004,grid.x)+stoneSeam(abs(f.y*pitch.y-.013),.004,grid.y);
+   float brick=hash(brickId+vec2(13.7,27.1))-.5;
+   float grit=texture2D(tAggregate,st/11.71).r-.5;
+   base*=1.+(.185*brick+.122*edge*(1.-joints)-.431*joints+.155*grit)*fade;
+   base*=1.-wet*(.157+joints*.056);
+   if(ice>.0)base=mix(base,vec3(.897,.937,.988)*light,ice*smoothstep(.36,.87,n.y)*.953);
+ }
+
+
+ if((k==124.||k==125.)&&n.y>.342){
+   vec2 p=v>.5?wp.zx:wp.xz;
+   vec2 dx=dFdx(p),dy=dFdy(p),dd=abs(dx)+abs(dy);
+   float upper=max(dd.x,dd.y);
+   vec3 grains=textureGrad(tAggregate,p/11.93,dx/11.93,dy/11.93).rgb-.5;
+   vec3 stains=textureGrad(tAggregate,p/83.371,dx/83.371,dy/83.371).rgb-.5;
+   bool mosaic=k==125.;
+   vec2 span=mosaic?vec2(.294):vec2(4.549,5.116);
+   vec2 q=p/span;
+   float tint=hash(floor(q))-.5;
+   vec2 f=fract(q);
+   vec2 d=min(f,1.-f)*span;
+   float width=mosaic?.006:.012;
+   float joint=max(stoneSeam(d.x,width,dd.x),stoneSeam(d.y,width,dd.y));
+   float softness=1.-smoothstep(.042,mosaic?.196:.593,upper);
+   vec2 bevel=abs(f*span-width*1.616);
+   float rim=max(stoneSeam(bevel.x,width*.677,dd.x),stoneSeam(bevel.y,width*.677,dd.y));
+   float grainTone=(grains.x*.163+grains.g*.09+stains.z*.101)*.782;
+   float abrasion=mosaic?(tint*.196):(.046*tint+broomMarks(p.x,dd.x)+.077*stains.g);
+   float spot=1.+softness*(abrasion+grainTone+.071*rim)-joint*(mosaic?.542:.481);
+   base*=spot*(1.-(.142+.091*joint)*wet);
+   if(ice>0.)base=mix(base,vec3(.904,.928,.975)*light,.86*ice);
+ }
+ if(k==126.&&n.y>.55){
+   vec2 q=(wp.xz+vec2(46.,595.))/1.451;
+   vec2 f=fract(q);
+   vec2 d=min(f,1.-f);
+   float edge=max(stoneSeam(d.x,.033,fwidth(q.x)),stoneSeam(d.y,.033,fwidth(q.y)));
+   float salt=texture2D(tAggregate,q*.195).r;
+   base*=.854+.18*salt+.097*hash(floor(q));
+   base=mix(base,vec3(.717,.726,.724)*light,edge*.89);
+ }
+ if(k==123.&&n.y>.12){
+   vec3 mixCoat=epdm(c,wp.xz,dFdx(wp.xz),dFdy(wp.xz));
+   base*=clamp((mixCoat+.058)/(c+.058),.61,1.387);
+   base*=1.-.137*wet;
+   if(ice>0.)base=mix(base,vec3(.921,.933,.974)*light,.903*ice);
+ }
+ if(k==120.){
+   vec2 q=wp.xz/vec2(.833,.549),grad=fwidth(wp.xz);
+   vec2 d=abs(fract(q+.5)-.5)*vec2(.833,.549);
+   float fade=1.-smoothstep(.057,.233,max(grad.x,grad.y));
+   float joint=max(stoneSeam(d.x,.006,grad.x),stoneSeam(d.y,.006,grad.y));
+   float grit=texture2D(tAggregate,wp.xz/10.373).r-.5;
+   base*=1.+(.13*(hash(floor(q))-.5)+.183*grit-.329*joint)*fade;
+   base*=1.-wet*(.158+.09*joint);
+   if(ice>.0)base=mix(base,vec3(.894,.932,.979)*light,ice*.966);
+ }
+ if(k==119.){
+   // Permeable paving on the courtside walks. Only the opening has a
+   // recessed wall, with damp soil in shadow and a grass tuft above it.
+   // Preserve the mean opening area when the holes grow subpixel.
+   vec2 pitch=vec2(.39,.242),q=st/pitch,px=fwidth(st);
+   q.x+=.5*mod(floor(q.y),2.);
+   vec2 cell=floor(q),u=(fract(q)-.5)*pitch;
+   vec2 dist=.5*pitch-abs(u);
+   float seam=max(stoneSeam(dist.x,.005,px.x),stoneSeam(dist.y,.005,px.y));
+   float fw=max(px.x,px.y),fade=1.-smoothstep(.046,.192,fw);
+   float fleck=texture2D(tAggregate,wp.xz/6.3).r-.5;
+   float tuft=hash(cell+vec2(43.1,17.9));
+   float grain=hash(floor(st*65.));
+   float off=max(abs(u.x)-.1195,abs(u.y)-.052);
+   float spread=max(.002,fw*.538);
+   float hole=mix(.263,1.-smoothstep(-spread,spread,off),fade);
+   float bevel=stoneSeam(abs(off-.009),.005,fw);
+   float lip=1.-smoothstep(-.005-spread,.006+spread,max(abs(u.x-.003)-.109,abs(u.y+.008)-.041));
+   vec3 soilColor=vec3(.323,.272,.212)*(.926+.162*grain);
+   float growth=smoothstep(.363,.924,tuft+.56*fleck+(grain-.5)*.539+v*.461);
+   vec3 sprig=quarter<.5?vec3(.34,.492,.186):quarter<1.5?vec3(.233,.407,.184):quarter<2.5?vec3(.401,.422,.186):vec3(.483,.392,.276);
+   vec3 fill=mix(soilColor,sprig,growth)*light;
+   fill*=1.-fade*(1.-lip)*(.393-.234*growth);
+   base*=.985+fade*(.095*(tuft-.5)+.174*fleck+.134*bevel-.365*seam);
+   base=mix(base,fill,hole)*(1.-wet*(.148+.092*hole));
+   if(ice>.0)base=mix(base,vec3(.894,.932,.979)*light,ice*(.966-.132*hole));
+ }
+ if(k==116.){
+   // A persistent layer of leaf mould below evergreen street trees.
+   // The crisp fragments give way to the soil colour at a distance.
+   vec2 p=wp.xz;
+   float px=max(fwidth(p.x),fwidth(p.y));
+   float band=smoothstep(.021,.57,min(st.y,1.-st.y));
+   vec4 litter=texture2D(tLitter,p/6.578);
+   float cell=texture2D(tAggregate,p/4.21).r;
+   float dust=hash(floor(p*27.27));
+   float scuff=.134*(cell-.5)+.183*(dust-.5)*(1.-smoothstep(.019,.058,px));
+   float amount=quarter<.5?.711:quarter<1.5?.642:quarter<2.5?.939:.718;
+   vec3 leaf=vec3(1.26,.957,.733)*litter.rgb;
+   base=base*(.91+scuff+.114*band)+.461*amount*leaf*light;
+   base=mix(base,base*vec3(.861,.952,.919),wet);
+   if(ice>.0)base=mix(base,vec3(.897,.937,.988)*light,ice*.948);
+ }
  if(k==109.){
    // Three staggered courses with bevels, wet grass stains and old mortar.
    vec2 p=vec2(st.x+v,-wp.y-.155);
@@ -2012,6 +2630,53 @@ if(k==108.){
    float relief=(.18*hatch-.45*dimples-.113)*(1.-smoothstep(.713,.775,r));
    base*=1.+(relief-.37*seam)*(1.-smoothstep(.024,.146,pixel))-.269*wet;
    if(ice>.0)base=mix(base,vec3(.86,.91,.94)*light,ice*.809);
+ }
+ if(k==127.){
+   // Flush street hardware. 0 = slot grate, 1 = square, 2 = round,
+   // 3 = precast slab. Slots stay dark under a glancing wet reflection.
+   vec2 p=st-.5;
+   bool disk=v>1.5&&v<2.5;
+   float r=disk?length(p):max(abs(p.x),abs(p.y));
+   float a=min(.096,.54*max(fwidth(p.x),fwidth(p.y)));
+   float d=1.-smoothstep(.025,.091,a);
+   float grit=(hash(floor(wp.xz*24.5))-.5)*d;
+   if(disk&&r>.498)discard;
+   float rim=1.-smoothstep(.009,.023+a,abs(r-.414));
+   float bevel=1.-smoothstep(.006,.015+a,abs(r-.461));
+   float shade=1.-(.185+.31*d)*smoothstep(.469-a,.483+a,r)-.479*d*rim+.266*d*bevel;
+   if(v<.5){
+    vec2 slot=abs(vec2(fract((p.x+.42)*9.52)-.5,abs(p.y)-.196));
+    float slits=(1.-smoothstep(.247-a*1.9,.298+a*1.9,slot.x))*(1.-smoothstep(.132-a,.158+a,slot.y));
+    shade*=1.-mix(.242,.788*slits*(1.-smoothstep(.369,.398,abs(p.x))),d);
+   }else if(v<2.5){
+    vec2 q=(p*mat2(.76,.65,-.65,.76))*11.;
+    float knurl=step(.227,min(abs(fract(q.x)-.5),abs(fract(q.y)-.5)));
+    float key=length(vec2(p.x,abs(p.y)-.337));
+    float lock=1.-smoothstep(.026-a,.039+a,key);
+    float bump=(.273*knurl-.059)*(1.-smoothstep(.31,.39,r));
+    shade*=1.+d*(bump-.757*lock+.201*(1.-smoothstep(.072,.094,r)));
+   }else{
+    shade*=1.-.43*d*(1.-smoothstep(.034,.068,length(abs(p)-.323)));
+   }
+   base*=(shade+.141*grit)*(1.-wet*.277);
+   if(ice>0.)base=mix(base,vec3(.885,.914,.976)*light,ice*.747);
+ }
+ if(k==110.){
+   float fw=max(fwidth(wp.x),fwidth(wp.z));
+   float grain=(hash(floor(wp.xz*16.5))-.5)*(1.-smoothstep(.018,.11,fw));
+   float wear=(hash(floor(wp.xz*3.8))-.5)*(1.-smoothstep(.04,.24,fw));
+   if(v>.5){
+    // Worn thermoplastic at the long-lived fire lane. Chips and tyre scuffs
+    // disappear with distance before the paint thins to a single pixel.
+    float rubbed=hash(floor(wp.xz*6.8));
+    float grit=hash(floor(wp.xz*29.));
+    float coverage=1.-smoothstep(.012,.129,fw);
+    float chip=step(.653,grit*.55+rubbed*.45+.117*step(.381,abs(st.y-.5)));
+    base=mix(base,vec3(.637,.627,.591)*light,.137+.551*chip*coverage);
+   }
+   base*=.975+.075*grain+.045*wear;
+   base*=1.-.22*wet;
+   if(ice>.0)base=mix(base,vec3(.89,.93,.97)*light,ice*.88);
  }
  if(id.x>.5&&preview<.5){
    if(abs(pickID-id.x)<.4)base=mix(base,vec3(1.,.88,.429),.18);
@@ -2205,7 +2870,41 @@ void main(){
 // At walking height the close bank reflects trees, colonnades and piers.
 // Reuse the same projected camera as the moat but mirror around the lower
 // water level. The small texture is allocated only when a reach is in view.
+// Water courts have their own slab heights. The same reflected proxy scene
+// as a creek is clipped at the top face of the slabs, not at the canal level.
+// Do not allocate an image or touch the renderer on campuses with no pool.
+function makeCourtMirror(arr){
+ const reaches=[]
+ let level
+ for(let i=0;i<arr.length;i+=11){
+  if(arr[i+7]!==122)continue
+  let x=arr[i],z=arr[i+1],h=arr[i+2]+.5*arr[i+5]
+  const c=abs(cos(arr[i+9])),s=abs(sin(arr[i+9]))
+  const hw=(c*arr[i+3]+s*arr[i+4])*.5,hd=(c*arr[i+4]+s*arr[i+3])*.5
+  if(level!=null&&abs(level-h)>.004)continue
+  level=h;reaches.push([x-hw,z-hd,x+hw,z+hd])
+ }
+ if(!reaches.length)return
+ makeBankReflection(arr,reaches,level,true)
+}
+function drawCourtMirror(cam,r){
+ const c=current.pool
+ uni.courtActive.value=0
+ if(!c||cam.position.y<=c.level-.012)return
+ const far=walkState?84:Infinity,span=walkState?0:(cam.right-cam.left)/cam.zoom
+ if(span>318||!c.reaches.some(b=>b.distanceToPoint(cam.position)<far&&r.frustum.intersectsBox(b)))return
+ const scale=min(.818,(mobile?552:1086)/max(rt.width,rt.height))
+ const w=max(1,round(scale*rt.width)),h=max(1,round(scale*rt.height))
+ if(!c.target)c.target=new T.WebGLRenderTarget(w,h,{magFilter:T.LinearFilter,minFilter:T.LinearFilter})
+ uni.courtActive.value=1;uni.courtView.value=c.target.texture
+ const night=round(uni.night.value*64)/64
+ if(c.target.width===w&&c.target.height===h&&c.last.equals(r.proj)&&c.season===season&&c.ice===uni.ice.value&&c.night===night)return
+ c.target.setSize(w,h);c.last.copy(r.proj);c.season=season;c.ice=uni.ice.value;c.night=night
+ renderer.setRenderTarget(c.target)
+ renderer.render(c.scene,cam)
+}
 function makeCreekMirror(arr){
+ if(site===3)makeCourtMirror(arr)
  const plane=current.beds?creekLine:0
  // Bounds from the same shorelines and ponds used on the map. A short
  // list of tiles avoids testing every campus block against every bank.
@@ -2224,7 +2923,9 @@ function makeCreekMirror(arr){
    reaches.push([min(...xs),min(...zs),max(...xs),max(...zs)])
   }
  }
- if(!reaches.length)return
+ if(reaches.length)makeBankReflection(arr,reaches,plane,false)
+}
+function makeBankReflection(arr,reaches,plane,court){
  const near=new Set()
  for(const [x,z,u,v] of reaches){
   for(let row=floor((z-29)*.0625);row<=floor((v+29)*.0625);row++)
@@ -2234,8 +2935,8 @@ function makeCreekMirror(arr){
  for(let i=0;i<arr.length;i+=11){
   const x=arr[i],z=arr[i+1],y=arr[i+2],w=arr[i+3],d=arr[i+4],h=arr[i+5],k=arr[i+7]
   if(y+h*.5<plane||!near.has(floor(x*.0625)+4096*floor(z*.0625)))continue
-  if(k<0||k===7||k===16||k===17||k===35||k===52||k===61||k===dormantTwig)continue
-  if(k!==4&&max(w,d)*h<1.24&&w*d<2.1)continue
+  if(k<0||k===7||k===122||k===16||k===17||k===35||k===52||k===61||k===dormantTwig)continue
+  if(k!==4&&max(w,d)*h<(court?.122:1.24)&&w*d<(court?.32:2.1))continue
   for(let j=0;j<11;j++)copy.push(arr[i+j])
   const b=current.buds.get(i)
   if(b)crown.push(b.spring,b.autumn,b.winter,b.russet)
@@ -2243,13 +2944,13 @@ function makeCreekMirror(arr){
  }
  if(!copy.length)return
  const mat=new T.ShaderMaterial({
-  side:T.BackSide,defines:{BROOK:1},uniforms:{quarter:uni.quarter,ice:uni.ice,plane:{value:plane}},
+  side:T.BackSide,defines:{BROOK:1,COURT: +court},uniforms:{quarter:uni.quarter,ice:uni.ice,plane:{value:plane},night:uni.night},
   vertexShader:moatVS,fragmentShader:creekFS
  })
  const mesh=blocksMesh(copy,mat),scene=new T.Scene()
  mesh.geometry.setAttribute('crown',new T.InstancedBufferAttribute(new Float32Array(crown),4))
  mesh.layers.set(1);scene.add(mesh)
- current.creek={scene,mesh,proj:new T.Matrix4(),frustum:new T.Frustum(),last:new T.Matrix4(),target:null,
+ current[court?"pool":"creek"]={scene,mesh,level:plane,proj:new T.Matrix4(),frustum:new T.Frustum(),last:new T.Matrix4(),target:null,
   reaches:reaches.map(([x,z,u,v])=>new T.Box3(V(x,plane-.03,z),V(u,plane+.03,v)))}
 }
 function drawCreekMirror(cam,r){
@@ -2269,7 +2970,7 @@ const creekFS=`
 flat in vec4 tint;
 flat in float variance;
 varying float y0,normalUp;
-uniform float quarter,ice,plane;
+uniform float quarter,ice,plane,night;
 ${foliageGLSL}
 void main(){
  if(y0<plane||tint.w==38.&&quarter>2.5)discard;
@@ -2279,11 +2980,18 @@ void main(){
    vec3 leaf=foliage(k==65.&&quarter<.5?v*.55+.083:v);
    if(k==65.&&v>2.15)leaf=quarter<.5?vec3(.951,.636,.689):quarter<1.5?vec3(.427,.201,.228):vec3(.708,.246,.142);
    if(k==59.)leaf=quarter<.5?mix(vec3(1.,.941,.899),vec3(.981,.67,.767),v*.648):foliage(v*.57+.217);
-   c*=leaf;
+   c=k==1.?shrubTint(c,leaf):c*leaf;
  }
  if((tint.w==5.||tint.w==6.)&&ice>0.)c=mix(c,vec3(.898,.922,.982),ice*.8);
  if(tint.w==4.)c=vec3(1.,.785,.441);
- gl_FragColor=vec4(c*(.705+.184*normalUp),1.);
+ #if COURT
+  float glow=k==4.?1.:k==3.||k==14.||k==15.||k==121.?smoothstep(.399,.724,v):0.;
+  vec3 ink=mix(c*(.842+.128*normalUp),c*vec3(.151,.199,.282),night);
+  ink=mix(ink,vec3(.987,.778,.476),glow*night*.932);
+  gl_FragColor=vec4(ink,1.);
+ #else
+  gl_FragColor=vec4(c*(.705+.184*normalUp),1.);
+ #endif
 }`
 // 外城河的倒影只投两岸实景。筛选一次灯、屋面和主要体块，不在每帧重画四十多万方块。
 // 关于水面的镜像由顶点阶段完成；亮窗使用实体窗格的朝向、尺寸和亮灯条件。
@@ -2312,8 +3020,10 @@ function makeMoatView(arr){
  }
 }
 function releaseMoatView(){
- const c=current?.creek
- if(c){c.target?.dispose();c.mesh.geometry.dispose();c.mesh.material.dispose();c.mesh.dispose()}
+ for(const c of [current?.creek,current?.pool])if(c){
+  c.target?.dispose();c.mesh.geometry.dispose();c.mesh.material.dispose();c.mesh.dispose()
+ }
+ uni.courtView.value=null;uni.courtActive.value=0
  uni.creekView.value=null;uni.creekActive.value=0
  const r=current?.moatView
  if(r){r.target?.dispose();r.mesh.geometry.dispose();r.mesh.material.dispose();r.mesh.dispose()}
@@ -2321,13 +3031,14 @@ function releaseMoatView(){
  uni.moatPixel.value.set(0,0)
 }
 function drawMoatView(cam){
- const r=current.moatView||current.creek
+ const r=current.moatView||current.creek||current.pool
  if(!r)return
  cam.updateMatrixWorld()
  r.proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
  r.frustum.setFromProjectionMatrix(r.proj)
  uni.moatProj.value.copy(r.proj)
  drawCreekMirror(cam,r)
+ drawCourtMirror(cam,r)
  if(!r.box)return
  if(!r.frustum.intersectsBox(r.box)){
   uni.moatPixel.value.set(0,0)

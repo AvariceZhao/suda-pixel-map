@@ -276,6 +276,17 @@ function setupWalk(){
 // angle. Find the highest clear line from the player to the camera. Geometry
 // that reaches below shoulder level (fences, trunks and walls) still stops it.
 function armClearance(x,z,lo,hi,limit){
+ if(current.underpasses)for(const u of current.underpasses){
+  if(!u.blocks||!u.blocks(x,z,lerp(lo,hi,limit),.33))continue
+  if(u.blocks(x,z,lo,.33))return -1
+  let a=0,b=limit
+  for(let j=0;j<6;j++){
+   let t=.5*(a+b)
+   if(u.blocks(x,z,lerp(lo,hi,t),.33))b=t
+   else a=t
+  }
+  limit=a
+ }
  const near=current.walkCells.get(walkKey(x,z))
  if(!near)return limit
  const r=.33

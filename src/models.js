@@ -475,27 +475,7 @@ function riversideTrack(x,z,w,d,wujiang){
   }
  })
 }
-function yangchengGames(){
- // 原航拍中田径场北端有横排四片篮球场，沿东侧的两列在最南端换成有网的球场。
- playArea(-242.273,81.122,0,46.877,37.928,()=>{
-  rect(0,0,46.972,37.775,'#c9523f')
-  for(let i=-1.5;i<=1.5;i++)outdoorCourt(i*11.559,0,11.519,31.47,'red')
-  pitchBorder(46.693,37.1,3.082,5.37)
- })
- playArea(-242.143,39.213,0,46.978,35.549,()=>{
-  rect(0,0,46.713,36.391,'#97b461')
-  for(let i=-2;i<=2;i++)tree(i*9.251,-10.733,10.425,.215+i*.023)
-  for(let s of duo)hedge(5.718*s,14.929,21.253*s,14.929,1.854,1.314)
- })
-playArea(-207.971,151.419,0,28.83,80.934,()=>{
-  rect(0,0,28.778,80.817,'#c95348')
-  for(let s of duo){
-   for(let t of [-30.105,-10.142])outdoorCourt(7.108*s,t,13.532,19.712,'red')
-   for(let t of [9.922,29.982])outdoorCourt(7.108*s,t,13.414,19.562,'volley')
-  }
-  pitchBorder(28.78,80.637,3.107,4.81)
- })
-}
+
 function wujiangWestCourts(){
  // The centre gate of each pair of courts opens onto a residence passage.
  for(let z of [205,273])playArea(198.739,z,0,16.767,49.884,()=>{

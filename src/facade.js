@@ -2,13 +2,13 @@
 // building is placed. No postal photos or remote textures enter the scene.
 const fired=11,stone=12,pantile=13,sash=14,curtain=15,screenWall=18,condenser=19,roofFelt=49
 // One 64px tile per character, shared by the four campuses.
-const glyphLimit=32*32
+const glyphRows=40,glyphLimit=32*glyphRows
 let glyphTable=new Map(),glyphCanvas=null
 function letterSlot(ch,brush=false){
  const code=(brush?'b':'p')+ch
  if(glyphTable.has(code))return glyphTable.get(code)
  if(!glyphCanvas){
-  glyphCanvas=canvas(2048,2048)
+  glyphCanvas=canvas(2048,64*glyphRows)
   const sheet=new T.CanvasTexture(glyphCanvas)
   sheet.magFilter=T.NearestFilter
   sheet.minFilter=T.LinearMipmapLinearFilter

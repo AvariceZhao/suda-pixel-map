@@ -14,6 +14,7 @@ function buildLandforms(){
  const stats={hand:(facets.i.length-first)/3},land=gradeField(stats)
  const datum={s:land.s,ox:land.ox,oz:land.oz,N:land.N,p:land.p,h:land.h,top:new Map()}
  current.land=datum
+ datum.paint=new Map()
  // 情人坡使用较早生成的高草坡面。保留坡顶曲线，排除其他建筑面。
  registerLand(site?first:0,datum,first)
  const surface=facets.i.length
@@ -25,7 +26,12 @@ function buildLandforms(){
  serviceCovers(land)
  stats.edges=(facets.i.length-shoulder)/3
  registerLand(shoulder,datum)
+ current.gradedRoads=land.segs
+ castAprons(land)
+ placeRoadMarkings(land)
+ delete datum.paint
  const dress=facets.i.length
+ stats.paint=(dress-shoulder)/3-stats.edges
  plantMargins(land)
  stats.margin=(facets.i.length-dress)/3
  stats.handCells=datum.top.size
@@ -52,6 +58,14 @@ function registerLand(first,g,handStart=0){
     const key=ix+iz*4096
     let list=g.top.get(key);if(!list)g.top.set(key,list=[])
     list.push(tri)
+    if(handStart&&!hill&&hi<=.46){
+     const k=facets.c[i[j]*4+3]
+     if(k===20||k===111||k===114||k===112||k===119||k===120||k===124||k===125){
+      let arr=g.paint.get(key)
+      if(!arr)g.paint.set(key,arr=[])
+      arr.push(tri)
+     }
+    }
    }
   }
  }
@@ -128,7 +142,8 @@ function gradeField(stats){
  // Masks are derived before the cast-shadow pass. The millimetre-high
  // paint of a crossing is not mistaken for the material beneath a tree.
  const gridLoop=loop=>loop.map(([x,z])=>[(x-ox)/s,(z-oz)/s])
- const contours=[topRing,...(current.beds||[])].map(gridLoop)
+ // The underpass portal is a hole in the ground mesh, not another water body.
+ const contours=[topRing,...(current.beds||[]),...(current.cutouts||[])].map(gridLoop)
  for(let j=0;j<=N;j++){
   const cuts=[]
   for(const poly of contours)for(let i=0;i<poly.length;i++){
@@ -219,7 +234,7 @@ function gradeField(stats){
    const [x,z]=r.ps[i-1],[a,b]=r.ps[i],len=hypot(a-x,b-z)
    if(len<.03)continue
    const tx=(a-x)/len,tz=(b-z)/len,hw=.5*r.w,car=r.type>0
-   const pad=car?1.285:.316,scope=hw+pad+2.4
+   const pad=car?(r.curbOnly&&r.curbOnly(x,z,a,b)?.433:1.285):.316,scope=hw+pad+2.4
    let line={x,z,a,b,len,tx,tz,hw,pad,car,r,idx:i,pos}
    segs.push(line)
    for(let iz=floor((min(z,b)-scope)/step);iz<=floor((max(z,b)+scope)/step);iz++)
@@ -526,6 +541,7 @@ function formRoadEdges(g){
   const {x,z,a,b,tx,tz,len,r,idx,hw,car,pad}=j
   if(len<.735||hw<.931)continue
   for(let side of duo){
+   if(r.ownEdge===side)continue
    const nx=-tz*side,nz=tx*side
    const [lx,lz]=miter(j,side,false),[rx,rz]=miter(j,side,true)
    const outset=car?.546:.057
@@ -537,7 +553,7 @@ function formRoadEdges(g){
    }
    function good(t){
     const [u,_,v]=position(t,outset,0)
-    if(block(u,v))return 0
+    if(block(u,v)||r.edgeGap&&r.edgeGap(u,v,side))return 0
     const [m,,q]=position(t,-min(1.01,hw*.432),0)
     const w=pixel(m,q)
     let R=img[w],G=img[w+1],B=img[w+2]
@@ -595,9 +611,12 @@ function formRoadEdges(g){
      band(.044,.095,.201,.249,0xd5d1c6,100)
      band(.095,.367,.249,.249,stoneColors[site],100)
      band(.367,.406,.249,.214,0xaaa59c,101)
-     band(.406,1.184,.214,.182,bedColors[site],102)
-     band(1.184,1.292,.182,.163,0xb8b2a0,100)
-     band(1.292,1.309,.163,-.042,0x797265,101)
+     if(pad<.5)band(.406,.429,.214,-.051,0x817b71,101)
+     else{
+      band(.406,1.184,.214,.182,bedColors[site],102)
+      band(1.184,1.292,.182,.163,0xb8b2a0,100)
+      band(1.292,1.309,.163,-.042,0x797265,101)
+     }
     }else{
      band(-.089,-.056,-.028,coarse,0x8a8376,101)
      band(-.056,-.021,coarse,.146,0xd7d1c0,100)
@@ -623,6 +642,358 @@ function formRoadEdges(g){
   }
  }
  g.stats.roadSides=lengths.map(round);g.stats.grates=grates
+}
+
+// Split road paint at the same cell boundaries and diagonals as the ground.
+// A raised rectangle can disappear halfway across a cambered road. The cut
+// pieces share their world positions and carry continuous UVs for stencils.
+// Flatwork beside a road can have a different finish and expansion joints.
+// Break it at each cutout before clipping to the terrain so the sides of a
+// drainage well or a planting pit remain open. Units are global metres.
+function paveCourt(x0,z0,x1,z1,col,finish=124,holes=[],direction=0){
+ const a=min(x0,x1),b=max(x0,x1),c=min(z0,z1),d=max(z0,z1)
+ const spans=[a,b]
+ for(let [x,z,u,v] of holes){
+  if(z>=d||v<=c)continue
+  if(x>a&&x<b)spans.push(x)
+  if(u>a&&u<b)spans.push(u)
+ }
+ spans.sort((a,b)=>a-b)
+ function slab(x,z,u,v){
+  if(u-x<.009||v-z<.009)return
+  let w=u-x,h=v-z,X=(u+x)*.5,Z=(v+z)*.5
+  const list=current.pavingRects||(current.pavingRects=[])
+  list.push([X,Z,w,h,col,finish,direction])
+  if(flat)rect(X,Z,w,h,'#'+col.toString(16).padStart(6,'0'))
+ }
+ for(let i=1;i<spans.length;i++){
+  let x=spans[i-1],u=spans[i],prev=c
+  const occupied=holes.filter(([l,z,r,v])=>l<u&&r>x&&v>c&&z<d).sort((a,b)=>a[1]-b[1])
+  for(let [,z,,v] of occupied){
+   slab(x,prev,u,min(z,d))
+   prev=max(prev,v)
+  }
+  slab(x,prev,u,d)
+ }
+}
+function castAprons(land){
+ if(!current.pavingRects)return
+ // Exactly the same triangles as the soil and raised paving below.
+ // Re-register before painting the regulatory stripes and characters.
+ const s=facets.i.length
+ for(let [x,z,w,d,col,kind,rotate] of current.pavingRects){
+  groundInk(land,x,z,w,0,0,d,col,.0165,kind,rotate)
+ }
+ registerLand(s,current.land,s)
+}
+function groundInk(g,x,z,ux,uz,vx,vz,color,lift,kind=110,glyph=0){
+ const {s,ox,oz,N}=g,halfX=(abs(ux)+abs(vx))*.5,halfZ=(abs(uz)+abs(vz))*.5
+ if(!g.inside[g.cell(x,z)])return
+ const x0=max(0,floor((x-halfX-ox)/s)),x1=min(N-1,floor((x+halfX-ox)/s))
+ const z0=max(0,floor((z-halfZ-oz)/s)),z1=min(N-1,floor((z+halfZ-oz)/s))
+ const px=x-(ux+vx)*.5,pz=z-(uz+vz)*.5
+ const quad=[[px,pz,0,0],[px+ux,pz+uz,1,0],[px+ux+vx,pz+uz+vz,1,1],[px+vx,pz+vz,0,1]]
+ const r=(color>>16)/255,green=(color>>8&255)/255,b=(color&255)/255,f=facets
+ function cut(poly,ax,az,dist){
+  if(poly.length<3)return []
+  const dest=[]
+  let a=poly.at(-1),u=a[0]*ax+a[1]*az-dist
+  for(let b of poly){
+   const v=b[0]*ax+b[1]*az-dist
+   if(u*v<0){
+    const k=u/(u-v)
+    dest.push([lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k),lerp(a[3],b[3],k)])
+   }
+   if(v>=0)dest.push(b)
+   a=b;u=v
+  }
+  return dest
+ }
+ function emit(poly,surface){
+  if(poly.length<3)return
+  const a=poly[0],start=f.p.length/3,last=f.i.length
+  for(let j=2;j<poly.length;j++){
+   const u=poly[j-1],v=poly[j]
+   const area=(u[1]-a[1])*(v[0]-a[0])-(u[0]-a[0])*(v[1]-a[1])
+   if(abs(area)<.0000007)continue
+   if(area<0)f.i.push(start,start+j,start+j-1)
+   else f.i.push(start,start+j-1,start+j)
+  }
+  if(f.i.length===last)return
+  for(const [a,c,u,v] of poly){
+   f.p.push(a,(surface?surface[0]*a+surface[1]*c+surface[2]:landLevel(g,a,c))+lift,c)
+   f.n.push(0,1,0);f.c.push(r,green,b,kind);f.code.push(0,glyph)
+   if(kind===119)f.uv.push(a,c)
+   else f.uv.push(u,v)
+  }
+ }
+ // Custom crowns, aprons and pedestrian ramps can sit above the regular
+ // height field. Partition only the affected fragments along their exact
+ // triangle edges, keeping the upper envelope of the two surfaces. Merging
+ // by vertex height alone would bridge a step and bend the painted lines.
+ const tops=current.land.paint,seen=new Set()
+ if(tops?.size){
+  for(let j=floor((z-halfZ)/12);j<=floor((z+halfZ)/12);j++){
+   for(let i=floor((x-halfX)/12);i<=floor((x+halfX)/12);i++){
+    const list=tops.get(i+j*4096)
+    if(!list)continue
+    for(const t of list){
+     const dx=x-t[0],dz=z-t[1]
+     const near=(a,b,offset=0)=>dx*a+dz*b+offset+halfX*abs(a)+halfZ*abs(b)>=0
+     if(near(t[3],t[4])&&near(t[5],t[6])&&near(-t[3]-t[5],-t[4]-t[6],1))seen.add(t)
+    }
+   }
+  }
+ }
+ const raised=[]
+ for(const t of seen){
+  const [u,v,h,ax,az,bx,bz,ha,hb]=t,pa=ax*u+az*v,pb=bx*u+bz*v
+  const plane=[ax*ha+bx*hb,az*ha+bz*hb,h-pa*ha-pb*hb]
+  raised.push({plane,edges:[[ax,az,pa],[bx,bz,pb],[-ax-bx,-az-bz,-1-pa-pb]]})
+ }
+ function print(poly,i,j,plus){
+  if(poly.length<3)return
+  if(!raised.length){emit(poly);return}
+  const ii=i+j*g.p,nw=g.h[ii],se=g.h[ii+g.p+1],ne=g.h[ii+1],sw=g.h[ii+g.p]
+  const a=(plus!==!!((i+j)&1)?ne-nw:se-sw)/s,b=(plus?se-ne:sw-nw)/s
+  const [x0,z0]=poly[0],base=[a,b,landLevel(g,x0,z0)-x0*a-z0*b]
+  let parts=[[poly,base]]
+  for(const {edges,plane} of raised){
+   const next=[]
+   for(const [vertices,lower] of parts){
+    const above=[plane[0]-lower[0],plane[1]-lower[1],lower[2]-plane[2]+.00001]
+    if(vertices.every(([u,v])=>above[0]*u+above[1]*v<=above[2])){
+     next.push([vertices,lower]);continue
+    }
+    let inside=vertices
+    const outside=[]
+    for(const [dx,dz,d] of [...edges,above]){
+     const keep=cut(inside,dx,dz,d)
+     if(keep.length<3){inside=[];break}
+     const rest=cut(inside,-dx,-dz,-d)
+     if(rest.length>2)outside.push([rest,lower])
+     inside=keep
+    }
+    if(inside.length<3)next.push([vertices,lower])
+    else next.push(...outside,[inside,plane])
+   }
+   parts=next
+  }
+  for(const [vertices,surface] of parts)emit(vertices,surface)
+ }
+ for(let j=z0;j<=z1;j++){
+  const q=oz+j*s
+  const row=cut(cut(quad,0,1,q),0,-1,-q-s)
+  if(row.length<3)continue
+  for(let i=x0;i<=x1;i++){
+   const p=ox+i*s,col=cut(cut(row,1,0,p),-1,0,-p-s)
+   if(col.length<3)continue
+   const diag=(i+j)&1?1:-1,d=p+diag*q+(diag>0?s:0)
+   print(cut(col,1,diag,d),i,j,true)
+   print(cut(col,-1,-diag,-d),i,j,false)
+  }
+ }
+}
+
+// Local rubber modules have a broad crown, sloping flanks and steel fixings.
+// Their bottoms follow the road, including across a junction or a ramp.
+function raisedCushion(g,m){
+ const {x,z,w,a}=m,co=cos(a),si=sin(a),n=max(4,round(w/.508)),stride=w/n
+ function point(dx,dz,dy){
+  const u=x+dx*co+dz*si,v=z-dx*si+dz*co
+  return [u,landLevel(g,u,v)+dy,v]
+ }
+ for(let j=0;j<n;j++){
+  const dx=(j+.5-n*.5)*stride,l=dx-stride*.486,h=dx+stride*.486,col=j%2?0x25292c:0xe1ab32
+  const profile=[[-.285,.003],[-.18,.076],[-.098,.097],[.098,.097],[.18,.076],[.285,.003]]
+  for(let t=1;t<profile.length;t++){
+   const [v,y]=profile[t-1],[u,h2]=profile[t]
+   const d=hypot(u-v,h2-y),slope=(y-h2)/d
+   landQuad(point(l,v,y),point(l,u,h2),point(h,u,h2),point(h,v,y),[si*slope,(u-v)/d,co*slope],col,6)
+  }
+  for(let sign of duo){
+   const [u,b,v]=point(dx,.143*sign,.08)
+   B(u,v,b,.063,.049,.012,j%2?0x929293:0x655132,6,0,a)
+  }
+ }
+}
+// Crisp 3D road markings (zebra stripes, yellow hatched no-parking grids,
+// dashed/solid centerlines, white edge lines, parking bays) conforming to the
+// exact crowned road surface and cleanly suppressed at intersections/crossings.
+function placeRoadMarkings(g){
+ if(!current.markings)return
+ const {inside,cell,near,step}=g
+ let worn=0
+ function paintRibbon(x0,z0,x1,z1,width,col,lift=.016){
+  const dx=x1-x0,dz=z1-z0,len=hypot(dx,dz)
+  if(len<.012)return
+  groundInk(g,(x0+x1)*.5,(z0+z1)*.5,dx,dz,dz*width/len,-dx*width/len,col,lift,110,worn)
+ }
+ // A solid centre stripe takes precedence over automatic dashes. Explicit
+ // lines can span several adjoining road objects. Ignore parallel through
+ // segments here but leave the strips clear of the actual side streets.
+ const authored=[]
+ for(const m of current.markings)if(m.kind==='line'&&m.suppress){
+  for(let i=1;i<m.ps.length;i++){
+   const [x,z]=m.ps[i-1],[u,v]=m.ps[i],d=hypot(u-x,v-z)
+   if(d>.02)authored.push({x,z,tx:(u-x)/d,tz:(v-z)/d,len:d})
+  }
+ }
+ function nearStripe(px,pz,tx,tz){
+  for(const a of authored){
+   if(abs(tx*a.tx+tz*a.tz)<.928)continue
+   const dx=px-a.x,dz=pz-a.z,t=dx*a.tx+dz*a.tz
+   if(t>=-.39&&t<=a.len+.39&&abs(dx*a.tz-dz*a.tx)<.64)return true
+  }
+  return false
+ }
+ function isSuppressed(px,pz,tx,tz,segRoad){
+  for(const [cx,cz,co,si,hw] of current.aprons||[]){
+   const u=px-cx,v=pz-cz
+   if(abs(u*co-v*si)<=3.6&&abs(u*si+v*co)<=hw+.9)return true
+  }
+  for(const [gx,gz,co,si,hw,hd] of current.noLine||[]){
+   const u=px-gx,v=pz-gz
+   if(abs(u*co-v*si)<=hw+.9&&abs(u*si+v*co)<=hd+.9)return true
+  }
+  if(segRoad&&nearStripe(px,pz,tx,tz))return true
+  {
+   for(const q of near.get(floor(px/step)+4096*floor(pz/step))||[]){
+    if(!q.car||q.r===segRoad||abs(q.tx*tx+q.tz*tz)>.945)continue
+    const dx=px-q.x,dz=pz-q.z,al=dx*q.tx+dz*q.tz
+    const t=max(0,-al,al-q.len),ac=dx*q.tz-dz*q.tx
+    if(hypot(t,ac)<=q.hw+.91)return true
+   }
+  }
+  return false
+ }
+ function drawDashedPath(ps,w,col,dashLen,gapLen,lift,owner,suppress){
+  let dist=0
+  for(let j=1;j<ps.length;j++){
+   const [x0,z0]=ps[j-1],[x1,z1]=ps[j],len=hypot(x1-x0,z1-z0)
+   if(len<.05)continue
+   const tx=(x1-x0)/len,tz=(z1-z0)/len
+   function mark(t0,t1){
+    if(t1-t0>.045)paintRibbon(x0+tx*t0,z0+tz*t0,x0+tx*t1,z0+tz*t1,w,col,lift)
+   }
+   function ink(a,b){
+    if(!suppress){mark(a,b);return}
+    const clear=t=>!isSuppressed(x0+tx*t,z0+tz*t,tx,tz,owner)
+    let lo=a,good=clear(a),prev=a
+    const count=max(1,ceil((b-a)/.512))
+    for(let i=1;i<=count;i++){
+     const t=lerp(a,b,i/count),show=clear(t)
+     if(show!==good){
+      let left=prev,right=t
+      for(let k=0;k<5;k++){
+       const m=(left+right)/2
+       if(clear(m)===good)left=m
+       else right=m
+      }
+      if(good)mark(lo,left)
+      lo=right;good=show
+     }
+     prev=t
+    }
+    if(good)mark(lo,b)
+   }
+   if(!dashLen)ink(0,len)
+   else{
+    const period=dashLen+gapLen
+    for(let k=floor(dist/period);k*period<dist+len;k++){
+     const a=k*period-dist,start=max(0,a),end=min(len,a+dashLen)
+     if(end>start+.055)ink(start,end)
+    }
+   }
+   dist+=len
+  }
+ }
+ // 1. Automatic arterial edge lines & centerlines (suppressed at crossings/junctions)
+ for(const r of current.quays?roads.concat(current.quays):roads){
+  if(r.deck||r.type<1)continue
+  if(!r.noCenter&&(r.type===2||r.w>=7.2)){
+   const col=r.type===2?0xf2c657:0xf2ebd7
+   drawDashedPath(r.ps,r.type===2?.25:.21,col,r.type===2?4.6:3.8,r.type===2?4.2:4.1,.021,r,true)
+  }
+  if(r.type===2){
+   for(const side of duo){
+    const off=r.w*.432*side
+    for(let j=1;j<r.ps.length;j++){
+     const [x0,z0]=r.ps[j-1],[x1,z1]=r.ps[j],len=hypot(x1-x0,z1-z0)
+     if(len<.05)continue
+     const nx=(z1-z0)/len*off,nz=(x0-x1)/len*off
+     drawDashedPath([[x0+nx,z0+nz],[x1+nx,z1+nz]],.20,0xf0ead9,0,0,.019,r,true)
+    }
+   }
+  }
+ }
+ // 2. Authored crisp markings (crosswalks, yellow grids, explicit stripes, parking bays)
+ for(const m of current.markings){
+  worn=m.weathered?1:0
+  if(m.kind==='lid'){
+   const {x,z,w,d,a,pattern,col}=m,tx=cos(a),tz=-sin(a)
+   groundInk(g,x,z,w*tx,w*tz,-d*tz,d*tx,col,.027,127,pattern)
+  }else if(m.kind==='cushion'){
+   raisedCushion(g,m)
+  }else if(m.kind==='label'){
+   const {x,z,a,w,d,lines,col}=m,tx=cos(a),tz=-sin(a)
+   const axis=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v]
+   for(const sign of duo){
+    paintRibbon(...axis(-w*.5,d*.5*sign),...axis(w*.5,d*.5*sign),.114,col,.019)
+    paintRibbon(...axis(w*.5*sign,-d*.5),...axis(w*.5*sign,d*.5),.114,col,.019)
+   }
+   for(let row=0;row<lines.length;row++){
+    const chars=[...lines[row]],stride=w*.89/chars.length,h=d*.793/lines.length
+    for(const [j,ch] of chars.entries()){
+     if(ch===' ')continue
+     const n=letterSlot(ch),[u,v]=axis((j+.5-chars.length*.5)*stride,(row+.5-lines.length*.5)*h)
+     if(n>=0)groundInk(g,u,v,tx*stride,tz*stride,tz*h,-tx*h,col,.019,16,n)
+    }
+   }
+  }else if(m.kind==='cross'){
+   const co=cos(m.a),si=sin(m.a),sw=m.w*.52/m.n
+   for(let i=0;i<m.n;i++){
+    const off=m.w*(i-(m.n-1)/2)/m.n
+    const cx=m.x+si*off,cz=m.z+co*off
+    paintRibbon(cx-co*2.5,cz+si*2.5,cx+co*2.5,cz-si*2.5,sw,0xf6eedb,.024,1.25)
+   }
+  }else if(m.kind==='grid'){
+   const co=cos(m.a),si=sin(m.a),hx=m.w*.5,hz=m.d*.5
+   const toW=(u,v)=>[m.x+co*u+si*v,m.z-si*u+co*v]
+   const corners=[[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]]
+   for(let i=0;i<4;i++){
+    const [u0,v0]=corners[i],[u1,v1]=corners[(i+1)%4]
+    paintRibbon(...toW(u0,v0),...toW(u1,v1),.22,0xebb946,.023,1.5)
+   }
+   const ix=max(.1,hx-.11),iz=max(.1,hz-.11),sp=m.clear?2.41:1.55
+   for(const sgn of duo){
+    const lo=-ix-iz,hi=ix+iz
+    for(let c=ceil(lo/sp)*sp;c<=hi;c+=sp){
+     const u0=max(-ix,c-iz),u1=min(ix,c+iz)
+     const line=(a,b)=>{
+      if(b-a>.117)paintRibbon(...toW(a,sgn*(c-a)),...toW(b,sgn*(c-b)),m.clear?.174:.15,0xebb946,.022)
+     }
+     if(!m.clear){line(u0,u1);continue}
+     const [w,h]=m.clear
+     const l=max(u0,-w*.5,c-h*.5),r=min(u1,w*.5,c+h*.5)
+     if(l<r){line(u0,l);line(r,u1)}
+     else line(u0,u1)
+    }
+   }
+  }else if(m.kind==='line'){
+   const dash=m.dash?m.dash[0]:0,gap=m.dash?m.dash[1]:0
+   drawDashedPath(m.ps,m.w,m.col,dash,gap,.023,null,!!m.suppress)
+  }else if(m.kind==='bays'){
+   const co=cos(m.a),si=sin(m.a),total=m.count*m.len,h=total*.5
+   const toW=(u,v)=>[m.x+co*u+si*v,m.z-si*u+co*v]
+   const s=m.side>=0?1:-1
+   paintRibbon(...toW(-h,s*m.dep),...toW(h,s*m.dep),.14,m.col,.020,2.5)
+   for(let i=0;i<=m.count;i++){
+    const u=-h+i*m.len
+    paintRibbon(...toW(u,0),...toW(u,s*m.dep),.14,m.col,.020,1.5)
+   }
+  }
+ }
 }
 
 // Courtyard paving often has no road centre line. Find the long straight
@@ -711,6 +1082,11 @@ function serviceCovers(g){
   count++
  }
  const spots=[]
+ if(site===0){
+  for(let [x,z,r] of [[409.331,-104.524,.389],[411.839,-112.521,.32],[39.068,-637.814,.439],[39.184,-639.224,.428]]){
+   disk(x,z,r,.215);spots.push([x,z])
+  }
+ }
  for(let line of g.segs){
   if(!line.car||line.hw<2.41||line.len<26)continue
   const {x,z,tx,tz,hw,len}=line
@@ -820,6 +1196,9 @@ function plantMargins(g){
  function grass(x,z){
   const k=cell(x,z)
   if(!inside[k]||!turf[k]||lane[k]||lock[k]&30)return false
+  if(current.pavingRects)for(let [u,v,w,d] of current.pavingRects){
+   if(abs(x-u)<w*.5+.188&&abs(z-v)<d*.5+.188)return false
+  }
   let v=pixel(x,z)
   return v>=0&&img[v+1]>img[v]*1.079&&img[v+1]>img[v+2]*1.14
  }

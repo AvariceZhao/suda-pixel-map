@@ -132,6 +132,8 @@ const updatesPage=read('src/updates.html')
 const poster=JSON.parse(read('src/posters.json'))
 for(const [key,entry] of Object.entries(poster)){
   if(!/^[0-3][0-3]s?[01]$/.test(key)||!fs.existsSync('docs/'+entry[3]))throw Error('Missing fallback '+key)
+  // A changed map centre and its matching picture must reach the browser together.
+  entry[3]=asset(entry[3])
 }
 // Four campuses, four seasons, dry or snowy, each in daylight and at night.
 if(Object.keys(poster).length!==64)throw Error('Incomplete fallback maps')

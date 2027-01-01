@@ -14,7 +14,7 @@ const load = compileFunction(`
   const boxes=[], facets={p:[],i:[],uv:[],code:[],c:[],n:[]}
   const ground={width:current.texSize}, pen={getImageData:()=>({data})}
   ${source}
-  return {facets, gradeField, terrainSkin, groundKeep, landLevel, registerLand, landHeight, formRoadEdges}
+  return {facets, gradeField, terrainSkin, groundKeep, landLevel, registerLand, landHeight, formRoadEdges, groundInk}
 `, ['T', 'site', 'mobile', 'current', 'roads', 'data'])
 
 function near(actual, expected) {
@@ -193,4 +193,33 @@ test('the terrain ends at each inner bank without a lid over the water', () => {
     }
     near(projected, area-size(beds[0])-size(beds[1]))
   }
+})
+
+// A road stencil crosses grid diagonals, then runs up onto a raised apron.
+// Checking the triangle interiors catches a floating seam even when its
+// outer vertices happen to be at the correct height.
+test('road paint follows the crown and the exact edge of a raised court', () => {
+  const land = {
+    N: 3, p: 4, s: 1, ox: 0, oz: 0, inside: [true], cell: () => 0,
+    h: [0, .08, 0, 0, 0, .1, .04, 0, 0, .02, .1, 0, .06, .08, 0, 0],
+    top: new Map(), paint: new Map()
+  }
+  const { facets: f, registerLand, groundInk, landLevel } = load(three, 0, false, {land})
+  f.p.push(1.45, .23, .16, 1.45, .23, 2.84, 2.9, .23, .16, 2.9, .23, 2.84)
+  for(let j=0;j<4;j++)f.c.push(.5,.5,.5,124)
+  f.i.push(0,0,0, 0,1,2, 1,3,2)
+  registerLand(3, land, 3)
+  const first = f.i.length
+  groundInk(land, 1.5, 1.5, 2.2, .62, -.31, 1.1, 0xf3df87, .023)
+  let area=0
+  for(let i=first;i<f.i.length;i+=3){
+    const [a,b,c]=f.i.slice(i,i+3).map(n=>n*3)
+    const x=(f.p[a]+f.p[b]+f.p[c])/3, z=(f.p[a+2]+f.p[b+2]+f.p[c+2])/3
+    const y=(f.p[a+1]+f.p[b+1]+f.p[c+1])/3
+    near(y, .023+(x>1.45 ? .23 : landLevel(land,x,z)))
+    const winding=(f.p[b+2]-f.p[a+2])*(f.p[c]-f.p[a])-(f.p[b]-f.p[a])*(f.p[c+2]-f.p[a+2])
+    assert.ok(winding>0)
+    area+=winding*.5
+  }
+  near(area, 2.2*1.1+.31*.62)
 })

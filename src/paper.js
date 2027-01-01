@@ -85,18 +85,20 @@ function finishTerrain(){
  // The continuous ground receives the shadows of the models. Keeping it
  // out of the depth pass avoids self-shadow streaks at grazing angles.
  o.layers.set(1);world.add(o)
- let tex=new T.CanvasTexture(ground);tex.anisotropy=4
+ let tex=new T.CanvasTexture(ground);tex.anisotropy=typeof renderer!=='undefined'&&renderer?min(16,renderer.capabilities.getMaxAnisotropy()):4
  uni.tLand.value=tex
  current.texture=tex
+ roadSurfaceIndex(current.gradedRoads)
+ current.gradedRoads=null
  courtIndex()
  woodlandMap()
 }
 function begin(ind,info){
  site=ind;seed=7892432+(site+1)*593;part=0;boxes=[]
  X=Z=A=Y=bb=0;aa=1
- current={...info,courts:[],wood:[],buds:new Map()};spots=[];by={};facets={p:[],n:[],c:[],i:[],uv:[],code:[]}
+ current={...info,courts:[],wood:[],buds:new Map(),markings:[],noLine:[]};spots=[];by={};facets={p:[],n:[],c:[],i:[],uv:[],code:[]}
  roads=[];shadows=[];rivers=[];blocks=[];groves=[];waters=[];lamps=[];busy=[];motions=[];flags=[];dials=[];fx=[];hot=[];treeCount=0
- let N=mobile?2048:3072
+ let N=mobile?2048:4096
  ground=canvas(N);pen=ground.getContext('2d',{alpha:false})
  let {cx,cz,texSize}=current,s=N/texSize
  pen.setTransform(s,0,0,s,N/2-cx*s,N/2-cz*s)
@@ -105,7 +107,15 @@ function begin(ind,info){
   let x=cx+floor(vary(-texSize/8,texSize/8))*4,z=cz+floor(vary(-texSize/8,texSize/8))*4,w=pick([4,8,12,16,20])
   rect(x,z,w,pick([4,8,12]),pick(['#b5d469','#a6c968','#9ec16b','#b4d775','#a0c468','#a5cc70','#b1cb69','#aac766'])+'99')
  }
- for(let i=0;i<17500;i++)rect(cx+vary(-.5,.5)*texSize,cz+vary(-.5,.5)*texSize,vary(.8,3.3),vary(.6,1.4),pick(['#dae68270','#73b67460','#fff1a969']))
+ for(let i=0;i<17500;i++){
+  const x=cx+vary(-.5,.5)*texSize,z=cz+vary(-.5,.5)*texSize
+  const w=vary(.8,3.3),d=vary(.6,1.4),col=pick(['#b6da754d','#7db4694a','#bfdd7542'])
+  pen.fillStyle=col
+  pen.fillRect(x-w*.483,z-d*.25,w,d*.48)
+  pen.fillRect(x-w*.268,z-d*.45,w*.539,d*.216)
+  pen.fillRect(x-w*.323,z+d*.23,w*.714,d*.259)
+ }
+
 }
 function rect(x,z,w,d,c,a=0,r=0){
  pen.save();pen.fillStyle=c;pen.translate(x,z);pen.rotate(-a)
@@ -158,16 +168,22 @@ function pond(x,z,w,d,r=min(w,d)/2){
 function road(ps,w=6,type=0,extra={}){
  roads.push({ps,w,type,...extra})
 }
-const hor=(z,x,u,w,k=0)=>road([[x,z],[u,z]],w,k)
-const ver=(x,z,v,w,k=0)=>road([[x,z],[x,v]],w,k)
+const hor=(z,x,u,w,k=0,opts)=>road([[x,z],[u,z]],w,k,opts)
+const ver=(x,z,v,w,k=0,opts)=>road([[x,z],[x,v]],w,k,opts)
 function paved(){
  for(let k of [-1,0,1,2]){
   let links=roads.filter(e=>e.type===k&&!e.deck)
   for(let [pad,col] of (k<=0?[[1.25,'#988a736b'],[.62,'#fff3d1'],[0,k==-1?'#e3d1af':'#e2c996']]:[[3.2,'#897d69'],[2.57,'#e9d7b3'],[.55,'#999279'],[0,k===1?'#9e978d':'#878886']])){
-   for(let r of links)track(r.ps,r.w+pad,col)
+   for(let r of links){
+    if(!r.curbOnly||pad<.6)track(r.ps,r.w+pad,col)
+    else for(let j=1;j<r.ps.length;j++){
+     const a=r.ps[j-1],b=r.ps[j]
+     track([a,b],r.w+(r.curbOnly(...a,...b)?pad*.274:pad),col)
+    }
+   }
   }
  }
- for(let r of roads){
+ if(flat)for(let r of roads){
   if(r.deck)continue
   if(r.type>=1){
    if(r.w>=9)track(r.ps,.62,r.type===2?'#f9d376':'#f4f0d5',[5.7,5],true)
@@ -186,9 +202,49 @@ function paved(){
 function cross(x,z,w=12,a=0,n=9){
  if(!current.aprons)current.aprons=[]
  current.aprons.push([x,z,cos(a),sin(a),w*.5])
- pen.save();pen.translate(x,z);pen.rotate(-a)
- for(let i=0;i<n;i++)rect(0,w*(i-(n-1)/2)/n,5.2,w*.53/n,'#fef4dc')
- pen.restore()
+ if(!current.markings)current.markings=[]
+ current.markings.push({kind:'cross',x,z,w,a,n})
+ if(flat){
+  pen.save();pen.translate(x,z);pen.rotate(-a)
+  for(let i=0;i<n;i++)rect(0,w*(i-(n-1)/2)/n,5.2,w*.53/n,'#fef4dc')
+  pen.restore()
+ }
+}
+function yellowGrid(x,z,w,d,a=0,clear=null){
+ if(!current.markings)current.markings=[]
+ if(!current.noLine)current.noLine=[]
+ current.markings.push({kind:'grid',x,z,w,d,a,clear})
+ current.noLine.push([x,z,cos(a),sin(a),w*.5,d*.5])
+ if(flat){
+  pen.save();pen.translate(x,z);pen.rotate(-a)
+  pen.strokeStyle='#e5bc4f';pen.lineWidth=.22
+  pen.strokeRect(-w/2,-d/2,w,d)
+  pen.beginPath();pen.moveTo(-w/2,-d/2);pen.lineTo(w/2,d/2);pen.moveTo(-w/2,d/2);pen.lineTo(w/2,-d/2);pen.stroke()
+  pen.restore()
+ }
+}
+function parkingBays(x,z,count,len=5.0,dep=2.4,a=0,side=1,col=0xf2ead6){
+ if(!current.markings)current.markings=[]
+ current.markings.push({kind:'bays',x,z,count,len,dep,a,side,col})
+}
+function serviceLid(x,z,w=.91,d=w,a=0,pattern=1,col=0x5d5755){
+ current.markings.push({kind:'lid',x,z,w,d,a,pattern,col})
+}
+function oldLine(ps,w=.126,col=0xd6ac48){
+ current.markings.push({kind:'line',ps,w,col,weathered:true})
+}
+function roadStripe(ps,w=.22,col=0xf4eed8,dash=null,suppress=true){
+ if(!current.markings)current.markings=[]
+ current.markings.push({kind:'line',ps,w,col,dash,suppress})
+}
+// Markings are projected after the terrain is graded, in world coordinates.
+function speedBump(x,z,w,a=0){
+ const [u,v]=dot(x,z)
+ current.markings.push({kind:'cushion',x:u,z:v,w,a:a+A})
+}
+function pavementLabel(x,z,width,depth,a,lines,col=0xe4b84d){
+ current.markings.push({kind:'label',x,z,w:width,d:depth,a,lines,col})
+ current.noLine.push([x,z,cos(a),sin(a),width*.5,depth*.5])
 }
 function spot(id,name,x,z,h,cat,desc,opt={}){
  let p={id,name,x,z,h,cat,desc,rank:3,elev:.54,angle:.36,size:133,short:name,zone:current.area||'',num:spots.length+1,peak:0,...opt}
@@ -207,6 +263,8 @@ function buildScene(index){
   current.moatBanksMap?.dispose()
   uni.moatBanksMap.value=null
   if(current.texture)current.texture.dispose()
+  current.streetTexture?.dispose()
+  uni.tStreets.value=null
   if(current.courtTexture)current.courtTexture.dispose()
   if(current.woodTexture)current.woodTexture.dispose()
   world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();if(o.material&&o.material!==mainMat&&o.material!==terrainMat)o.material.dispose()})
@@ -235,6 +293,98 @@ function buildScene(index){
 // Use the court index for lane paint. The grass stays on the original ground.
 function runningTrack(x,z,w,d,{a=0,radius=39.473,pitch=1.254,lanes=6,base='#305d88',ink='#e5eff1',marks=false,runOut=[0,0]}={}){
  current.courts.push([...dot(x,z),A+a,w*.5,d*.5,6,[base,ink],[radius,pitch,lanes,marks?1:0],runOut])
+}
+// Use a compact index of the actual centre lines, separate from the map
+// painting. Each pixel recovers its distance along/across the nearest street.
+// This keeps an oblique brick course straight even on a 2048px mobile map.
+function roadSurfaceIndex(segs){
+ const n=384,px=n/current.texSize,k=1/px
+ const rows=ceil((segs.length+1)/n)
+ const data=new Float32Array(4*n*(n+2*rows)),scores=new Float32Array(4*n*n)
+ scores.fill(-1e3)
+ // Shared square butt joints between collinear pours. A dead end
+ // stays rounded. A kerbed forecourt may request a straight end too.
+ const trim=new Uint8Array(segs.length),joints=new Map()
+ function link(i,x,z,side,tx,tz,hw,flat){
+  const key=round(x*100)+','+round(z*100)
+  const point={i,side,tx,tz,hw,flat}
+  if(flat)trim[i]|=side
+  let slot=joints.get(key)
+  if(!slot)joints.set(key,slot=[])
+  for(let u of slot){
+   if(abs(u.hw-hw)>.075||tx*u.tx+tz*u.tz>-.99992)continue
+   if(flat!==false)trim[i]|=side
+   if(u.flat!==false)trim[u.i]|=u.side
+  }
+  slot.push(point)
+ }
+ for(let i=0;i<segs.length;i++){
+  const {r,x,z,a,b,tx,tz,hw}=segs[i]
+  const [u,v]=r.ps[r.ps.length-1]
+  link(i,x,z,8,tx,tz,hw,r.ps[0][0]===x&&r.ps[0][1]===z?r.flatStart:null)
+  link(i,a,b,16,-tx,-tz,hw,u===a&&v===b?r.flatEnd:null)
+ }
+ let id=0
+ for(const {x,z,a,b,tx,tz,hw,len,pos,r,car} of segs){
+  id++
+  const type=r.surface==='concrete'?3:r.surface==='asphalt'?2:r.surface==='pavers'?1:r.surface==='brick'?4:car?2:1
+  data.set([x,z,tx,tz],(n*n+id)*4)
+  data.set([len,hw,pos,type+trim[id-1]],(n*(n+rows)+id)*4)
+  const hx=hw+.76*k,ox=current.cx-current.texSize*.5,oz=current.cz-current.texSize*.5
+  const i0=max(0,floor((min(x,a)-hx-ox)*px)),i1=min(n-1,floor((max(x,a)+hx-ox)*px))
+  const j0=max(0,floor((min(z,b)-hx-oz)*px)),j1=min(n-1,floor((max(z,b)+hx-oz)*px))
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+   const dx=ox+(i+.5)*k-x,dz=oz+(j+.5)*k-z
+   const run=dx*tx+dz*tz,dist=hypot(dx*tz-dz*tx,max(0,-run,run-len))
+   if(dist>hx)continue
+   // Cover the complete footprint. At a dense junction keep the long
+   // through street ahead of a footway that terminates on its shoulder.
+   const score=hw-dist+(car?.42:0),u=(j*n+i)*4
+   for(let m=u;m<u+4;m++)if(scores[m]<score){
+    for(let h=u+3;h>m;h--){data[h]=data[h-1];scores[h]=scores[h-1]}
+    data[m]=id;scores[m]=score;break
+   }
+  }
+ }
+ const table=new T.DataTexture(data,n,n+rows*2,T.RGBAFormat,T.FloatType)
+ table.minFilter=table.magFilter=T.NearestFilter;table.needsUpdate=true
+ uni.tStreets.value=current.streetTexture=table
+ if(!uni.tAggregate.value){
+  // Deterministic aggregate, mortar and binder. Pre-filter in actual texels
+  // so the grain shrinks in perspective without crawling when turning.
+  const m=512,arr=new Uint8Array(m*m*4)
+  for(let j=0,u=0;j<m;j++)for(let i=0;i<m;i++,u+=4){
+   const grit=landNoise(i,j,37),v=landNoise(i,j,68),chip=landNoise(i>>1,j>>1,43)
+   const tone=grit<.085?-.39:grit>.909?.39:(v-.5)*.546
+   arr[u]=clamp(128+tone*206+(chip-.5)*47,0,255)
+   arr[u+1]=128+128*(chip-.5)+74*(landNoise(i>>2,j>>2,83)-.5)+46*(v-.5)
+   arr[u+2]=128+139*(landNoise(i>>3,j>>3,72)-.5)+93*(landNoise(i>>4,j>>4,86)-.5)
+   arr[u+3]=255
+  }
+  // Clumps of leaves, kept in a world-space tile and sampled in the
+  // direction of the sun. Wrap each stroke at the edge before filtering.
+  for(let j=3;j<arr.length;j+=4)arr[j]=0
+  for(let i=0;i<173;i++){
+   const x=landNoise(i,122)*m,y=landNoise(i,71)*m,a=landNoise(i,87)*TAU
+   for(let j=0;j<13;j++){
+    const t=a+j*.397,r=j===0?0:5+19*landNoise(i,j)
+    const u=round(x+cos(t)*r),v=round(y+sin(t)*r)
+    const l=4+7*landNoise(i,j+15),h=3+4*landNoise(i,j+34),k=sin(t*.96),b=cos(t*.96)
+    const dark=169+floor(87*landNoise(i,j+58))
+    for(let dx=-11;dx<=11;dx++)for(let dz=-11;dz<=11;dz++){
+     const p=(dx*b+dz*k)/l,q=(dz*b-dx*k)/h
+     if(p*p+q*q+.164*abs(p*q)>1)continue
+     const o=4*(((v+dz)&511)*m+((u+dx)&511))+3
+     arr[o]=max(arr[o],dark)
+    }
+   }
+  }
+  const grit=new T.DataTexture(arr,m,m,T.RGBAFormat)
+  grit.wrapS=grit.wrapT=T.RepeatWrapping
+  grit.magFilter=T.LinearFilter;grit.minFilter=T.LinearMipmapLinearFilter
+  grit.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy())
+  grit.generateMipmaps=true;grit.needsUpdate=true;uni.tAggregate.value=grit
+ }
 }
 function courtIndex(){
  const n=256, px=n/current.texSize, data=new Float32Array(4*n*(n+5))

@@ -915,13 +915,20 @@ function northDormRim(){
   const w=2.528*n,z=-906.943
   reserve(cx,z,w+.742,5.037)
   rect(cx,z,w+.597,4.992,'#9e9d96',0,.291)
-  rect(cx,z-2.258,w,.13,'#e7e0d0')
-  for(let i=0;i<=n;i++)rect(cx+w*(i/n-.5),z,.124,4.541,'#e8dfc9')
+  parkingBays(cx,z+2.27,n,2.528,4.541,0,-1,0xe8dfc9)
   for(let j=0;j<n;j++){
    const x=cx+w*((j+.5)/n-.5)
    for(let s of duo)B(x+s*.693,z+1.653,.017,.441,.154,.123,0x65645e)
   }
  }
+ // 北4宿舍南前庭：长椅、陶土花钵、晾衣架、分类垃圾桶与暖光矮柱灯
+ northBench(691.0,-918.4,0)
+ northBench(712.5,-918.4,0)
+ northPlanter(699.2,-918.8,1.6,1.1)
+ northPlanter(721.8,-918.8,1.6,1.1)
+ northDryingRack(707.57,-918.6,0)
+ northDualBin(688.8,-918.6,0)
+ for(let lx of [694.0,714.0,725.8])northBollardLight(lx,-916.64)
  // 北4后巷很窄，北边的树栽在界墙外，枝叶伸进巷子。
  for(let j=0;j<14;j++){
   let x=653.732+j*7.017,z=-945.555,h=9.36+1.232*(j%4)
@@ -1213,6 +1220,27 @@ function northDormCourt(){
   B(.271,0,1.026,.557,.763,.172,0xe5e5d8,cornice)
   for(let s of duo)B(.148,s*.318,.786,.483,.147,.303,0xdedccf,cornice)
  })
+ // 紫卿书院前庭长椅、陶土花钵、双分类垃圾桶、消防栓与暖光矮柱灯
+ northBench(687.2,-838.8,-H)
+ northBench(687.2,-827.8,-H)
+ northPlanter(687.0,-836.0,1.5,1.1)
+ northPlanter(687.0,-830.5,1.5,1.1)
+ northDualBin(686.5,-841.6,-H)
+ northHydrant(686.5,-824.8)
+ northBollardLight(685.5,-836.2)
+ northBollardLight(685.5,-830.3)
+ // 紫卿书院圆弧门厅（step_113_shot_1.png）：入口两侧陶土花钵与柔和暖光洗墙地灯（r=2.2）
+ northPlanter(691.87,-836.12,1.3,.95)
+ northPlanter(691.87,-830.38,1.3,.95)
+ northGroundUplight(692.39,-835.1,.34,.008,.25,0,2.2)
+ northGroundUplight(692.39,-831.4,.34,.008,.25,0,2.2)
+ // 北3宿舍南侧庭院：长椅、陶土花钵、紧凑晾衣架与暖光矮柱灯
+ northBench(697.8,-878.8,0)
+ northBench(704.8,-878.8,0)
+ northPlanter(701.2,-880.6,1.8,1.1)
+ northPlanter(716.0,-880.6,1.8,1.1)
+ northDryingRack(709.5,-880.8,0)
+ for(let lx of [696.2,706.4,717.8])northBollardLight(lx,-877.4)
 }
 
 // 北7南面的宿舍门。中秋活动注明了地点，消防演练里正好能从反面看到侧门和山墙。
@@ -3868,11 +3896,30 @@ function northShopYard(){
  smallMaple(592.467,-842.535)
  // 店东屋顶旁留出卸货通道和少量车位，窄巷仍通往快递点。
  const z=-822.269
- for(let j=0;j<=3;j++)rect(609.146+j*2.673,z,.117,4.806,'#efe4d1')
- rect(613.155,z+2.353,8.019,.105,'#e5ddcc')
+ parkingBays(613.155,z-2.403,3,2.673,4.806,0,1,0xefe4d1)
  for(let [x,a,c] of [[610.482,PI,0xe8e5df],[613.155,.036,0xb1b4b0]]){
   northParkedHatchback(x,z,a,c)
  }
+ // 第六食堂西入口广场：校园公告栏、休息长椅、双分类垃圾桶、消防栓
+ northNoticeBoard(525.5,-809.6,-H,'食堂公告')
+ northBench(524.0,-818.6,0)
+ at(0,0,0,()=>northBench(526.74,-818.1,0),.063)
+ northDualBin(522.4,-811.4,-H)
+ northHydrant(522.2,-819.8)
+ // 北区浴室西广场：长椅、须知栏、垃圾桶
+ northNoticeBoard(525.6,-779.6,-H,'浴室须知')
+ northBench(524.0,-787.2,0)
+ northBench(527.6,-787.2,0)
+ northDualBin(522.3,-780.2,-H)
+ // 北区快递服务中心与教育超市东侧广场：彩色快递柜阵列、电动车充电棚、P标牌、垃圾桶与消防栓
+ northParcelBank(619.2,-804.6,-H,6)
+ northChargingShed(616.8,-814.6,-H,6.8)
+ northPSign(607.4,-825.2,0)
+ northDualBin(614.2,-798.8,PI)
+ northHydrant(606.8,-803.2)
+ // 食堂西门与教超南路清晰3D斑马线
+ cross(518,-809.2,4.8,H,5)
+ cross(586.5,-794,3.8,0,5)
 }
 // 工科楼东南草坪旁看到的三排高窗。长墙的两条灰带压在窄窗上方，
 // 西门上有低平的雨棚和空调。背后两段窄屋面据卫星图，南北长度略做压缩。
@@ -4211,10 +4258,27 @@ function northGongLane(){
  // 车位位置和数量只作示意，不占用贴跑道的南北路或卷帘正对的步道。
  rect(407.892,-849.631,15.765,15.741,'#afaca2',0,.377)
  rect(410.207,-844.107,12.375,3.735,'#bcb5a4',0,.293)
- for(let j=0;j<=4;j++)rect(412.478,-857.055+j*2.734,4.971,.193,'#eee9d6')
+ parkingBays(409.992,-851.587,4,2.734,4.971,H,1,0xeee9d6)
  for(let [j,c] of [[0,0x5c3b40],[1,0xc3c7c6],[3,0x455365]]){
   northParkedHatchback(412.287+.168*(j%2),-855.687+j*2.734,j===1?-H+.031:H-.034,c)
  }
+ northPSign(415.6,-858.6,0)
+ // 工科楼南前庭：深石板导向碑、休息长椅、花钵、消防栓、双分类垃圾桶与暖光矮柱灯
+ northMonolith(444.4,-795.4,0)
+ northBench(460.0,-796.2,0)
+ northBench(472.0,-796.2,0)
+ northBench(484.0,-796.2,0)
+ northPlanter(444.8,-797.0,2.0,1.3)
+ northPlanter(456.8,-796.4,2.0,1.3)
+ northHydrant(441.8,-793.8)
+ northDualBin(442.2,-796.4,0)
+ northBollardLight(435.4,-781.5)
+ northBollardLight(435.4,-788.0)
+ northBollardLight(440.6,-786.0)
+ northBollardLight(440.6,-791.8)
+ // 工科楼南草坪实景红色「I ♥ SUDA」立体雕塑（step_121_shot_1.png），配深石基座与柔和地埋洗墙灯
+ northILoveSuda(468.0,-786.5,0)
+ cross(513.0,-772.327,3.9,0,5)
  at(406.344,-841.123,.488,()=>{
   const dark=0x3a3d43
   B(0,0,.011,.484,.467,.379,dark)
@@ -4454,6 +4518,11 @@ function northTrackEdge(){
   rect(301.508,(a+b)*.5,2.287,b-a,'#b7afa0',0,.513)
   rect(301.508,(a+b)*.5,1.946,b-a,'#c4b9a3',0,.455)
  }
+ // 北区操场东侧：三层蓝色观众看台、高架记分牌、场边长椅与北口旗杆
+ northTrackBleachers(389.19,-840.73,H)
+ northTrackScoreboard(389.5,-879.4,-H)
+ northFlagpole(347.0,-907.0)
+ for(let bz of [-823.0,-828.0,-853.87,-859.29])northBench(388.4,bz,-H)
  rect(307.041,z,1.735,21.559,'#aaa497',0,.29)
  rect(307.041,z,1.518,21.546,'#c4bfb5',0,.24)
  for(let s of duo){
@@ -5056,6 +5125,25 @@ function northGateShade(){
  // 北面有栏杆的一侧停两辆小车，离主路内缘留出通道。
  parkedCycle(257.223,-769.286,H-.172,0x576566)
  parkedCycle(257.272,-772.042,H+.059,0x843e3c,true)
+ // 北区西门：红白道闸、石墩防撞柱、消防栓、低矮暖光柱灯与北侧斑马线
+ northBoomBarrier(258.67,-756.49,-H,3.6)
+ northStoneBollard(253.4,-756.3)
+ northStoneBollard(253.4,-757.5)
+ northStoneBollard(253.4,-761.8)
+ northHydrant(258.1,-763.3)
+ northBollardLight(254.2,-762.7)
+ northBollardLight(254.2,-755.3)
+ cross(262,-764.8,6.1,H,6)
+ // 北区南门（干将东路178号）：门牌铭牌、道闸、P标牌、垃圾桶、消防栓与暖光柱灯
+ northAddressPlaque(401.2,-671.5,0)
+ northBoomBarrier(399.16,-677.36,0,3.6)
+ northPSign(403.5,-676.8,0)
+ northHydrant(401.6,-679.2)
+ northDualBin(401.8,-682.4,-H)
+ northBollardLight(391.4,-673.2)
+ northBollardLight(400.8,-673.2)
+ // 北区南门东侧「苏州大学」校名石墙柔和暖光地埋洗墙灯（step_34_shot_1.png）
+ for(let ux of [406.0,408.5,411.0])northGroundUplight(ux,-667.75,.34)
 }
 function northWestPerimeter(){
  // 门外小巷沿校界走，绕过红顶小屋再向东拐。转弯处不拉直墙。
@@ -5309,8 +5397,7 @@ function northFieldPrecinct(){
  for(let j=0;j<2;j++){
   let x=273.404+j*14.459
   rect(x,-883.128,11.986,4.765,'#aaa79d',0,.163)
-  for(let i=-2;i<=2;i++)rect(x+2.786*i,-883.116,.092,4.048,'#e5dec8')
-  rect(x,-885.087,11.169,.088,'#e5dec8')
+  parkingBays(x,-881.092,4,2.786,4.048,0,-1,0xe5dec8)
   for(let q of duo){
    let u=x+q*1.405
    for(let d of duo)B(u+d*.843,-884.577,.028,.381,.191,.157,0x625e58)
@@ -7227,6 +7314,13 @@ function northSilkCourt(){
  rect(301.298,-688.85,4.239,9.543,'#bdb7ab',0,.387)
  reserve(301.298,-688.85,4.911,9.827)
  northSilkWall()
+ // 丝韵楼小院：休息长椅、公告栏、双分类垃圾桶与暖光矮柱灯
+ northBench(341.0,-699.4,0)
+ northBench(354.2,-699.4,0)
+ northNoticeBoard(339.2,-689.183,PI,'丝韵公告')
+ northDualBin(355.32,-689.23,PI)
+ northBollardLight(344.2,-699.53)
+ northBollardLight(351.0,-699.53)
 }
 
 function northSilkWall(){
@@ -7561,6 +7655,7 @@ function northGarden(){
   B(0,0,.744,.64,.657,.092,0xcfc7b8)
   B(0,0,.809,.294,.281,.181,0xdad2bf)
  })
+ lamps.push([455.509,.56,-689.65,2.4])
  for(let [u,v,w] of [[450.834,-689.462,1.083],[451.39,-689.007,.761],[455.231,-690.592,.808],[456.412,-689.83,.866],[458.726,-685.009,.827],[460.024,-685.105,.942],[462.88,-690.224,1.867]])bush(u,v,w,0x486635)
  // 原木栈道边的暗色铁椅与浅褐遮阳伞。桌下留细脚，替换原先实心长凳。
  function table(x,z,canopy=true){
@@ -7638,6 +7733,7 @@ function northGarden(){
   B(0,0,3.19,.382,.394,.387,0xeae5d8,bulb,.85)
   B(0,0,3.547,.247,.257,.078,0xeae5d8)
  })
+ lamps.push([463.954,3.38,-700.476,5.8])
  tree(449.695,-683.862,12.158,.7)
  tree(456.593,-687.647,9.563,.176)
  tree(447.936,-703.823,13.017,.296)
@@ -7684,6 +7780,25 @@ function northGarden(){
  hedge(470.276,-699.577,473.398,-699.577,.699,.658)
  hedge(443.237,-692.422,451.339,-692.422,.702,.718)
  hedge(455.267,-692.422,463.76,-692.422,.702,.718)
+ // 溢文桥两岸滨水长椅与暖光矮柱灯（夜间柔光映河，不眩目）
+ northBench(472.0,-692.2,H)
+ northBench(472.0,-702.8,H)
+ northBench(500.5,-692.0,-H)
+ for(let [lx,lz] of [[475.3,-692.6],[475.3,-699.4],[498.3,-692.6],[498.3,-699.4]])northBollardLight(lx,lz)
+ // 北区图书馆前庭：公告栏、陶土花钵、长椅、垃圾桶、消防栓、暖光柱灯与斑马线
+ northNoticeBoard(537.89,-724.01,0,'图书馆公告')
+ northPlanter(541.5,-723.0,1.6,1.1)
+ northPlanter(550.8,-723.0,1.6,1.1)
+ northBench(557.47,-722.95,0)
+ northBench(538.49,-722.18,0)
+ northDualBin(552.6,-722.6,0)
+ northHydrant(536.36,-722.24)
+ northBollardLight(541.2,-720.6)
+ northBollardLight(551.2,-720.6)
+ northGroundUplight(543.8,-723.6,.34,.008,0,-.25,2.2)
+ northGroundUplight(548.6,-723.6,.34,.008,0,-.25,2.2)
+ northPlanter(554.4,-723.0,1.4,.95)
+ cross(546.2,-717,6.2,0,6)
 }
 
 // 从北往南，三排屋脊分别贯通、错一档、错两档。最后一排才是 8、7、6 号楼。
@@ -8859,7 +8974,7 @@ function northStudioCourt(){
  rect(609.967,-639.173,6.368,3.561,'#c5c0b6',0,.231)
  for(let i=0;i<5;i++){
   let x=607.58+i*1.137
-  rect(x,-639.05,.09,2.627,'#f2ece0')
+  B(x,-639.05,.016,.09,2.627,.018,0xf2ece0,6)
   if(i===2)continue
   parkedCycle(x+.347,-639.141,1.198+.064*sin(i*2.431),[0x26383e,0x62625f,0x9d2b3b,0x625c5a,0x4d808b][i],i===1||i===3)
  }
@@ -8892,4 +9007,327 @@ function northStudioCourt(){
    }
   })
  }
+}
+
+// ============================================================
+// 北区街景与庭院精细构件库（Cycle 1 Polish）
+// ============================================================
+function northBench(x,z,a=0){
+ at(x,z,a,()=>{
+  const iron=0x383c3e,wood=0x9d6b3f,woodD=0x7c502b
+  for(let s of duo){
+   B(s*.72,0,.008,.12,.56,.08,0x8a877e,stone)
+   B(s*.72,0,.08,.09,.48,.38,iron)
+   B(s*.72,-.21,.42,.08,.07,.44,iron)
+   B(s*.72,.02,.60,.08,.44,.06,iron)
+  }
+  for(let k=-1;k<=1;k++)B(0,k*.15,.44,1.68,.12,.06,k===0?woodD:wood)
+  B(0,-.23,.64,1.68,.06,.14,wood)
+  B(0,-.24,.81,1.68,.06,.12,woodD)
+ })
+}
+
+function northBollardLight(x,z){
+ at(x,z,0,()=>{
+  B(0,0,.008,.28,.28,.08,0x8d8b82,stone)
+  B(0,0,.08,.17,.17,.48,0x2e3438)
+  B(0,0,.56,.14,.14,.20,0xffebb8,bulb,.42)
+  for(let s of duo)for(let t of duo)B(s*.075,t*.075,.55,.028,.028,.22,0x2c3235)
+  B(0,0,.76,.22,.22,.07,0x3a4044,cornice)
+  B(0,0,.83,.14,.14,.04,0x454c50)
+ })
+ lamps.push([x,.68,z,2.4])
+}
+
+function northHydrant(x,z){
+ at(x,z,0,()=>{
+  const red=0xb82e29,brass=0xcbb27b
+  B(0,0,.008,.36,.36,.08,0x949188,stone)
+  B(0,0,.08,.24,.24,.10,red,stone)
+  B(0,0,.18,.18,.18,.48,red)
+  B(0,0,.64,.25,.25,.08,red,cornice)
+  B(0,0,.72,.17,.17,.12,red)
+  B(0,0,.84,.08,.08,.07,brass)
+  for(let s of duo)B(s*.13,0,.46,.10,.11,.11,brass)
+  B(0,.12,.46,.10,.08,.10,brass)
+ })
+}
+
+function northDualBin(x,z,a=0){
+ at(x,z,a,()=>{
+  B(0,0,.008,1.16,.54,.08,0x9a978e,stone)
+  for(let [s,col,topCol,lbl] of [[-1,0x24659e,0x1b4c78,'回收'],[1,0x367547,0x285735,'其他']]){
+   const u=s*.28
+   B(u,0,.08,.48,.42,.74,col)
+   B(u,.16,.54,.36,.12,.22,0x1e2426)
+   B(u,0,.82,.52,.46,.14,topCol,cornice)
+   B(u,0,.96,.38,.36,.05,0x3a4042)
+   lettering(u,.222,.36,lbl,.32,.12,0xf4f0e4,false,false,true)
+  }
+ })
+}
+
+function northNoticeBoard(x,z,a=0,title='校园公告'){
+ at(x,z,a,()=>{
+  const frame=0x39444c,trim=0x829098
+  B(0,0,.008,2.72,.44,.12,0x9a968c,stone)
+  for(let s of duo){
+   B(s*1.20,0,.12,.11,.11,2.24,frame)
+   B(s*1.20,0,.12,.20,.20,.14,trim)
+  }
+  B(0,0,.86,2.46,.16,1.38,frame)
+  B(0,0,.88,2.34,.18,1.26,0xe8e5db)
+  B(0,.095,1.98,2.34,.04,.22,0x1e4d7a)
+  lettering(0,.12,2.08,title,1.36,.15,0xf5f1e6,false,false,true)
+  const cols=[0xc84f45,0x3b80a8,0x4c9a6e,0xdba03d]
+  for(let i=0;i<4;i++){
+   const px=-.82+i*.55
+   B(px,.098,1.02,.42,.03,.76,0xf7f5ef)
+   B(px,.116,1.62,.38,.02,.12,cols[i])
+   for(let k=0;k<4;k++)B(px,.114,1.12+k*.11,.34,.015,.03,0x8b9092)
+  }
+  B(0,.06,2.24,2.82,.72,.10,0x445158,roof)
+  B(0,.06,2.34,2.74,.58,.08,0x58666e,cornice)
+ })
+}
+
+function northPSign(x,z,a=0){
+ at(x,z,a,()=>{
+  B(0,0,.008,.34,.34,.14,0x96948c,stone)
+  B(0,0,.14,.09,.09,2.46,0x5f686e)
+  B(0,.05,2.32,.66,.08,.66,0xf2efe6,cornice)
+  B(0,.08,2.38,.56,.05,.54,0x1f5c99)
+  lettering(0,.11,2.65,'P',.32,.34,0xffffff,false,false,true)
+ })
+}
+
+function northStoneBollard(x,z){
+ B(x,z,.008,.38,.38,.09,0x9b988e,stone)
+ B(x,z,.09,.40,.40,.36,0xc2bfb2,stone)
+ B(x,z,.43,.30,.30,.12,0xd5d2c6,stone)
+}
+
+function northBoomBarrier(x,z,a=0,span=3.6){
+ at(x,z,a,()=>{
+  const yel=0xe8b93a,blk=0x262a2d,red=0xc6322b,wht=0xf4f1ea
+  B(0,0,.008,.48,.44,.12,0x8e8d85,stone)
+  B(0,0,.12,.38,.34,.92,yel)
+  B(0,0,.84,.42,.38,.18,blk)
+  B(0,.18,.68,.20,.05,.18,red)
+  const n=max(6,round(span/.45)),seg=span/n
+  for(let i=0;i<n;i++)B(-(i+.5)*seg-.18,0,.92,seg+.01,.07,.09,i%2?wht:red)
+ })
+}
+
+function northAddressPlaque(x,z,a=0){
+ at(x,z,a,()=>{
+  B(0,0,.008,1.54,.38,.14,0x8f8c83,stone)
+  B(0,0,.14,1.38,.24,.98,0x2b3236,stone)
+  B(0,0,1.12,1.46,.30,.08,0xb8aa8e,cornice)
+  lettering(0,.13,.76,'干将东路178号',1.16,.18,0xf4ead2,false,false,true)
+  lettering(0,.13,.46,'苏州大学北校区',1.02,.15,0xd8cbb0,false,false,true)
+ })
+}
+
+function northMonolith(x,z,a=0){
+ at(x,z,a,()=>{
+  const slate=0x2c363e,accent=0x8e2d28,gold=0xe7d6ad
+  B(0,0,.008,1.32,.66,.20,0x99958b,stone)
+  B(0,0,.20,1.08,.44,2.85,slate)
+  B(0,0,3.05,1.16,.50,.14,0x404a52,cornice)
+  B(-.48,0,.20,.14,.48,2.85,accent)
+  lettering(.06,.23,2.52,'工科楼',.78,.28,gold,false,false,true)
+  lettering(.06,.23,1.98,'机电工程 ↑',.78,.15,0xeef0ea,false,false,true)
+  lettering(.06,.23,1.64,'电子信息 ↑',.78,.15,0xeef0ea,false,false,true)
+  lettering(.06,.23,1.26,'图书馆 →',.74,.14,0xd6dfe3,false,false,true)
+  lettering(.06,.23,.94,'第六食堂 ↗',.76,.14,0xd6dfe3,false,false,true)
+ })
+}
+
+function northPlanter(x,z,w=1.8,d=1.2,a=0){
+ at(x,z,a,()=>{
+  B(0,0,.008,w+.16,d+.16,.10,0x9e9a90,stone)
+  B(0,0,.10,w,d,.40,0x9d5e43,fired)
+  B(0,0,.48,w+.10,d+.10,.08,0xd7c8b2,stone)
+  B(0,0,.52,w-.22,d-.22,.07,0x524536)
+  for(let i=-1;i<=1;i++){
+   const sx=i*(w*.26)
+   B(sx,0,.56,.46,.52,.30+.06*(i===0?1:0),i===0?0x46733b:0x598541,pine)
+   if(i!==0)B(sx,.08,.82,.18,.18,.12,i<0?0xdca44c:0xc96259)
+  }
+ })
+}
+
+function northParcelBank(x,z,a=0,cols=6){
+ at(x,z,a,()=>{
+  const w=cols*1.12,d=.82,h=2.12
+  const palette=[0xf2b531,0x3f8f4f,0x2f6ba3,0xd96e2c,0x3f8f4f,0xf2b531]
+  B(0,0,.008,w+.28,d+.36,.12,0x96938a,stone)
+  B(0,0,.12,w,d,h,0x363e44)
+  for(let i=0;i<cols;i++){
+   const px=(i-(cols-1)*.5)*1.12
+   B(px,.36,.24,.98,.14,1.82,palette[i%palette.length])
+   for(let r=0;r<4;r++)B(px,.44,.34+r*.42,.86,.03,.32,0xf4f1ea)
+   if(i===2){
+    B(px,.45,1.18,.48,.05,.38,0x1f2b36)
+    B(px,.47,1.22,.38,.03,.28,0x64b5dc,bulb,.35)
+   }
+  }
+  B(0,.16,2.24,w+.42,d+.68,.12,0x3d4850,roof)
+  B(0,.16,2.36,w+.30,d+.50,.06,0x5a6872,cornice)
+  lettering(0,.51,2.28,'快递驿站',1.56,.16,0xf4f1e6,false,false,true)
+ })
+}
+
+function northChargingShed(x,z,a=0,len=6.8){
+ at(x,z,a,()=>{
+  const d=2.45,h=2.25,steel=0x414a4f,poly=0x7fa0ad,org=0xd96e2c
+  B(0,0,.008,len+.24,d+.24,.09,0xaba79d,stone)
+  for(let s of duo)for(let px of [-len*.45,0,len*.45]){
+   B(px,s*d*.42,.09,.11,.11,h,steel)
+  }
+  B(0,0,h+.09,len+.22,d+.26,.09,steel)
+  B(0,0,h+.18,len+.12,d+.14,.06,poly,pane,.48)
+  for(let i=-2;i<=2;i++){
+   const px=i*1.22
+   B(px,-.78,.09,.18,.14,.86,org)
+   B(px,-.70,.72,.12,.06,.18,0x272c30)
+   B(px,-.78,.95,.22,.18,.08,0xf4efe4)
+  }
+  B(0,-.84,1.28,len-.6,.08,.36,0x255d8f)
+  lettering(0,-.79,1.46,'电动车充电棚',1.86,.16,0xf5f1e6,false,false,true)
+ })
+}
+
+function northTrackBleachers(x,z,a=0){
+ at(x,z,a,()=>{
+  const len=15.02,steel=0x4d555a,blue=0x2c6196,stepC=0xc2beb2
+  B(0,0,.008,len+.4,2.8,.12,0x99958b,stone)
+  for(let t=0;t<3;t++){
+   const py=-.78+t*.78,h=.52+t*.56
+   B(0,py,.12,len,.76,h,t===0?stepC:steel)
+   B(0,py,h+.12,len,.68,.10,blue)
+  }
+  for(let s of duo)B(s*(len*.5-.08),.12,.12,.12,2.4,2.24,steel)
+  B(0,1.16,2.14,len,.10,.10,steel)
+ })
+}
+
+function northTrackScoreboard(x,z,a=0){
+ at(x,z,a,()=>{
+  const dark=0x22292e,frame=0x434d54
+  B(0,0,.008,4.6,.72,.16,0x96938a,stone)
+  for(let s of duo)B(s*1.75,0,.16,.20,.22,2.85,frame)
+  B(0,0,2.82,4.4,.34,1.98,frame)
+  B(0,.16,2.98,4.0,.08,1.66,dark)
+  lettering(0,.22,4.24,'北区田径场',1.68,.24,0xf5e5ab,false,false,true)
+  lettering(-1.0,.22,3.58,'00:00',.98,.32,0xe86442,false,false,true)
+  lettering(1.0,.22,3.58,'00 : 00',1.06,.28,0x7cd398,false,false,true)
+ })
+}
+
+function northFlagpole(x,z){
+ at(x,z,0,()=>{
+  B(0,0,.008,1.46,1.46,.24,0x8d8980,stone)
+  B(0,0,.24,1.02,1.02,.32,0xc5c0b4,stone)
+  B(0,0,.56,.16,.16,9.2,0xd8dad6)
+  B(0,0,9.76,.22,.22,.22,0xd9b355,cornice)
+  B(.82,0,8.12,1.56,.07,1.04,0xc82f28)
+  B(.28,.045,8.76,.24,.04,.24,0xf2c84b)
+ })
+}
+
+// ============================================================
+// Cycle 2（Wave 7）实景精雕构件：I♥SUDA草坪雕塑、洗墙地灯、宿舍晾衣架
+// ============================================================
+function northGroundUplight(x,z,lampY=.34,baseY=.008,ox=0,oz=-.25,r=2.2){
+ at(x,z,0,()=>{
+  B(0,0,baseY,.30,.24,.10,0x343a3e,stone)
+  B(0,0,baseY+.10,.22,.16,.07,0xffebb8,bulb,.44)
+  B(0,.09,baseY+.12,.26,.04,.09,0x2a2f32)
+ })
+ lamps.push([x+ox,lampY,z+oz,r])
+}
+
+function northDryingRack(x,z,a=0){
+ at(x,z,a,()=>{
+  const metal=0x9ba3a4
+  B(0,0,.008,3.30,.98,.08,0xa29f95,stone)
+  for(let s of duo){
+   const u=s*1.48
+   B(u,0,.08,.08,.08,1.82,metal)
+   B(u,0,1.86,.07,.86,.06,metal)
+   for(let side of duo)overheadBar(u,0,1.42,u,side*.38,1.86,.045,metal)
+  }
+  for(let v of [-.34,0,.34])B(0,v,1.89,3.04,.05,.05,metal)
+  // 几件柔和色块的宿舍衣物
+  for(let [u,v,c,h] of [[-.96,.34,0xebe6d9,.74],[-.42,0,0x6e8fa8,.68],[.18,.34,0xd8a8ab,.78],[.78,-.34,0x58656e,.66]]){
+   B(u,v,1.76,.36,.07,.10,c)
+   B(u,v,1.76-h,.30,.08,h-.08,c,cornice)
+  }
+ })
+}
+
+// 工科楼南草坪实景红色「I ♥ SUDA」立体雕塑（基座锚入草坪坡面 y=0.05..0.72，顶高 2.86m）
+function northILoveSuda(x,z,a=0){
+ at(x,z,a,()=>{
+  const red=0xc72926,redD=0x9f1e1c,cream=0xf4efe4,stoneBase=0x8d897f
+  // 1) 深石台阶基座（稳固穿过约0.54m隆起草坪，不浮空不陷字）
+  B(0,0,.05,8.50,1.36,.48,stoneBase,stone)
+  B(0,0,.53,8.16,1.06,.19,0xb9b4a6,stone)
+  // 2) 红色连续剪影底座条带（左侧东吴门拱形 + 钟楼剪影浮雕 + 右侧白底校徽角标）
+  B(-.18,0,.72,7.56,.44,.46,red)
+  B(-.18,.225,.72,7.56,.03,.08,cream)
+  // 东吴门剪影微浮雕
+  B(-3.12,.18,1.08,.96,.14,.32,redD)
+  B(-3.12,.225,.80,.28,.06,.30,cream)
+  // 钟楼剪影微浮雕
+  B(-1.82,.18,1.04,.46,.14,.44,redD)
+  B(-1.82,.225,1.26,.22,.08,.14,cream)
+  // 右侧白色角标（苏州大学）
+  B(3.48,.02,.72,.66,.46,.46,cream)
+  B(3.48,.25,.82,.46,.03,.24,red)
+  // 3) 立体大写「I ♥ SUDA」（字高 1.68m，厚 0.36m）
+  const y0=1.18,H1=1.68,T=.26,D=.36
+  // I
+  B(-3.24,0,y0,.30,D,H1,red)
+  B(-3.24,0,y0,.78,D,T,red)
+  B(-3.24,0,y0+H1-T,.78,D,T,red)
+  // ♥ 立体阶梯爱心（带柔和奶油色内纹点缀）
+  B(-1.84,0,y0,.26,D,.22,red)
+  B(-1.84,0,y0+.22,.62,D,.24,red)
+  B(-1.84,0,y0+.46,1.02,D,.28,red)
+  B(-1.84,0,y0+.74,1.34,D,.36,red)
+  B(-1.84,0,y0+1.10,1.28,D,.24,red)
+  for(let s of duo){
+   B(-1.84+s*.34,0,y0+1.34,.56,D,.20,red)
+   B(-1.84+s*.34,0,y0+1.52,.32,D,D*.34,red)
+  }
+  B(-1.84,.185,y0+.84,.48,.04,.34,cream)
+  // S
+  B(-.32,0,y0,.92,D,T,red)
+  B(-.32,0,y0+H1*.5-T*.5,.92,D,T,red)
+  B(-.32,0,y0+H1-T,.92,D,T,red)
+  B(-.65,0,y0+H1*.5,.26,D,H1*.5,red)
+  B(.01,0,y0,.26,D,H1*.5,red)
+  // U
+  B(.92,0,y0,.92,D,T,red)
+  for(let s of duo)B(.92+s*.33,0,y0,.26,D,H1,red)
+  // D
+  B(1.81,0,y0,.26,D,H1,red)
+  B(2.14,0,y0,.72,D,T,red)
+  B(2.14,0,y0+H1-T,.72,D,T,red)
+  B(2.47,0,y0+T,.26,D,H1-2*T,red)
+  // A（两根斜柱 + 中横杆）
+  overheadBar(2.92,0,y0+.06,3.34,0,y0+H1-.06,.24,red)
+  overheadBar(3.76,0,y0+.06,3.34,0,y0+H1-.06,.24,red)
+  B(3.34,0,y0+.58,.62,D,.22,red)
+  // 4) 前侧三盏柔和暖光洗雕塑地灯（柔光不眩目）
+  for(let ux of [-2.5,0,2.5]){
+   B(ux,.94,.52,.28,.22,.10,0x343a3e,stone)
+   B(ux,.94,.62,.20,.14,.07,0xffebb8,bulb,.44)
+   const [lx,lz]=dot(ux,.66)
+   lamps.push([lx,.92,lz,2.6])
+  }
+ })
 }
